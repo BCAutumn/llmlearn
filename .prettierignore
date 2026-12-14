@@ -1,7 +1,6 @@
 dist/
 dist-base/
 .astro/
-reference/
 test-results/
 playwright-report/
 pnpm-lock.yaml

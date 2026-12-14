@@ -33,7 +33,6 @@ export default defineConfig(
       'dist-base/',
       '.astro/',
       'node_modules/',
-      'reference/',
       'test-results/',
       'playwright-report/',
     ],
