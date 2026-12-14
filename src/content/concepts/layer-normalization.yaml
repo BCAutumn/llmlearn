@@ -1,0 +1,23 @@
+name: 层归一化
+en: Layer Normalization
+aliases: [LayerNorm, LN]
+summary: 对每个词的向量单独做标准化：减去这个向量自己的平均值，除以它自己的标准差，再乘以 γ、加上 β。
+body: |
+  设向量 $x$ 有 $d$ 个分量，平均值是 $\mu$，标准差是 $\sigma$，则 $\mathrm{LayerNorm}(x) = \gamma \odot \frac{x - \mu}{\sigma} + \beta$。$\gamma$ 和 $\beta$ 是可以训练的[[parameter]]，每一维一个；$\odot$ 表示逐个分量相乘。
+
+  输入整体放大多少倍、整体平移多少，输出都不变。Ba 等人 2016 年提出它，目的是缩短训练时间；它只用一个样本自己的数来算，训练和使用时的算法一样。
+
+  论文在每次残差相加之后做层归一化，这种接法后来被叫作 Post-LN；把它挪到子层之前的接法叫 Pre-LN。
+prerequisites: [variance, vector]
+related: [residual-connection, parameter]
+introducedIn: 02-attention/residual-layernorm-ffn
+sources:
+  - title: Layer Normalization
+    url: https://arxiv.org/abs/1607.06450
+    locator: §3；§5.1
+  - title: Attention Is All You Need
+    url: https://arxiv.org/abs/1706.03762
+    locator: §3.1
+  - title: On Layer Normalization in the Transformer Architecture
+    url: https://arxiv.org/abs/2002.04745
+    locator: §1；§3

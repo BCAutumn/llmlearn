@@ -1,0 +1,89 @@
+.lab-folds {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.lab-folds__controls {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.lab-folds__plot {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.lab-folds__axis {
+  stroke: var(--color-rule);
+  stroke-width: 1;
+}
+
+/* 目标曲线画成一条宽而浅的带子，折线压在上面，两者重合时也看得清；
+   用墨色调淡而不用表面色，深色模式下带子才不会和背景混在一起 */
+.lab-folds__target {
+  fill: none;
+  stroke: color-mix(in oklab, var(--color-ink) 16%, transparent);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lab-folds__fit {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.lab-folds__knot {
+  fill: var(--color-ink);
+  stroke: var(--color-bg);
+  stroke-width: 2;
+}
+
+.lab-folds__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+}
+
+.lab-folds__key {
+  display: inline-block;
+  width: 24px;
+}
+
+.lab-folds__key--target {
+  border-top: 8px solid color-mix(in oklab, var(--color-ink) 16%, transparent);
+}
+
+.lab-folds__key--fit {
+  margin-left: var(--space-3);
+  border-top: 2px solid var(--color-ink);
+}
+
+.lab-folds__dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-left: var(--space-3);
+  border-radius: 50%;
+  background: var(--color-ink);
+}
+
+.lab-folds__readout {
+  min-height: 3.6em;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-folds__readout b {
+  font-weight: 650;
+}

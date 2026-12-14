@@ -233,3 +233,61 @@ test.describe('位置编码', () => {
     expect(colors).toBeGreaterThan(30);
   });
 });
+
+test.describe('残差、层归一化与前馈网络', () => {
+  const PAGE = '/learn/02-attention/residual-layernorm-ffn/';
+
+  test('前馈网络：换词看被 ReLU 关掉的中间值；去掉 ReLU 后两层合成一个矩阵', async ({ page }) => {
+    await page.goto(PAGE);
+    const readout = page.locator('.lab-ffn__readout');
+    await expect(readout).toContainText('“吃”的 6 个中间值里有 3 个是负数（h₂、h₃、h₄）');
+    const words = page.getByRole('group', { name: '看哪个词' });
+    await (await hydrated(words.getByRole('button', { name: '我' }))).click();
+    await expect(readout).toContainText('“我”的 6 个中间值里有 2 个是负数（h₁、h₆）');
+    await page
+      .getByRole('group', { name: '中间的 ReLU' })
+      .getByRole('button', { name: '去掉 ReLU' })
+      .click();
+    await expect(readout).toContainText('W₁ 和 W₂ 可以先乘起来');
+    await expect(page.getByRole('table', { name: 'W₁W₂', exact: true })).toBeVisible();
+  });
+
+  test('ReLU 折线：单元越多，和正弦曲线相差越小', async ({ page }) => {
+    await page.goto(PAGE);
+    const readout = page.locator('.lab-folds__readout');
+    await expect(readout).toContainText('4 个单元，折线有 4 段，和目标曲线最多相差 0.211');
+    await (await hydrated(page.getByRole('slider', { name: 'ReLU 单元个数 k' }))).focus();
+    for (let i = 0; i < 8; i++) await page.keyboard.press('ArrowRight');
+    await expect(readout).toContainText('12 个单元，折线有 12 段，和目标曲线最多相差 0.033');
+  });
+
+  test('一摞层：直接替换会抹掉输入，残差连接原样保留，层归一化把长度固定在 √8', async ({
+    page,
+  }) => {
+    await page.goto(PAGE);
+    const readout = page.locator('.lab-stack__readout');
+    await expect(readout).toContainText('经过 12 层，长度从 4.11 变成 1.2 × 10⁻⁶');
+    await (await hydrated(page.getByRole('slider', { name: '每层改动的幅度' }))).focus();
+    await page.keyboard.press('Home');
+    await expect(readout).toContainText('输入整个被抹掉了');
+    const modes = page.getByRole('group', { name: '每层怎样接' });
+    await modes.getByRole('button', { name: '残差连接' }).click();
+    await expect(readout).toContainText('每层原样输出');
+    await modes.getByRole('button', { name: '残差 + 层归一化' }).click();
+    await expect(readout).toContainText('长度一直是 2.83');
+  });
+
+  test('层归一化：整体放大、整体平移，归一化后的一行不变', async ({ page }) => {
+    await page.goto(PAGE);
+    const normalized = page.getByRole('table', { name: '(x − μ) ÷ σ', exact: true });
+    const input = page.getByRole('table', { name: 'x', exact: true }).last();
+    const before = await normalized.textContent();
+    const inputBefore = await input.textContent();
+    await (await hydrated(page.getByRole('slider', { name: '整体放大' }))).focus();
+    await page.keyboard.press('End');
+    await (await hydrated(page.getByRole('slider', { name: '整体平移' }))).focus();
+    await page.keyboard.press('Home');
+    await expect(input).not.toHaveText(inputBefore ?? '');
+    await expect(normalized).toHaveText(before ?? '');
+  });
+});

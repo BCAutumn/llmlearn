@@ -1,0 +1,15 @@
+name: ReLU
+en: Rectified Linear Unit
+aliases: [线性整流函数, 'max(0, x)']
+summary: 把负数变成 0、正数原样保留的函数，写作 max(0, z)。用在向量上时，每个分量各算各的。
+body: |
+  例如 $\mathrm{ReLU}(1.2, -0.5, 0.3, -2) = (1.2, 0, 0.3, 0)$。它在 0 处拐了一个弯，所以不是线性函数。
+
+  [[feed-forward-network]]靠它把两次矩阵乘法隔开。若干个 ReLU 乘上系数再相加，能拼出一条折线；单元越多，折线越能贴近一条曲线。
+prerequisites: []
+related: [feed-forward-network]
+introducedIn: 02-attention/residual-layernorm-ffn
+sources:
+  - title: Attention Is All You Need
+    url: https://arxiv.org/abs/1706.03762
+    locator: §3.3

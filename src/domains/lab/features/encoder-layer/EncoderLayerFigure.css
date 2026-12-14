@@ -1,0 +1,72 @@
+.lab-enc {
+  display: block;
+  width: 100%;
+  max-width: 410px;
+  height: auto;
+  margin-inline: auto;
+  font-family: var(--font-sans);
+}
+
+.lab-enc__frame {
+  fill: none;
+  stroke: var(--color-rule);
+  stroke-dasharray: 5 5;
+}
+
+.lab-enc__repeat {
+  fill: var(--color-ink-2);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.lab-enc__box {
+  fill: var(--color-surface);
+  stroke: var(--color-ink-2);
+  stroke-width: 1.25;
+}
+
+.lab-enc__name {
+  fill: var(--color-ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.lab-enc__note {
+  fill: var(--color-ink-3);
+  font-size: 14px;
+}
+
+.lab-enc__io {
+  fill: var(--color-ink-2);
+  font-size: 15px;
+}
+
+.lab-enc__var {
+  fill: var(--color-ink);
+  font-size: 15px;
+  font-style: italic;
+}
+
+.lab-enc__line {
+  fill: none;
+  stroke: var(--color-ink-2);
+  stroke-width: 1.5;
+}
+
+.lab-enc__residual {
+  fill: none;
+  stroke: var(--color-ink-2);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.lab-enc__plus {
+  fill: var(--color-bg);
+  stroke: var(--color-ink-2);
+  stroke-width: 1.5;
+}
+
+.lab-enc__dot,
+.lab-enc__head {
+  fill: var(--color-ink-2);
+}

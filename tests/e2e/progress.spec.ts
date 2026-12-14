@@ -27,7 +27,7 @@ test('答对本节全部测验后小节完成，刷新后保留，首页显示�
   ).toHaveAttribute('data-completed', 'true');
 
   await page.goto('/');
-  await expect(page.getByText('已读 1 / 6 节')).toBeVisible();
+  await expect(page.getByText('已读 1 / 7 节')).toBeVisible();
 });
 
 test('小节可以手动标记已读，也可以取消', async ({ page }) => {

@@ -5,7 +5,7 @@ summary: 模型里重复堆叠的计算单元。进去时每个词一个向量�
 body: |
   每一层有自己的[[parameter]]，层与层之间不共用。后一层的输入是前一层的输出，所以越往后，每个词的向量里混进的上下文越多。
 
-  论文的编码器和解码器各有 6 层。GPT-3 系列里最大的模型有 96 层。一层里除了[[attention]]，还有前馈网络等部件，本章后面讲。
+  论文的编码器和解码器各有 6 层。GPT-3 系列里最大的模型有 96 层。一层里除了[[attention]]，还有[[feed-forward-network]]，两个子层外面各套着[[residual-connection]]和[[layer-normalization]]。
 prerequisites: [attention]
 related: [contextual-representation, self-attention]
 introducedIn: 02-attention/attention-intuition

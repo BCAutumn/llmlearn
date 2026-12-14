@@ -1,0 +1,18 @@
+name: 残差连接
+en: Residual Connection
+aliases: [残差, 跳跃连接, skip connection, shortcut connection]
+summary: 把子层的输出加回到它的输入上，输出等于 x + 子层(x)。子层只需要学“在 x 上改多少”。
+body: |
+  来自 He 等人 2015 年的 ResNet。他们发现，普通的深层网络层数加多以后，连训练误差都变高了。可是多出来的层只要原样输出，就不会比浅的网络差。他们推测，让一摞非线性的层学成“原样输出”比较难；改成 $x + F(x)$ 之后，只要把 $F$ 学成 0 就是原样输出。
+
+  Transformer 的每个子层外面都套了残差连接（论文 §3.1）。相加要求形状相同，所以论文里所有子层和嵌入层的输出都是 $d_{\text{model}} = 512$ 维。
+prerequisites: [layer, vector]
+related: [layer-normalization, feed-forward-network]
+introducedIn: 02-attention/residual-layernorm-ffn
+sources:
+  - title: Deep Residual Learning for Image Recognition
+    url: https://arxiv.org/abs/1512.03385
+    locator: §1；§3.1
+  - title: Attention Is All You Need
+    url: https://arxiv.org/abs/1706.03762
+    locator: §3.1
