@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { conceptPanelReady } from './support/islands';
 
 /** 部署在子路径（例如 GitHub Pages 的 /llmlearn/）时，站内链接、样式、脚本和概念卡都要正常。 */
 test('子路径部署：从首页进入小节，样式生效，概念链接带子路径并能打开卡片', async ({ page }) => {
@@ -17,6 +18,7 @@ test('子路径部署：从首页进入小节，样式生效，概念链接带�
 
   const term = page.locator('.prose a.term').first();
   expect(await term.getAttribute('href')).toMatch(/^\/llmlearn\/concepts\//);
+  await conceptPanelReady(page);
   await term.click();
   await expect(page.getByRole('dialog', { name: '概念卡' })).toBeVisible();
 

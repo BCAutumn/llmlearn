@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { settled } from './support/islands';
+import { conceptPanelReady, settled } from './support/islands';
 
 /** 版式与资源：手机上不出现横向滚动，所有资源都来自本站（不依赖境外字体或 CDN），页面没有脚本错误。 */
 const PAGES = [
@@ -44,6 +44,7 @@ test('所有请求都发往本站，且页面没有脚本错误', async ({ page,
 test('手机上概念卡从底部升起，完整显示在屏幕内，点遮罩可关闭', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/learn/02-attention/math-warmup/');
+  await conceptPanelReady(page);
   await page.locator('.prose a.term', { hasText: '点积' }).first().click();
   const panel = page.getByRole('dialog', { name: '概念卡' });
   await expect(panel).toBeVisible();

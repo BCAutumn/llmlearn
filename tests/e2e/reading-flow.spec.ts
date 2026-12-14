@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { hydrated } from './support/islands';
+import { conceptPanelReady, hydrated } from './support/islands';
 
 /**
  * 读者的主路径：读到不懂的术语 → 点开概念卡 → 顺着先修概念往回看 → 让 AI 换个方式讲。
@@ -10,6 +10,7 @@ const SECTION = '/learn/02-attention/math-warmup/';
 
 test('点术语在侧栏打开概念卡，沿先修概念前进后能返回', async ({ page }) => {
   await page.goto(SECTION);
+  await conceptPanelReady(page);
   await page.locator('.prose a.term', { hasText: '点积' }).first().click();
 
   const panel = page.getByRole('dialog', { name: '概念卡' });
@@ -29,6 +30,7 @@ test('点术语在侧栏打开概念卡，沿先修概念前进后能返回', as
 
 test('从概念卡问 AI：提示词带着教材定义原文，并能复制', async ({ page }) => {
   await page.goto(SECTION);
+  await conceptPanelReady(page);
   await page.locator('.prose a.term', { hasText: 'softmax' }).first().click();
   await page.getByRole('button', { name: '让 AI 换个方式讲' }).click();
 
