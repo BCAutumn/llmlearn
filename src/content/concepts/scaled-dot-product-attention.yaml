@@ -1,0 +1,15 @@
+name: 缩放点积注意力
+en: Scaled Dot-Product Attention
+aliases: [点积注意力]
+summary: 论文使用的注意力：Attention(Q, K, V) = softmax(QKᵀ / √dₖ) V。用点积打分，除以 √dₖ 缩放，按行 softmax，再按权重混合值。
+body: |
+  从里往外四步：$QK^{\mathsf T}$ 一次算出所有查询和键的[[dot-product]]；每个分数除以 $\sqrt{d_k}$；每一行做[[softmax]]得到权重；乘以 $V$，每个词得到值向量的加权平均。
+
+  除以 $\sqrt{d_k}$ 是为了不让分数随维度变大，相当于把 softmax 的[[temperature]]固定为 $\sqrt{d_k}$。不缩放的版本就叫点积注意力。
+prerequisites: [query, key, value, matrix-multiplication, softmax]
+related: [multi-head-attention, attention, variance]
+introducedIn: 02-attention/scaled-and-multi-head-attention
+sources:
+  - title: Attention Is All You Need
+    url: https://arxiv.org/abs/1706.03762
+    locator: §3.2.1

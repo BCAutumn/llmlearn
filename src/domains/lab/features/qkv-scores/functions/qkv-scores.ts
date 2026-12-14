@@ -1,7 +1,7 @@
 import { scoreAll } from '../../../shared/math/attention';
 import { matmul, type Matrix } from '../../../shared/math/linear-algebra';
 import { softmax } from '../../../shared/math/softmax';
-import { W_K, W_Q, X } from '../definitions/toy-sentence';
+import { W_K, W_Q, X } from '../../../shared/toy-sentence/toy-sentence';
 
 /** x：直接拿词向量打分（s = x_i · x_j）；qk：先投影成查询和键再打分（s = q_i · k_j）。 */
 export type ScoreMode = 'x' | 'qk';

@@ -1,0 +1,15 @@
+name: 多头注意力
+en: Multi-Head Attention
+aliases: [注意力头, 多头]
+summary: 用 h 套不同的投影矩阵并行做 h 次注意力，每一次叫一个“头”，把各头的输出拼起来再乘一个矩阵 W^O。论文用 8 个头。
+body: |
+  每个头有自己的 $W_i^Q$、$W_i^K$、$W_i^V$，各自打分、各自做 [[softmax]]，所以 $h$ 个头有 $h$ 组独立的权重，能同时关注不同的词。只用一个头时，一组权重只能产出一种混合。
+
+  论文的 base 模型里 $d_{\text{model}} = 512$、$h = 8$，每个头的 $d_k = d_v = 64$，计算量和一个 512 维的单头差不多。拼接后的 $n \times 512$ 再乘 $W^O$（$512 \times 512$），把各头的结果融合起来。
+prerequisites: [scaled-dot-product-attention]
+related: [self-attention, layer, parameter]
+introducedIn: 02-attention/scaled-and-multi-head-attention
+sources:
+  - title: Attention Is All You Need
+    url: https://arxiv.org/abs/1706.03762
+    locator: §3.2.2

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dot, matmul, oneHot } from './linear-algebra';
+import { concatColumns, dot, matmul, oneHot } from './linear-algebra';
 
 describe('独热向量与查表', () => {
   // 正文“查表也是一次矩阵乘法”里手算的例子：4 个词元、3 维，查编号 3
@@ -25,5 +25,26 @@ describe('独热向量与查表', () => {
   it('位置超出范围时报错，而不是悄悄返回全零向量', () => {
     expect(() => oneHot(0, 4)).toThrow();
     expect(() => oneHot(5, 4)).toThrow();
+  });
+});
+
+describe('左右拼接', () => {
+  it('每一行接在一起，行数不变、列数相加', () => {
+    expect(
+      concatColumns(
+        [[1], [2]],
+        [
+          [3, 4],
+          [5, 6],
+        ],
+      ),
+    ).toEqual([
+      [1, 3, 4],
+      [2, 5, 6],
+    ]);
+  });
+
+  it('行数不同时报错', () => {
+    expect(() => concatColumns([[1]], [[1], [2]])).toThrow();
   });
 });

@@ -1,0 +1,74 @@
+.lab-mh {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.lab-mh__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-6);
+}
+
+/* 图里的段落要压过正文排版的 .prose p（它会给每段加一行的下边距），所以选择器带上根类名 */
+.lab-mh p.lab-mh__step {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-ink-3);
+}
+
+.lab-mh__heads {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+
+.lab-mh__head {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.lab-mh p.lab-mh__title {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.lab-mh__merged {
+  display: grid;
+  gap: var(--space-4);
+  /* 两种模式的高度差不多，切换时下面的正文不跳 */
+  min-height: 420px;
+  align-content: start;
+}
+
+.lab-mh__merged-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-4) var(--space-6);
+}
+
+.lab-mh__bars {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.lab-mh p.lab-mh__readout {
+  min-height: 3.6em;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+}
+
+@media (max-width: 640px) {
+  .lab-mh__heads {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+
+  .lab-mh__merged {
+    min-height: 0;
+  }
+}

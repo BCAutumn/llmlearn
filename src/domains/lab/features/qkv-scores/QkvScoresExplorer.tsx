@@ -3,7 +3,7 @@ import { ToggleGroup } from '../../../../design-system/controls/ToggleGroup';
 import { formatNumber, formatPercent } from '../../../../design-system/viz/format';
 import { MatrixGrid } from '../../../../design-system/viz/MatrixGrid';
 import { ValueBars } from '../../../../design-system/viz/ValueBars';
-import { DIMENSIONS, WORDS, W_Q, X } from './definitions/toy-sentence';
+import { DIMENSIONS, WORDS, W_Q, X } from '../../shared/toy-sentence/toy-sentence';
 import { scoreTable, type ScoreMode } from './functions/qkv-scores';
 import './QkvScoresExplorer.css';
 

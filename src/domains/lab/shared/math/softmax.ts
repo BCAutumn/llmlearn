@@ -13,3 +13,8 @@ export function softmax(scores: readonly number[], temperature = 1): number[] {
   const total = exps.reduce((sum, e) => sum + e, 0);
   return exps.map((e) => e / total);
 }
+
+/** 对矩阵的每一行单独做 softmax，和注意力公式里的写法一致：每个词的那一行权重之和为 1。 */
+export function rowSoftmax(scores: readonly (readonly number[])[]): number[][] {
+  return scores.map((row) => softmax(row));
+}

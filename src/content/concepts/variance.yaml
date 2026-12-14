@@ -1,0 +1,11 @@
+name: 方差
+en: variance
+aliases: [标准差, standard deviation]
+summary: 衡量一组数有多分散：每个数与平均值之差的平方，再取平均。方差开平方就是标准差，单位和原来的数相同。
+body: |
+  例如 $(-1, 1)$ 的平均值是 0，两个数与平均值之差的平方都是 1，方差是 1，标准差也是 1；$(-8, 8)$ 的方差是 64，标准差是 8。
+
+  两条性质在书里会用到：一组数都乘以 $c$，标准差也乘以 $c$（方差乘以 $c^2$）；独立的随机数相加，方差也相加。对钟形的分布（正态分布），大约三分之二的数落在“平均值 ± 一个标准差”之内。
+prerequisites: []
+related: [scaled-dot-product-attention]
+introducedIn: 02-attention/scaled-and-multi-head-attention

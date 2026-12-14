@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { WORDS } from '../definitions/toy-sentence';
+import { WORDS } from '../../../shared/toy-sentence/toy-sentence';
 import { isSymmetric, scoreTable } from './qkv-scores';
 
 // 2.4 节正文里的数字都来自这里，改了数据要同步改正文

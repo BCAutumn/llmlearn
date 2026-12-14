@@ -1,0 +1,50 @@
+.lab-steps {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.lab-steps__controls {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.lab-steps__matrices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-4) var(--space-5);
+  /* 换步骤时矩阵数量不同，固定最小高度避免下面的读数上下跳 */
+  min-height: 250px;
+}
+
+.lab-steps__arrow {
+  align-self: center;
+  font-size: var(--text-xl);
+  color: var(--color-ink-3);
+}
+
+.lab-steps__bars {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+/* 图里的段落要压过正文排版的 .prose p（它会给每段加一行的下边距），所以选择器带上根类名 */
+.lab-steps p.lab-steps__colhead {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-ink-3);
+}
+
+.lab-steps p.lab-steps__readout {
+  min-height: 3.6em;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .lab-steps__arrow {
+    display: none;
+  }
+}

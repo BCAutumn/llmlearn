@@ -6,10 +6,13 @@ import Callout from '../../design-system/components/Callout.astro';
 import Figure from '../../design-system/components/Figure.astro';
 import Sidenote from '../../design-system/components/Sidenote.astro';
 import Quiz from '../../domains/curriculum/features/quiz/Quiz.astro';
+import AttentionSteps from '../../domains/lab/features/attention-steps/AttentionSteps.astro';
 import ContextMix from '../../domains/lab/features/context-mix/ContextMix.astro';
 import DotProduct from '../../domains/lab/features/dot-product/DotProduct.astro';
 import MatrixMultiply from '../../domains/lab/features/matrix-multiply/MatrixMultiply.astro';
+import MultiHead from '../../domains/lab/features/multi-head/MultiHead.astro';
 import QkvScores from '../../domains/lab/features/qkv-scores/QkvScores.astro';
+import ScalingSpread from '../../domains/lab/features/scaling-spread/ScalingSpread.astro';
 import SoftLookup from '../../domains/lab/features/soft-lookup/SoftLookup.astro';
 import SoftmaxTemperature from '../../domains/lab/features/softmax-temperature/SoftmaxTemperature.astro';
 import TokenLookup from '../../domains/lab/features/token-lookup/TokenLookup.astro';
@@ -28,4 +31,7 @@ export const mdxComponents = {
   ContextMix,
   QkvScores,
   SoftLookup,
+  AttentionSteps,
+  ScalingSpread,
+  MultiHead,
 };

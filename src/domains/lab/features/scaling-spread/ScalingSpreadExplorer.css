@@ -1,0 +1,93 @@
+.lab-spread {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.lab-spread__controls {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.lab-spread__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.lab-spread__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.lab-spread__panel {
+  margin: 0;
+  min-width: 0;
+}
+
+.lab-spread__colhead {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-ink-3);
+}
+
+.lab-spread__hist {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.lab-spread__bar {
+  fill: var(--color-ink-2);
+}
+
+.lab-spread__axis {
+  stroke: var(--color-ink-3);
+  stroke-width: 1;
+}
+
+.lab-spread__tick {
+  font: 13px var(--font-sans);
+  fill: var(--color-ink-3);
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-spread__sigma {
+  stroke: var(--color-ink);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+}
+
+.lab-spread__sigma-label {
+  font: 600 13px var(--font-sans);
+  fill: var(--color-ink);
+  paint-order: stroke;
+  stroke: var(--color-bg);
+  stroke-width: 4px;
+}
+
+/* 图里的段落要压过正文排版的 .prose p（它会给每段加一行的下边距），所以选择器带上根类名 */
+.lab-spread p.lab-spread__note {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-spread p.lab-spread__readout {
+  min-height: 3.6em;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .lab-spread__cols {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+}

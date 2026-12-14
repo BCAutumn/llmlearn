@@ -131,3 +131,55 @@ test.describe('注意力的直觉', () => {
     await expect(readout).toContainText('(242, 190, 30)');
   });
 });
+
+test.describe('缩放点积注意力与多头注意力', () => {
+  const PAGE = '/learn/02-attention/scaled-and-multi-head-attention/';
+
+  test('四步计算：切到 softmax 一步，“吃”这一行的权重和不缩放时对照', async ({ page }) => {
+    await page.goto(PAGE);
+    const readout = page.locator('.lab-steps__readout');
+    await expect(readout).toContainText('得到 (0.00, 0.00, 1.00, 4.00)');
+    const steps = page.getByRole('group', { name: '计算步骤' });
+    await (await hydrated(steps.getByRole('button', { name: /按行 softmax/ }))).click();
+    await expect(readout).toContainText('72.7%');
+    await expect(readout).toContainText('如果不缩放，最大的权重会是 92.0%');
+    await page
+      .getByRole('group', { name: '看哪个词的那一行' })
+      .getByRole('button', { name: '我', exact: true })
+      .click();
+    await expect(readout).toContainText('“我”这一行变成权重');
+  });
+
+  test('缩放：不缩放时标准差约 √dₖ，除以 √dₖ 后理论值回到 1', async ({ page }) => {
+    await page.goto(PAGE);
+    const note = page.locator('.lab-spread__note');
+    const readout = page.locator('.lab-spread__readout');
+    await expect(note).toContainText('理论值 √64 ≈ 8.00');
+    const slider = page.getByRole('slider', { name: '维度 dₖ' });
+    await (await hydrated(slider)).focus();
+    await page.keyboard.press('End');
+    await expect(readout).toContainText('dₖ = 512，不缩放');
+    await expect(note).toContainText('理论值 √512 ≈ 22.6');
+    await page
+      .getByRole('group', { name: '点积要不要缩放' })
+      .getByRole('button', { name: /除以/ })
+      .click();
+    await expect(readout).toContainText('dₖ = 512，除以 √dₖ');
+    await expect(note).toContainText('理论值 1');
+  });
+
+  test('多头：两个头各盯一个词；拼成大头后只剩一组权重', async ({ page }) => {
+    await page.goto(PAGE);
+    const readout = page.locator('.lab-mh__readout');
+    await expect(readout).toContainText('在头 1 里把 72.7% 的权重给了“苹果”');
+    await expect(readout).toContainText('在头 2 里把 74.7% 的权重给了“我”');
+    const modes = page.getByRole('group', { name: '怎么用这些参数' });
+    await (await hydrated(modes.getByRole('button', { name: '拼成一个大头' }))).click();
+    await expect(readout).toContainText('“我”和“苹果”各分到 39.3%');
+    await page
+      .getByRole('group', { name: '提问的词' })
+      .getByRole('button', { name: '苹果' })
+      .click();
+    await expect(readout).toContainText('平均分给了每个词');
+  });
+});

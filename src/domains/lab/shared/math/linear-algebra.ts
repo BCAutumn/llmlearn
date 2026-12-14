@@ -43,3 +43,10 @@ export function oneHot(position: number, size: number): number[] {
   }
   return Array.from({ length: size }, (_, i) => (i + 1 === position ? 1 : 0));
 }
+
+/** 把几个行数相同的矩阵左右拼在一起，对应多头注意力里的 Concat。 */
+export function concatColumns(...matrices: readonly Matrix[]): number[][] {
+  const rows = matrices[0]?.length ?? 0;
+  if (matrices.some((m) => m.length !== rows)) throw new Error('左右拼接要求每个矩阵行数相同');
+  return Array.from({ length: rows }, (_, i) => matrices.flatMap((m) => [...(m[i] ?? [])]));
+}

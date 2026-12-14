@@ -9,6 +9,7 @@ const PAGES = [
   '/learn/02-attention/why-this-paper/',
   '/learn/02-attention/tokens-and-embeddings/',
   '/learn/02-attention/attention-intuition/',
+  '/learn/02-attention/scaled-and-multi-head-attention/',
   '/concepts/',
   '/concepts/softmax/',
   '/learn/05-pretraining/',
