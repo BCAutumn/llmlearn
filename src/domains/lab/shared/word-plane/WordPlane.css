@@ -1,0 +1,59 @@
+.lab-wp {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  margin-inline: auto;
+  font-family: var(--font-sans);
+}
+
+.lab-wp__axis {
+  stroke: var(--color-rule);
+  stroke-width: 1;
+}
+
+.lab-wp__cluster {
+  fill: var(--color-surface);
+  stroke: var(--color-rule);
+  stroke-dasharray: 4 4;
+}
+
+.lab-wp__cluster-name {
+  fill: var(--color-ink-3);
+  font-size: 12px;
+}
+
+.lab-wp__dot {
+  fill: var(--color-ink-2);
+}
+
+.lab-wp__word {
+  fill: var(--color-ink);
+  font-size: 14px;
+}
+
+/* 以下是叠加层用到的公共样式：焦点词、它原来的位置、连线 */
+.lab-wp__link {
+  stroke: var(--color-ink-3);
+  stroke-width: 1.25;
+  stroke-dasharray: 2 4;
+}
+
+.lab-wp__focus {
+  fill: var(--color-bg);
+  stroke: var(--color-ink);
+  stroke-width: 2.5;
+}
+
+.lab-wp__focus-word {
+  fill: var(--color-ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.lab-wp__ghost {
+  fill: none;
+  stroke: var(--color-ink-3);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}

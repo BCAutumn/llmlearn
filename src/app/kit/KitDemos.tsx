@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ChoiceList, type ChoiceState } from '../../design-system/controls/ChoiceList';
 import { Slider } from '../../design-system/controls/Slider';
+import { ToggleGroup } from '../../design-system/controls/ToggleGroup';
 import { formatNumber, formatPercent } from '../../design-system/viz/format';
 import type { Point } from '../../design-system/viz/geometry';
 import { ValueBars } from '../../design-system/viz/ValueBars';
@@ -60,6 +61,22 @@ export function PlaneDemo() {
         { id: 'q', point: p, role: 'q', label: 'q', draggable: true },
         { id: 'k', point: { x: -1, y: 2 }, role: 'k', label: 'k' },
         { id: 'v', point: { x: 1, y: -2 }, role: 'v', label: 'v' },
+      ]}
+    />
+  );
+}
+
+export function ToggleDemo() {
+  const [value, setValue] = useState('a');
+  return (
+    <ToggleGroup
+      aria-label="示例切换按钮"
+      value={value}
+      onChange={setValue}
+      options={[
+        { key: 'a', label: '我吃了一个苹果' },
+        { key: 'b', label: '苹果发布了新手机' },
+        { key: 'c', label: '不看上下文' },
       ]}
     />
   );

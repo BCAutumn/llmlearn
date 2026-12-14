@@ -3,8 +3,9 @@ en: attention
 aliases: [注意力机制]
 summary: 让序列里的每个位置给所有位置打分，再按分数从它们那里汇总信息。“一个词的意思取决于它周围的词”就是这样实现的。
 body: |
-  对每个位置，注意力做三件事：用[[dot-product]]给序列里的每个位置打相似度分；用[[softmax]]把分数变成权重；按权重把各位置的信息加权平均。
+  对每个位置，注意力做三件事：用它的[[query]]和每个位置的[[key]]做[[dot-product]]，得到分数；用[[softmax]]把分数变成权重；按权重把各位置的[[value]]加权平均。
 
   2017 年之前，注意力只是循环神经网络的一个辅助模块。Transformer 的大胆之处是整个模型只用注意力搭建。本书第 2 章会把它一步一步拆开。
 prerequisites: [dot-product, softmax]
-related: [transformer]
+related: [transformer, self-attention, contextual-representation]
+introducedIn: 02-attention/attention-intuition

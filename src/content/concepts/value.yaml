@@ -1,0 +1,15 @@
+name: 值
+en: value
+aliases: [Value, 值向量]
+summary: 注意力里代表“被找到之后交出什么”的向量，写作 v = xW^V。注意力的输出，就是所有词的值按权重加起来。
+body: |
+  第 $i$ 个词的输出是 $\sum_j w_j v_j$，权重 $w_j$ 来自它的[[query]]和每个[[key]]的打分，再经过[[softmax]]。权重都是正数、加起来等于 1，所以输出是所有值的加权平均。
+
+  用来匹配的特征（键）和交出去的内容（值）分开，各由一个训练出来的矩阵决定。
+prerequisites: [softmax, matrix-multiplication]
+related: [query, key, attention]
+introducedIn: 02-attention/attention-intuition
+sources:
+  - title: Attention Is All You Need
+    url: https://arxiv.org/abs/1706.03762
+    locator: §3.2

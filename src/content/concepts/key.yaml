@@ -1,0 +1,15 @@
+name: 键
+en: key
+aliases: [Key, 键向量]
+summary: 注意力里代表“别人凭什么找到我”的向量，写作 k = xW^K。别的词用自己的查询和它做点积，就是给这个词打的分。
+body: |
+  第 $i$ 个词给第 $j$ 个词的分数是 $q_i \cdot k_j$，其中 $q_i$ 是第 $i$ 个词的[[query]]。键只负责“被匹配”，被选中之后交出去的内容是另一个向量，叫[[value]]。
+
+  $W^K$ 和 $W^Q$ 一样是训练出来的[[parameter]]，同一层里所有词共用。
+prerequisites: [dot-product, matrix-multiplication]
+related: [query, value, attention]
+introducedIn: 02-attention/attention-intuition
+sources:
+  - title: Attention Is All You Need
+    url: https://arxiv.org/abs/1706.03762
+    locator: §3.2

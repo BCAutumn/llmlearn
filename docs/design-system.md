@@ -42,18 +42,19 @@
 
 ## 组件
 
-| 组件               | 位置                        | 用途                                     |
-| ------------------ | --------------------------- | ---------------------------------------- |
-| Sidenote           | `components/Sidenote.astro` | 旁注                                     |
-| Figure             | `components/Figure.astro`   | 插图容器，自动编号，可加宽               |
-| Callout            | `components/Callout.astro`  | 直觉、简化说明、注意三种提示             |
-| Button、ButtonLink | `controls/Button.tsx`       | 主要、次要、安静三种按钮                 |
-| Slider             | `controls/Slider.tsx`       | 带标签和读数的滑块                       |
-| ChoiceList         | `controls/ChoiceList.tsx`   | 单选选项，状态同时用符号和删除线表达     |
-| SidePanel          | `feedback/SidePanel.tsx`    | 非模态侧栏，窄屏为底部面板               |
-| MatrixGrid         | `viz/MatrixGrid.tsx`        | 矩阵，可按行、列、单格高亮，可做热图     |
-| ValueBars          | `viz/ValueBars.tsx`         | 横向数值条                               |
-| VectorPlane        | `viz/VectorPlane.tsx`       | 二维坐标平面，向量可拖动、可用方向键移动 |
+| 组件               | 位置                        | 用途                                                 |
+| ------------------ | --------------------------- | ---------------------------------------------------- |
+| Sidenote           | `components/Sidenote.astro` | 旁注                                                 |
+| Figure             | `components/Figure.astro`   | 插图容器，自动编号，可加宽                           |
+| Callout            | `components/Callout.astro`  | 直觉、简化说明、注意三种提示                         |
+| Button、ButtonLink | `controls/Button.tsx`       | 主要、次要、安静三种按钮                             |
+| Slider             | `controls/Slider.tsx`       | 带标签和读数的滑块                                   |
+| ChoiceList         | `controls/ChoiceList.tsx`   | 单选选项，状态同时用符号和删除线表达                 |
+| ToggleGroup        | `controls/ToggleGroup.tsx`  | 一组互斥的切换按钮，例如选例句、选模式               |
+| SidePanel          | `feedback/SidePanel.tsx`    | 非模态侧栏，窄屏为底部面板                           |
+| MatrixGrid         | `viz/MatrixGrid.tsx`        | 矩阵，可按行、列、单格高亮，可做热图；矩阵名可带上标 |
+| ValueBars          | `viz/ValueBars.tsx`         | 横向数值条                                           |
+| VectorPlane        | `viz/VectorPlane.tsx`       | 二维坐标平面，向量可拖动、可用方向键移动             |
 
 设计系统里的组件不包含任何教材语义。需要教材语义的组件（概念卡、测验、各个实验）放在对应领域里，用这里的零件拼出来。
 

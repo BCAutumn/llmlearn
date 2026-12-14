@@ -6,8 +6,11 @@ import Callout from '../../design-system/components/Callout.astro';
 import Figure from '../../design-system/components/Figure.astro';
 import Sidenote from '../../design-system/components/Sidenote.astro';
 import Quiz from '../../domains/curriculum/features/quiz/Quiz.astro';
+import ContextMix from '../../domains/lab/features/context-mix/ContextMix.astro';
 import DotProduct from '../../domains/lab/features/dot-product/DotProduct.astro';
 import MatrixMultiply from '../../domains/lab/features/matrix-multiply/MatrixMultiply.astro';
+import QkvScores from '../../domains/lab/features/qkv-scores/QkvScores.astro';
+import SoftLookup from '../../domains/lab/features/soft-lookup/SoftLookup.astro';
 import SoftmaxTemperature from '../../domains/lab/features/softmax-temperature/SoftmaxTemperature.astro';
 import TokenLookup from '../../domains/lab/features/token-lookup/TokenLookup.astro';
 import WordSpace from '../../domains/lab/features/word-space/WordSpace.astro';
@@ -22,4 +25,7 @@ export const mdxComponents = {
   SoftmaxTemperature,
   TokenLookup,
   WordSpace,
+  ContextMix,
+  QkvScores,
+  SoftLookup,
 };

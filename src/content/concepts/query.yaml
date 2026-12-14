@@ -1,0 +1,15 @@
+name: 查询
+en: query
+aliases: [Query, 查询向量]
+summary: 注意力里代表“我在找什么”的向量。每个词用自己的向量 x 乘一个矩阵得到它，写作 q = xW^Q。
+body: |
+  给第 $i$ 个词打分时，拿它的查询 $q_i$ 和每个词的[[key]] $k_j$ 做[[dot-product]]，分数越高，第 $i$ 个词就越关注第 $j$ 个词。
+
+  $W^Q$ 是训练出来的[[parameter]]，同一层里所有词共用这一个矩阵。查询和键来自两个不同的矩阵，所以“我给你打的分”和“你给我打的分”可以不一样。
+prerequisites: [dot-product, matrix-multiplication]
+related: [key, value, attention]
+introducedIn: 02-attention/attention-intuition
+sources:
+  - title: Attention Is All You Need
+    url: https://arxiv.org/abs/1706.03762
+    locator: §3.2

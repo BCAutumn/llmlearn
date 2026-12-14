@@ -4,7 +4,7 @@
  * （路由文件位置由框架固定。）
  */
 import BaseLayout from '../app/layouts/BaseLayout.astro';
-import { ChoiceDemo, PlaneDemo, SliderDemo } from '../app/kit/KitDemos';
+import { ChoiceDemo, PlaneDemo, SliderDemo, ToggleDemo } from '../app/kit/KitDemos';
 import Callout from '../design-system/components/Callout.astro';
 import Figure from '../design-system/components/Figure.astro';
 import Sidenote from '../design-system/components/Sidenote.astro';
@@ -146,6 +146,10 @@ const heat = [
         <div>
           <h3>选项（选第二个是对的）</h3>
           <ChoiceDemo client:visible />
+        </div>
+        <div>
+          <h3>切换按钮（互斥，选中项加粗描边）</h3>
+          <ToggleDemo client:visible />
         </div>
       </div>
     </section>

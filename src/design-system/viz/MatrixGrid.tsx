@@ -11,8 +11,10 @@ export interface MatrixHighlight {
 }
 
 export interface MatrixGridProps {
-  /** 矩阵名，可以含上标，例如 "Kᵀ"。 */
+  /** 矩阵名，可以含 Unicode 上标，例如 "Kᵀ"。 */
   name: string;
+  /** 排成上标的一段字，用于 Unicode 没有上标字形的情况，例如 W^Q 的 "Q"。 */
+  sup?: string | undefined;
   values: readonly (readonly number[])[];
   role?: InkRole | undefined;
   subtitle?: string | undefined;
@@ -28,6 +30,7 @@ export interface MatrixGridProps {
 
 export function MatrixGrid({
   name,
+  sup,
   values,
   role = 'ink',
   subtitle,
@@ -54,13 +57,16 @@ export function MatrixGrid({
         {role !== 'ink' && (
           <span className="ds-matrix__swatch" style={{ background: ROLE_COLOR[role] }} />
         )}
-        <span className="ds-matrix__name">{name}</span>
+        <span className="ds-matrix__name">
+          {name}
+          {sup !== undefined && <sup>{sup}</sup>}
+        </span>
         {subtitle !== undefined && <span className="ds-matrix__sub">{subtitle}</span>}
       </div>
       <div
         className="ds-matrix__grid"
         role="table"
-        aria-label={name}
+        aria-label={sup === undefined ? name : `${name} ${sup}`}
         style={{ gridTemplateColumns: template }}
       >
         {colLabels !== undefined && (

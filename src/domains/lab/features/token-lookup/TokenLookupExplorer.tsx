@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ToggleGroup } from '../../../../design-system/controls/ToggleGroup';
 import { formatNumber, subscript } from '../../../../design-system/viz/format';
 import { MatrixGrid } from '../../../../design-system/viz/MatrixGrid';
 import { TOY_DIMENSION, TOY_SENTENCES, TOY_VOCABULARY } from './definitions/toy-vocabulary';
@@ -9,6 +10,7 @@ const PAPER_DIMENSION = 512;
 const DIMENSION_LABELS = Array.from({ length: TOY_DIMENSION }, (_, i) => `d${subscript(i + 1)}`);
 const VOCABULARY_LABELS = TOY_VOCABULARY.map((entry, i) => `${i + 1} ${entry.token}`);
 const EMBEDDING = TOY_VOCABULARY.map((entry) => entry.vector);
+const SENTENCE_OPTIONS = TOY_SENTENCES.map((s, i) => ({ key: String(i), label: s.text }));
 
 // 默认选中句子里第一次出现的“苹果”：三个例句都有它，第一句还出现了两次
 const FOCUS_TOKEN = '苹果';
@@ -34,19 +36,12 @@ export function TokenLookupExplorer() {
 
   return (
     <div className="lab-tok">
-      <div className="lab-tok__sentences" role="group" aria-label="选择例句">
-        {TOY_SENTENCES.map((s, i) => (
-          <button
-            key={s.text}
-            type="button"
-            className="lab-tok__sentence"
-            aria-pressed={i === sentence}
-            onClick={() => chooseSentence(i)}
-          >
-            {s.text}
-          </button>
-        ))}
-      </div>
+      <ToggleGroup
+        aria-label="选择例句"
+        options={SENTENCE_OPTIONS}
+        value={String(sentence)}
+        onChange={(key) => chooseSentence(Number(key))}
+      />
 
       <div>
         <p className="lab-tok__step">① 切成词元，每个词元换成词表里的编号</p>

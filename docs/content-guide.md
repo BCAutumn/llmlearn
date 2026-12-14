@@ -52,6 +52,9 @@
 | `<DotProduct />`、`<MatrixMultiply />`、`<SoftmaxTemperature />`                    | 交互实验                                                                  |
 | `<TokenLookup />`                                                                   | 交互实验：词元 → 编号 → 嵌入矩阵的行 → 矩阵 X                             |
 | `<WordSpace />`                                                                     | 静态示意图：嵌入空间里夹在两团之间的“苹果”                                |
+| `<ContextMix />`                                                                    | 交互实验：选一句话，“苹果”按权重混进句中的词，在平面上被推向不同的一团    |
+| `<QkvScores />`                                                                     | 交互实验：直接用词向量打分 vs. 用查询和键打分，看打分矩阵是否对称         |
+| `<SoftLookup />`                                                                    | 交互实验：拖动查询和键，用颜色混合理解软查找；可放大分数、切换成硬查找    |
 
 新的交互实验放在 `src/domains/lab/features/<实验名>/`，在登记表里加一行，并在本表补充说明。
 

@@ -85,3 +85,49 @@ test('查表实验：点第二个“苹果”，读数指出它和第一个取�
   await page.getByRole('button', { name: '我吃了一个苹果' }).click();
   await expect(readout).toContainText('X 的形状：5 × 4');
 });
+
+test.describe('注意力的直觉', () => {
+  const PAGE = '/learn/02-attention/attention-intuition/';
+
+  test('上下文混合：换一句话，“苹果”被推进不同的一团', async ({ page }) => {
+    await page.goto(PAGE);
+    const contexts = page.getByRole('group', { name: '选择上下文' });
+    const readout = page.locator('.lab-mix__readout');
+    await expect(readout).toContainText('被推进了“水果”一团');
+    await (await hydrated(contexts.getByRole('button', { name: '苹果发布了新手机' }))).click();
+    await expect(readout).toContainText('被推进了“电子产品”一团');
+    await contexts.getByRole('button', { name: '不看上下文' }).click();
+    await expect(readout).toContainText('留在原处');
+  });
+
+  test('查询与键：换成 q·k 打分后，“吃”主要看“苹果”，打分不再对称', async ({ page }) => {
+    await page.goto(PAGE);
+    const readout = page.locator('.lab-qk__readout');
+    await expect(readout).toContainText('打分是对称的');
+    const modes = page.getByRole('group', { name: '打分方式' });
+    await (await hydrated(modes.getByRole('button', { name: '用查询 q 和键 k 打分' }))).click();
+    await expect(readout).toContainText('权重最大的是“苹果”，占 92.0%');
+    await expect(readout).toContainText('不再对称');
+
+    await page
+      .getByRole('group', { name: '提问的词' })
+      .getByRole('button', { name: '苹果' })
+      .click();
+    await expect(readout).toContainText('四个分数都一样');
+  });
+
+  test('软查找：改成硬查找后只取一个值；移动查询后换成另一个值', async ({ page }) => {
+    await page.goto(PAGE);
+    const readout = page.locator('.lab-soft__readout');
+    const modes = page.getByRole('group', { name: '查找方式' });
+    await (await hydrated(modes.getByRole('button', { name: /硬查找/ }))).click();
+    await expect(readout).toContainText('(214, 39, 40)');
+
+    // q 从 (1, 1) 左移两步到 (0, 1)，离 k₂ = (−0.5, 1.5) 最近
+    const handle = page.getByRole('button', { name: /向量 q 的端点/ });
+    await handle.focus();
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await expect(readout).toContainText('(242, 190, 30)');
+  });
+});

@@ -1,0 +1,56 @@
+.lab-qk {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.lab-qk__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-6);
+}
+
+.lab-qk__step {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-ink-3);
+}
+
+.lab-qk__matrices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-4) var(--space-5);
+}
+
+.lab-qk__result {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-4) var(--space-6);
+}
+
+.lab-qk__scores {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-ink-3);
+}
+
+.lab-qk__readout {
+  display: grid;
+  gap: var(--space-1);
+  min-height: 3.6em;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+}
+
+.lab-qk__symmetry {
+  color: var(--color-ink-2);
+}
+
+@media (max-width: 640px) {
+  .lab-qk__result {
+    grid-template-columns: 1fr;
+  }
+}

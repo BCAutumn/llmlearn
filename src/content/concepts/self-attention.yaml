@@ -1,0 +1,15 @@
+name: 自注意力
+en: self-attention
+aliases: []
+summary: 查询、键、值都来自同一串向量的注意力：一句话里的每个词，去看同一句话里的所有词，包括它自己。
+body: |
+  论文的原话是：在自注意力层里，键、值和查询都来自同一个地方，即编码器上一层的输出。
+
+  解码器里还有另一种[[attention]]：查询来自解码器，键和值来自编码器的输出。本章讲编码器和解码器时再展开。
+prerequisites: [attention]
+related: [query, key, value]
+introducedIn: 02-attention/attention-intuition
+sources:
+  - title: Attention Is All You Need
+    url: https://arxiv.org/abs/1706.03762
+    locator: §3.2.3

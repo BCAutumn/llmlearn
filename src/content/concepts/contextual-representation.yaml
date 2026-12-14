@@ -1,0 +1,11 @@
+name: 上下文表示
+en: contextual representation
+aliases: [上下文向量]
+summary: 结合了上下文的词向量。查表得到的嵌入对同一个词元永远相同；经过注意力层之后，同一个词元在不同句子里会变成不同的向量。
+body: |
+  [[embedding]]给的是每个词元的“字典释义”。[[attention]]让每个词按权重混进句子里其他词的信息，得到的新向量就是上下文表示。
+
+  模型会把这件事重复很多[[layer|层]]，越往后，每个向量里混进的上下文越多。
+prerequisites: [embedding, attention]
+related: [layer, self-attention]
+introducedIn: 02-attention/attention-intuition
