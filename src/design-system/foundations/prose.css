@@ -12,11 +12,16 @@
   margin-top: 0;
 }
 
-.prose p,
+/*
+ * 段间距只给 Markdown 写出的元素（它们没有 class）。组件里带 class 的段落自己定间距：
+ * “.prose p” 的优先级比组件的单个类名高，不加限制的话，组件写的 margin: 0 会被悄悄盖掉，
+ * 交互图、测验卡里的说明文字都会多出一行空白。
+ */
+.prose p:not([class]),
 .prose ul:not([class]),
 .prose ol:not([class]),
-.prose table,
-.prose blockquote {
+.prose table:not([class]),
+.prose blockquote:not([class]) {
   margin: 0 0 1.05em;
 }
 
@@ -35,8 +40,8 @@
   font-weight: 650;
 }
 
-.prose h2 + p,
-.prose h3 + p {
+.prose h2 + p:not([class]),
+.prose h3 + p:not([class]) {
   margin-top: 0;
 }
 

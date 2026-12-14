@@ -69,15 +69,14 @@
   stroke-width: 4px;
 }
 
-/* 图里的段落要压过正文排版的 .prose p（它会给每段加一行的下边距），所以选择器带上根类名 */
-.lab-spread p.lab-spread__note {
+.lab-spread__note {
   margin: var(--space-2) 0 0;
   font-size: var(--text-xs);
   color: var(--color-ink-2);
   font-variant-numeric: tabular-nums;
 }
 
-.lab-spread p.lab-spread__readout {
+.lab-spread__readout {
   min-height: 3.6em;
   margin: 0;
   font-size: var(--text-sm);
