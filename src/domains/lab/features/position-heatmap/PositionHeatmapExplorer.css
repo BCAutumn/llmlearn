@@ -1,0 +1,181 @@
+.lab-pe-heat {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.lab-pe-heat__controls {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.lab-pe-heat__chart {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto 1fr;
+  gap: var(--space-1) var(--space-2);
+}
+
+.lab-pe-heat__axis-x {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-xs);
+  color: var(--color-ink-3);
+}
+
+.lab-pe-heat__axis-y {
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: var(--text-xs);
+  color: var(--color-ink-3);
+  text-align: right;
+}
+
+.lab-pe-heat__plot {
+  position: relative;
+  grid-row: 2;
+  grid-column: 2;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.lab-pe-heat__plot canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 64 / 30;
+  image-rendering: pixelated;
+  border-radius: var(--radius-s);
+}
+
+/* 选中的行和列：用墨色描边框出来，不挡住颜色 */
+.lab-pe-heat__row,
+.lab-pe-heat__col {
+  position: absolute;
+  pointer-events: none;
+  outline: 2px solid var(--color-ink);
+  outline-offset: 0;
+}
+
+.lab-pe-heat__row {
+  left: 0;
+  right: 0;
+  top: calc(var(--row) / 50 * 100%);
+  height: calc(100% / 50);
+}
+
+.lab-pe-heat__col {
+  top: 0;
+  bottom: 0;
+  left: calc(var(--col) / 64 * 100%);
+  width: calc(100% / 64);
+  outline-width: 1px;
+  outline-color: var(--color-ink-2);
+}
+
+.lab-pe-heat__legend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-pe-heat__swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+.lab-pe-heat__key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-right: var(--space-2);
+}
+
+.lab-pe-heat__readout {
+  min-height: 3.6em;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-pe-heat__readout b {
+  font-weight: 650;
+}
+
+.lab-pe-heat__curves {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.lab-pe-heat__wavebox {
+  position: relative;
+}
+
+.lab-pe-heat__curve-label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--color-ink);
+}
+
+.lab-pe-heat__curve-label span {
+  color: var(--color-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-pe-heat__wavebox svg {
+  display: block;
+  width: 100%;
+  height: 56px;
+  overflow: visible;
+}
+
+.lab-pe-heat__zero {
+  stroke: var(--color-rule);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.lab-pe-heat__cursor {
+  stroke: var(--color-ink-3);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.lab-pe-heat__wave {
+  fill: none;
+  stroke: var(--color-ink-2);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+/* 圆点放在 SVG 外面：SVG 横向拉伸了，里面的圆会被压成椭圆 */
+.lab-pe-heat__dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border: 2px solid var(--color-bg);
+  border-radius: 50%;
+  background: var(--color-ink);
+  pointer-events: none;
+}
+
+/* 手机上图变窄，行高跟着变矮；把图拉高一些，每一行才看得清 */
+@media (max-width: 640px) {
+  .lab-pe-heat__plot canvas {
+    aspect-ratio: 64 / 48;
+  }
+}

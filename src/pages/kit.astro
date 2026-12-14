@@ -41,6 +41,10 @@ const heat = [
   [0.3, 0.6, 0.1],
   [0.7, 0.2, 0.1],
 ];
+const signed = [
+  [0.9, -0.4, 0],
+  [-1, 0.2, 0.6],
+];
 ---
 
 <BaseLayout title="组件库">
@@ -126,6 +130,13 @@ const heat = [
             heat
             rowLabels={['1', '2', '3']}
             colLabels={['a', 'b', 'c']}
+          />
+          <MatrixGrid
+            name="P"
+            subtitle="发散色：正数偏红，负数偏蓝，0 是中性灰"
+            values={signed}
+            digits={1}
+            heat="diverging"
           />
         </Figure>
       </div>

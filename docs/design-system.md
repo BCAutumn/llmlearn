@@ -16,7 +16,7 @@
 | 底色、面、细线 | `--color-bg`、`--color-surface`、`--color-surface-2`、`--color-rule` | 纯白底；暗色模式是同一套逻辑的夜间版本                                                       |
 | 文字           | `--color-ink`、`--color-ink-2`、`--color-ink-3`                      | 三级文字，最浅一级只用于辅助信息                                                             |
 | 角色色         | `--ink-q`、`--ink-k`、`--ink-v`                                      | 查询、键、值，全书固定；组件只接受角色名（`src/design-system/viz/roles.ts`），不接受任意颜色 |
-| 发散色         | `--div-neg`、`--div-pos`                                             | 只用于带正负号的数值；中点是中性灰                                                           |
+| 发散色         | `--div-neg`、`--div-pos`                                             | 只用于带正负号的数值；中点是中性灰，由 `viz/heat.ts` 计算                                    |
 | 顺序色         | `--seq-low`、`--seq-high`                                            | 数值大小用墨色深浅表示，由 `viz/heat.ts` 计算                                                |
 
 角色色已用 OKLab 色差校验：正常视觉下两两色差不小于 24；红绿色盲下最小约 10.6（Q 与 V）；蓝黄色盲下 K 与 V 约 7.5，低于 8 的建议值，所以角色色**必须配字母标签**，不能只靠颜色区分。
@@ -42,19 +42,21 @@
 
 ## 组件
 
-| 组件               | 位置                        | 用途                                                 |
-| ------------------ | --------------------------- | ---------------------------------------------------- |
-| Sidenote           | `components/Sidenote.astro` | 旁注                                                 |
-| Figure             | `components/Figure.astro`   | 插图容器，自动编号，可加宽                           |
-| Callout            | `components/Callout.astro`  | 直觉、简化说明、注意三种提示                         |
-| Button、ButtonLink | `controls/Button.tsx`       | 主要、次要、安静三种按钮                             |
-| Slider             | `controls/Slider.tsx`       | 带标签和读数的滑块                                   |
-| ChoiceList         | `controls/ChoiceList.tsx`   | 单选选项，状态同时用符号和删除线表达                 |
-| ToggleGroup        | `controls/ToggleGroup.tsx`  | 一组互斥的切换按钮，例如选例句、选模式               |
-| SidePanel          | `feedback/SidePanel.tsx`    | 非模态侧栏，窄屏为底部面板                           |
-| MatrixGrid         | `viz/MatrixGrid.tsx`        | 矩阵，可按行、列、单格高亮，可做热图；矩阵名可带上标 |
-| ValueBars          | `viz/ValueBars.tsx`         | 横向数值条                                           |
-| VectorPlane        | `viz/VectorPlane.tsx`       | 二维坐标平面，向量可拖动、可用方向键移动             |
+| 组件               | 位置                        | 用途                                                                   |
+| ------------------ | --------------------------- | ---------------------------------------------------------------------- |
+| Sidenote           | `components/Sidenote.astro` | 旁注                                                                   |
+| Figure             | `components/Figure.astro`   | 插图容器，自动编号，可加宽                                             |
+| Callout            | `components/Callout.astro`  | 直觉、简化说明、注意三种提示                                           |
+| Button、ButtonLink | `controls/Button.tsx`       | 主要、次要、安静三种按钮                                               |
+| Slider             | `controls/Slider.tsx`       | 带标签和读数的滑块                                                     |
+| ChoiceList         | `controls/ChoiceList.tsx`   | 单选选项，状态同时用符号和删除线表达                                   |
+| ToggleGroup        | `controls/ToggleGroup.tsx`  | 一组互斥的切换按钮，例如选例句、选模式                                 |
+| SidePanel          | `feedback/SidePanel.tsx`    | 非模态侧栏，窄屏为底部面板                                             |
+| MatrixGrid         | `viz/MatrixGrid.tsx`        | 矩阵，可按行、列、单格高亮，可做热图（顺序色或发散色）；矩阵名可带上标 |
+| ValueBars          | `viz/ValueBars.tsx`         | 横向数值条                                                             |
+| VectorPlane        | `viz/VectorPlane.tsx`       | 二维坐标平面，向量可拖动、可用方向键移动                               |
+
+插图用 canvas 画大量格子时（例如上千格的热力图），CSS 变量不会自动生效：用 `viz/resolve-colors.ts` 把令牌换算成 RGB，用 `viz/useColorScheme.ts` 在深浅色切换时重画。颜色算法仍然来自 `viz/heat.ts`，和 MatrixGrid 一致。
 
 设计系统里的组件不包含任何教材语义。需要教材语义的组件（概念卡、测验、各个实验）放在对应领域里，用这里的零件拼出来。
 

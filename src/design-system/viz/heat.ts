@@ -18,3 +18,18 @@ export function heatStyle(t: number): HeatStyle {
     color: percent > 52 ? 'var(--color-bg)' : 'var(--color-ink)',
   };
 }
+
+/**
+ * 发散色：带正负号的数值，正数偏 --div-pos，负数偏 --div-neg，0 是中性灰（见 tokens.css 的“发散色”）。
+ * t 为 −1 到 1 之间的数，超出范围会被截断。
+ */
+export function divergingStyle(t: number): HeatStyle {
+  const clamped = Math.min(1, Math.max(-1, t));
+  // 两端只到 80%：最深的格子仍留一点中间灰，和顺序色一样保留层次
+  const percent = Math.round(Math.abs(clamped) * 80);
+  const pole = clamped < 0 ? 'var(--div-neg)' : 'var(--div-pos)';
+  return {
+    background: `color-mix(in oklab, ${pole} ${percent}%, var(--div-mid))`,
+    color: percent > 55 ? 'var(--color-bg)' : 'var(--color-ink)',
+  };
+}

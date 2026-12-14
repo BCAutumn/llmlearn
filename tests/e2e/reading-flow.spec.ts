@@ -183,3 +183,53 @@ test.describe('缩放点积注意力与多头注意力', () => {
     await expect(readout).toContainText('平均分给了每个词');
   });
 });
+
+test.describe('位置编码', () => {
+  const PAGE = '/learn/02-attention/positional-encoding/';
+
+  test('换词序：不加位置编码时输出只换行；加上后同一位置的词输出也变了', async ({ page }) => {
+    await page.goto(PAGE);
+    const readout = page.locator('.lab-order__readout');
+    await expect(readout).toContainText('三个词在两句话里的输出一模一样');
+    const mode = page.getByRole('group', { name: '位置编码' });
+    await (await hydrated(mode.getByRole('button', { name: '加上位置编码' }))).click();
+    await expect(readout).toContainText('“咬”在两句话里位置相同，输入一模一样，输出却也变了');
+    await page
+      .getByRole('group', { name: '句子 B 的词序' })
+      .getByRole('button', { name: '咬人狗' })
+      .click();
+    await expect(readout).toContainText('三个词都换了位置');
+  });
+
+  test('指针：往后挪 k 步多转的角度只和 k 有关，和 pos 无关', async ({ page }) => {
+    await page.goto(PAGE);
+    const readout = page.locator('.lab-clock__readout');
+    const angles = '3.000、0.300、0.030、0.003 弧度';
+    await expect(readout).toContainText(`从位置 5 挪到 8，四根指针分别多转了 ${angles}`);
+    await (await hydrated(page.getByRole('slider', { name: '位置 pos' }))).focus();
+    await page.keyboard.press('End');
+    await expect(readout).toContainText(`从位置 60 挪到 63，四根指针分别多转了 ${angles}`);
+  });
+
+  test('编码表：读数随选中的格子变化；减少动态效果时画布颜色也正确', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(PAGE);
+    const readout = page.locator('.lab-pe-heat__readout');
+    await expect(readout).toContainText('位置 10、第 0 维 = sin(10 × 1.00) = −0.544');
+    await (await hydrated(page.getByRole('slider', { name: '维度' }))).focus();
+    await page.keyboard.press('End');
+    await expect(readout).toContainText('第 63 维 = cos(');
+    await expect(readout).toContainText('这一维属于第 31 根指针');
+    // 画布不能是一整块颜色：左边几列正负交替，应当有很多种颜色
+    const colors = await page.locator('.lab-pe-heat canvas').evaluate((canvas) => {
+      if (!(canvas instanceof HTMLCanvasElement)) return 0;
+      const data = canvas.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height).data;
+      const seen = new Set<string>();
+      for (let i = 0; data !== undefined && i < data.length; i += 4) {
+        seen.add(`${data[i]},${data[i + 1]},${data[i + 2]}`);
+      }
+      return seen.size;
+    });
+    expect(colors).toBeGreaterThan(30);
+  });
+});

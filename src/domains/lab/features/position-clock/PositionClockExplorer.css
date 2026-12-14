@@ -1,0 +1,111 @@
+.lab-clock {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.lab-clock__controls {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.lab-clock__dials {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.lab-clock__dial {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.lab-clock__dial svg {
+  width: 100%;
+  max-width: 132px;
+  height: auto;
+}
+
+.lab-clock__face {
+  fill: var(--color-surface);
+  stroke: var(--color-rule);
+  stroke-width: 1;
+}
+
+.lab-clock__tick {
+  stroke: var(--color-ink-3);
+  stroke-width: 2;
+}
+
+.lab-clock__hand {
+  stroke: var(--color-ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.lab-clock__hand--later {
+  stroke: var(--color-ink-2);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.lab-clock__pivot {
+  fill: var(--color-ink);
+}
+
+.lab-clock__caption {
+  display: grid;
+  justify-items: center;
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--color-ink-2);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-clock__name {
+  font-weight: 650;
+  color: var(--color-ink);
+}
+
+.lab-clock__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+}
+
+.lab-clock__key {
+  display: inline-block;
+  width: 24px;
+  border-top: 3px solid var(--color-ink);
+}
+
+.lab-clock__key--later {
+  margin-left: var(--space-3);
+  border-top: 2px dashed var(--color-ink-2);
+}
+
+.lab-clock__vectors {
+  display: grid;
+  gap: var(--space-3);
+  overflow-x: auto;
+}
+
+.lab-clock__readout {
+  min-height: 3.6em;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .lab-clock__dials {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

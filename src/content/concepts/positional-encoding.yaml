@@ -1,0 +1,17 @@
+name: 位置编码
+en: Positional Encoding
+aliases: [位置嵌入, PE]
+summary: 给序列里每个位置准备一个和词向量一样长的向量，加到这个位置的词向量上，让注意力知道词的先后。论文用一组转速不同的正弦和余弦来构造它。
+body: |
+  不带掩码的自注意力本身不区分词序：打乱输入的词，每个词的输出不变，只是跟着换了行。论文 §3.5 因此把位置 $pos$ 的编码 $\mathrm{PE}_{pos}$ 加到词向量上。
+
+  可以把第 $i$ 对维度看成一根“指针”，每往后一个位置转 $\omega_i = 1/10000^{2i/d_{\text{model}}}$ 弧度：$\mathrm{PE}_{(pos,2i)} = \sin(pos \cdot \omega_i)$，$\mathrm{PE}_{(pos,2i+1)} = \cos(pos \cdot \omega_i)$。往后挪 $k$ 步，每根指针多转 $k\omega_i$，可以写成乘以一个只和 $k$ 有关的矩阵。
+
+  也可以给每个位置学一个向量，叫可学习的位置嵌入。论文的实验里，两种做法的结果几乎一样（表 3 的 (E) 行）。
+prerequisites: [embedding, self-attention]
+related: [vector, parameter]
+introducedIn: 02-attention/positional-encoding
+sources:
+  - title: Attention Is All You Need
+    url: https://arxiv.org/abs/1706.03762
+    locator: §3.5；表 3 (E) 行

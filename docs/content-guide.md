@@ -58,6 +58,9 @@
 | `<AttentionSteps />`                                                                | 交互实验：softmax(QKᵀ/√dₖ)V 分四步，选一步、选一个词看它那一行            |
 | `<ScalingSpread />`                                                                 | 交互实验：随机点积的分布随 dₖ 变宽，softmax 随之一边倒；除以 √dₖ 后对照   |
 | `<MultiHead />`                                                                     | 交互实验：同样的参数分成两个头 vs. 拼成一个大头，看权重和输出的区别       |
+| `<OrderBlind />`                                                                    | 交互实验：换个词序，看自注意力的输出只是换了行；再加上位置编码对照        |
+| `<PositionClock />`                                                                 | 交互实验：4 根转速不同的指针，拖动位置和偏移 k，看多转的角度              |
+| `<PositionHeatmap />`                                                               | 交互实验：d_model = 64 的整张位置编码表，选格读数，附 4 根指针的曲线      |
 
 新的交互实验放在 `src/domains/lab/features/<实验名>/`，在登记表里加一行，并在本表补充说明。
 

@@ -1,5 +1,5 @@
 import { formatNumber } from './format';
-import { heatStyle } from './heat';
+import { divergingStyle, heatStyle } from './heat';
 import { ROLE_COLOR, ROLE_WASH, type InkRole } from './roles';
 import './MatrixGrid.css';
 
@@ -21,8 +21,15 @@ export interface MatrixGridProps {
   rowLabels?: readonly string[] | undefined;
   colLabels?: readonly string[] | undefined;
   highlight?: MatrixHighlight | undefined;
-  /** 按数值大小用墨色深浅填充格子（顺序色）。 */
-  heat?: boolean | undefined;
+  /**
+   * 按数值填色。true：顺序色，墨越浓值越大；'diverging'：发散色，只用于带正负号的数值。
+   */
+  heat?: boolean | 'diverging' | undefined;
+  /**
+   * 发散色的满刻度：绝对值达到它的格子颜色最深。省略时取本矩阵的最大绝对值。
+   * 几个矩阵要放在一起比较颜色时，给它们同一个值。
+   */
+  heatScale?: number | undefined;
   digits?: number | undefined;
   /** 提供时格子变成可聚焦、可点击的按钮。 */
   onCellActivate?: ((row: number, col: number) => void) | undefined;
@@ -38,6 +45,7 @@ export function MatrixGrid({
   colLabels,
   highlight,
   heat = false,
+  heatScale,
   digits = 0,
   onCellActivate,
 }: MatrixGridProps) {
@@ -45,6 +53,7 @@ export function MatrixGrid({
   const flat = values.flat();
   const min = Math.min(...flat);
   const max = Math.max(...flat);
+  const absMax = heatScale ?? Math.max(...flat.map((v) => Math.abs(v)));
   const hasRowLabels = rowLabels !== undefined;
   const template = `${hasRowLabels ? 'max-content ' : ''}repeat(${cols}, minmax(42px, max-content))`;
 
@@ -91,9 +100,12 @@ export function MatrixGrid({
                 (highlight?.rows?.includes(i) ?? false) || (highlight?.cols?.includes(j) ?? false);
               const focused = highlight?.cell?.[0] === i && highlight.cell[1] === j;
               const text = formatNumber(value, digits);
-              const style = heat
-                ? heatStyle(max === min ? 0 : (value - min) / (max - min))
-                : undefined;
+              const style =
+                heat === 'diverging'
+                  ? divergingStyle(absMax === 0 ? 0 : value / absMax)
+                  : heat
+                    ? heatStyle(max === min ? 0 : (value - min) / (max - min))
+                    : undefined;
               return onCellActivate === undefined ? (
                 <span
                   key={j}

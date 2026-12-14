@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { softmax } from '../../../shared/math/softmax';
 import { W_K, W_Q, W_V, WORDS, X } from '../../../shared/toy-sentence/toy-sentence';
-import { attentionSteps, TOY_STEPS } from './attention-steps';
+import { attentionSteps } from '../../../shared/math/scaled-attention';
+import { TOY_STEPS } from './attention-steps';
 
 // 2.5 节正文“一行公式，四步算完”里的数字都来自这里
 const round = (values: readonly number[], digits: number) =>
