@@ -1,0 +1,9 @@
+---
+/** MDX 里使用的测验组件：在可见时水合为可交互的 QuizCard。 */
+import { QuizCard, type QuizCardProps } from './QuizCard';
+
+type Props = QuizCardProps;
+const props = Astro.props;
+---
+
+<QuizCard client:idle {...props} />

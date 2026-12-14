@@ -1,0 +1,131 @@
+---
+/** 概念索引：按“在哪一节系统讲解”分组列出全部概念卡（路由文件位置由框架固定）。 */
+import BaseLayout from '../../app/layouts/BaseLayout.astro';
+import { allCards } from '../../app/orchestration/concept-cards';
+import { loadCurriculum } from '../../domains/curriculum/features/catalog/orchestration/load-curriculum';
+
+const curriculum = await loadCurriculum();
+const cards = await allCards(curriculum);
+const collator = new Intl.Collator('zh-Hans-u-co-pinyin');
+
+// 分组顺序跟随课程顺序；尚未在任何小节系统讲解的概念放在最后
+const order = curriculum.chapters.flatMap((c) => c.sections.map((s) => `${s.number} ${s.title}`));
+const groups = new Map<string, typeof cards>();
+for (const card of cards) {
+  const key = card.introducedIn?.label ?? '其他概念';
+  groups.set(key, [...(groups.get(key) ?? []), card]);
+}
+const sortedGroups = [...groups.entries()]
+  .map(([label, items]) => ({
+    label,
+    items: [...items].sort((a, b) => collator.compare(a.name, b.name)),
+  }))
+  .sort((a, b) => {
+    const ia = order.indexOf(a.label);
+    const ib = order.indexOf(b.label);
+    return (ia === -1 ? Infinity : ia) - (ib === -1 ? Infinity : ib);
+  });
+---
+
+<BaseLayout title="概念" description="全书概念卡索引" current="concepts">
+  <main class="concepts">
+    <header>
+      <h1>概念</h1>
+      <p class="lede">
+        全书每个术语都有一张概念卡：一句话解释、展开说明、先修概念和出处。正文里点术语会在侧栏打开它，这里是完整的索引。
+      </p>
+    </header>
+    {sortedGroups.map((group) => (
+      <section aria-label={group.label}>
+        <h2>{group.label}</h2>
+        <dl>
+          {group.items.map((card) => (
+            <div class="row">
+              <dt>
+                <a href={card.href}>{card.name}</a>
+                <span class="en">{card.en}</span>
+              </dt>
+              <dd>{card.summary}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    ))}
+  </main>
+</BaseLayout>
+
+<style>
+  .concepts {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: var(--space-8) var(--gutter) 0;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .lede {
+    max-width: 40em;
+    margin: var(--space-4) 0 var(--space-8);
+    color: var(--color-ink-2);
+    font-size: var(--text-md);
+  }
+
+  h2 {
+    margin: var(--space-7) 0 0;
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--color-ink);
+    font-size: var(--text-sm);
+    font-weight: 650;
+  }
+
+  dl {
+    margin: 0;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(10em, 15em) minmax(0, 1fr);
+    gap: var(--space-5);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  dt {
+    display: grid;
+    align-content: start;
+  }
+
+  dt a {
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  dt a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .en {
+    font-size: var(--text-xs);
+    color: var(--color-ink-3);
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.75;
+    color: var(--color-ink-2);
+  }
+
+  @media (max-width: 600px) {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-1);
+    }
+  }
+</style>

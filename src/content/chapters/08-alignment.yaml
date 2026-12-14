@@ -1,0 +1,11 @@
+number: 8
+title: 偏好对齐
+question: 怎样让模型的回答更有用、更诚实、更安全？
+part: post-training
+status: planned
+topics:
+  - 偏好数据：让人比较两个回答
+  - 奖励模型
+  - 基于人类反馈的强化学习（RLHF）与 PPO
+  - 直接偏好优化（DPO）
+  - 奖励被钻空子：reward hacking

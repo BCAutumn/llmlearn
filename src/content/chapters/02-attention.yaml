@@ -1,0 +1,15 @@
+number: 2
+title: 精读 Attention Is All You Need
+question: 一篇 2017 年的翻译论文，为什么成了所有大模型的地基？
+part: architecture
+status: draft
+topics:
+  - 数学热身：点积、矩阵乘法与 softmax
+  - 从文字到向量：分词与嵌入
+  - 注意力的直觉：查询、键与值
+  - 缩放点积注意力与多头注意力
+  - 位置编码
+  - 残差连接、层归一化与前馈网络
+  - 编码器、解码器与掩码
+  - 训练：损失函数、梯度下降与学习率
+  - 论文的实验结果与消融

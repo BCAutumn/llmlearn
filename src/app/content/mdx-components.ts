@@ -1,0 +1,21 @@
+/**
+ * 正文作者可以直接在 MDX 里使用的组件（不需要写 import）。
+ * 这是作者与代码之间的“词汇表”：新增组件时在这里登记，并在 docs/content-guide.md 里写明用法。
+ */
+import Callout from '../../design-system/components/Callout.astro';
+import Figure from '../../design-system/components/Figure.astro';
+import Sidenote from '../../design-system/components/Sidenote.astro';
+import Quiz from '../../domains/curriculum/features/quiz/Quiz.astro';
+import DotProduct from '../../domains/lab/features/dot-product/DotProduct.astro';
+import MatrixMultiply from '../../domains/lab/features/matrix-multiply/MatrixMultiply.astro';
+import SoftmaxTemperature from '../../domains/lab/features/softmax-temperature/SoftmaxTemperature.astro';
+
+export const mdxComponents = {
+  Callout,
+  Figure,
+  Sidenote,
+  Quiz,
+  DotProduct,
+  MatrixMultiply,
+  SoftmaxTemperature,
+};

@@ -1,0 +1,40 @@
+.ds-plane {
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 1;
+  touch-action: none;
+  user-select: none;
+}
+
+.ds-plane__grid {
+  stroke: var(--color-rule);
+  stroke-width: 1;
+}
+
+.ds-plane__axis {
+  stroke: var(--color-ink-3);
+  stroke-width: 1.2;
+}
+
+.ds-plane__label {
+  font: 700 17px var(--font-sans);
+  paint-order: stroke;
+  stroke: var(--color-bg);
+  stroke-width: 4px;
+}
+
+.ds-plane__handle {
+  fill: transparent;
+  cursor: grab;
+}
+
+.ds-plane__handle:active {
+  cursor: grabbing;
+}
+
+.ds-plane__handle:focus-visible {
+  outline: none;
+  stroke: var(--color-focus);
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+}

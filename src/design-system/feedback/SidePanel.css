@@ -1,0 +1,96 @@
+/* 宽屏：从右侧滑入、覆盖旁注栏，不遮挡正文，读者可以一边看卡片一边读。
+ * 窄屏：从底部升起的半屏面板，带遮罩。 */
+.ds-panel {
+  position: fixed;
+  z-index: 40;
+  top: calc(var(--header-h) + var(--space-3));
+  right: var(--space-3);
+  bottom: var(--space-3);
+  width: min(360px, calc(100vw - 2 * var(--space-3)));
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-m);
+  box-shadow:
+    0 1px 0 var(--color-rule),
+    0 12px 32px -18px color-mix(in oklab, var(--color-ink) 40%, transparent);
+  transform: translateX(0);
+  transition:
+    transform 0.22s var(--ease),
+    opacity 0.22s var(--ease);
+}
+
+.ds-panel[hidden] {
+  display: flex;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(16px);
+  pointer-events: none;
+}
+
+.ds-panel__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+  border-bottom: 1px solid var(--color-rule);
+  font-size: var(--text-xs);
+  color: var(--color-ink-3);
+}
+
+.ds-panel__close {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--color-ink-2);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ds-panel__close:hover {
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.ds-panel__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-5);
+  overscroll-behavior: contain;
+}
+
+.ds-panel-backdrop {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .ds-panel {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-height: 72svh;
+    border-radius: var(--radius-m) var(--radius-m) 0 0;
+    border-bottom: 0;
+  }
+
+  .ds-panel[hidden] {
+    transform: translateY(24px);
+  }
+
+  .ds-panel-backdrop:not([hidden]) {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 39;
+    background: color-mix(in oklab, var(--color-ink) 24%, transparent);
+  }
+}

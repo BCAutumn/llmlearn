@@ -1,0 +1,72 @@
+import { expect, test } from '@playwright/test';
+import { hydrated } from './support/islands';
+
+/**
+ * 读者的主路径：读到不懂的术语 → 点开概念卡 → 顺着先修概念往回看 → 让 AI 换个方式讲。
+ */
+test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
+
+const SECTION = '/learn/02-attention/math-warmup/';
+
+test('点术语在侧栏打开概念卡，沿先修概念前进后能返回', async ({ page }) => {
+  await page.goto(SECTION);
+  await page.locator('.prose a.term', { hasText: '点积' }).first().click();
+
+  const panel = page.getByRole('dialog', { name: '概念卡' });
+  await expect(panel).toBeVisible();
+  await expect(panel.getByRole('heading', { name: '点积' })).toBeVisible();
+  await expect(panel).toContainText('方向越一致，点积越大');
+
+  await panel.getByRole('link', { name: '向量', exact: true }).click();
+  await expect(panel.getByRole('heading', { name: '向量' })).toBeVisible();
+
+  await panel.getByRole('button', { name: '← 点积' }).click();
+  await expect(panel.getByRole('heading', { name: '点积' })).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+});
+
+test('从概念卡问 AI：提示词带着教材定义原文，并能复制', async ({ page }) => {
+  await page.goto(SECTION);
+  await page.locator('.prose a.term', { hasText: 'softmax' }).first().click();
+  await page.getByRole('button', { name: '让 AI 换个方式讲' }).click();
+
+  const dialog = page.getByRole('dialog', { name: '问 AI' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('textbox').fill('为什么要取指数？');
+  await dialog.getByRole('combobox').selectOption('evaluation');
+
+  const prompt = dialog.getByTestId('tutor-prompt');
+  await expect(prompt).toContainText('我正在学习的概念：softmax');
+  await expect(prompt).toContainText('它只关心分数之间的差距');
+  await expect(prompt).toContainText('背景：做评测');
+
+  await dialog.getByRole('button', { name: '复制提示词' }).click();
+  await expect(dialog.getByRole('status')).toContainText('已复制');
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain('我的问题：为什么要取指数？');
+});
+
+test.describe('关闭 JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('术语仍是指向概念页的普通链接，点击即可跳转阅读', async ({ page }) => {
+    await page.goto(SECTION);
+    const term = page.locator('.prose a.term', { hasText: '点积' }).first();
+    expect(await term.getAttribute('href')).toBe('/concepts/dot-product/');
+    await term.click();
+    await expect(page).toHaveURL(/\/concepts\/dot-product\/$/);
+    await expect(page.getByRole('heading', { level: 2, name: '点积' })).toBeVisible();
+    await expect(page.getByText('系统讲解')).toBeVisible();
+  });
+});
+
+test('交互图：用方向键移动向量端点，点积读数随之更新', async ({ page }) => {
+  await page.goto(SECTION);
+  const handle = await hydrated(page.getByRole('button', { name: /向量 a 的端点/ }));
+  await handle.focus();
+  await page.keyboard.press('ArrowRight');
+  // a 从 (3, 1) 变为 (3.5, 1)，b = (1, 2.5)：3.5 × 1 + 1 × 2.5 = 6
+  await expect(page.locator('.lab-dot__result')).toHaveText('= 6.00');
+});

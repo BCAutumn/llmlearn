@@ -1,0 +1,10 @@
+name: 转置
+en: transpose
+summary: 把矩阵的行变成列、列变成行，记作右上角的 T，例如 Kᵀ。
+body: |
+  $m \times n$ 的矩阵转置后变成 $n \times m$：原来第 $i$ 行第 $j$ 列的数，转置后在第 $j$ 行第 $i$ 列。
+
+  在注意力公式 $QK^{\mathsf T}$ 里，$K$ 的每一行是一个“键”向量。转置让这些行竖起来变成列，这样[[matrix-multiplication]]的结果第 $(i, j)$ 个数正好是第 $i$ 个查询与第 $j$ 个键的点积。
+prerequisites: [matrix]
+related: [matrix-multiplication]
+introducedIn: 02-attention/math-warmup

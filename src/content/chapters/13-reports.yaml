@@ -1,0 +1,11 @@
+number: 13
+title: 技术报告精读
+question: 拿到一份几十页的技术报告，怎样读出重点？
+part: reading
+status: planned
+topics:
+  - 读报告的方法：先找形状、数据、训练和评测
+  - GPT-3 与 InstructGPT
+  - Llama 系列
+  - DeepSeek-V3 与 DeepSeek-R1
+  - 更多报告持续加入

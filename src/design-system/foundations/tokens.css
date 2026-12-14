@@ -1,0 +1,102 @@
+/*
+ * 设计令牌：全站唯一的颜色、字号、间距定义。换一套视觉方向只需要改这个文件。
+ *
+ * 设计方向
+ *   语气   耐心而精确的教科书，可以长期放在手边，偶尔有一点玩心
+ *   理念   一条线路图：大模型从数据到训练、评测、部署是一条完整的线；
+ *          界面只用黑白灰，颜色只用来表达含义（见下面的“教学用色”）
+ *   主图   首页是全书的线路图；小节页里的主角是可以动手的插图
+ *   颜色   纯白底、近黑墨色；Q/K/V 三种角色色；数值大小用墨色深浅；正负用红蓝
+ *   字体   Figtree（拉丁字母与数字）+ 系统中文黑体；JetBrains Mono 用于矩阵里的数字
+ *   版式   宽屏三栏：本章线路 | 正文 | 旁注；手机单栏，旁注收进正文
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* ---------- 底色与墨色（界面只用这些） ---------- */
+  --color-bg: light-dark(#ffffff, #0e0f11);
+  --color-surface: light-dark(#f4f5f6, #17191c);
+  --color-surface-2: light-dark(#eaecee, #202328);
+  --color-ink: light-dark(#121316, #ecedef);
+  --color-ink-2: light-dark(#585b62, #a4a7ae);
+  --color-ink-3: light-dark(#8b8e95, #70737b);
+  --color-rule: light-dark(#e3e4e7, #282a2f);
+  --color-focus: light-dark(#121316, #ecedef);
+
+  /* ---------- 教学用色（只在插图和公式里表达含义，界面不得挪用） ----------
+   * 角色色：Q 查询 / K 键 / V 值，全书固定。已用 OKLab 色差校验：
+   * 正常视觉两两色差 ≥ 24；红/绿色盲下最小 10.6（Q-V），蓝色盲下 K-V 为 7.5，
+   * 所以角色色永远配字母标签，不能只靠颜色区分。 */
+  --ink-q: light-dark(#e8590c, #f7803a);
+  --ink-k: light-dark(#1c6fd6, #4c94f0);
+  --ink-v: light-dark(#0e9f6e, #2fbf85);
+  --ink-q-wash: color-mix(in oklab, var(--ink-q) 14%, var(--color-bg));
+  --ink-k-wash: color-mix(in oklab, var(--ink-k) 14%, var(--color-bg));
+  --ink-v-wash: color-mix(in oklab, var(--ink-v) 14%, var(--color-bg));
+
+  /* 发散色：只用于有正负号的数值（向量分量、梯度）。中点是中性灰，不带色相。
+   * 不与角色色同时作为填充出现在同一张图里。 */
+  --div-neg: light-dark(#1864ab, #5aa7f2);
+  --div-pos: light-dark(#c92a2a, #f2715f);
+  --div-mid: var(--color-surface);
+
+  /* 顺序色：数值大小（权重、概率）用墨色深浅表示，“墨越浓，值越大”。
+   * 由 viz 组件按比例和 --color-bg 混合，这里只给端点。 */
+  --seq-low: var(--color-bg);
+  --seq-high: var(--color-ink);
+
+  /* ---------- 字体 ---------- */
+  --font-sans:
+    'Figtree Variable', 'PingFang SC', 'HarmonyOS Sans SC', 'MiSans', 'Hiragino Sans GB',
+    'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', system-ui,
+    sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* 字号：正文 17px，层级靠字号和字重共同拉开 */
+  --text-xs: 13px;
+  --text-sm: 15px;
+  --text-md: 17px;
+  --text-lg: 20px;
+  --text-xl: clamp(24px, 2.2vw, 28px);
+  --text-2xl: clamp(32px, 3.6vw, 44px);
+  --text-display: clamp(40px, 6vw, 68px);
+
+  --leading-body: 1.85;
+  --leading-tight: 1.3;
+
+  /* ---------- 间距（4px 基准） ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  --radius-s: 3px;
+  --radius-m: 6px;
+
+  /* ---------- 版式 ---------- */
+  --measure: 680px; /* 正文栏宽：17px 时约 40 个汉字一行 */
+  --rail: 220px; /* 左侧本章线路 */
+  --margin-col: 240px; /* 右侧旁注 */
+  --gutter: max(5vw, 16px);
+  --header-h: 56px;
+
+  /* 线路图的线宽：全站统一，首页地图、左侧线路、进度点都用它 */
+  --line-w: 3px;
+  --station: 13px;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

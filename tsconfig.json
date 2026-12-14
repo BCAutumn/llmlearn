@@ -1,0 +1,15 @@
+{
+  "extends": "astro/tsconfigs/strictest",
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist", "dist-base", "reference", "test-results", "playwright-report"],
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
+    "verbatimModuleSyntax": true,
+    "paths": {
+      "@app/*": ["src/app/*"],
+      "@ds/*": ["src/design-system/*"],
+      "@domains/*": ["src/domains/*"]
+    }
+  }
+}

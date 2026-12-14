@@ -1,0 +1,13 @@
+name: 点积
+en: dot product
+aliases: [内积]
+summary: 两个向量对应位置相乘再全部相加，得到一个数。方向越一致，点积越大，所以常被当作相似度打分。
+body: |
+  对 $a = (a_1, \dots, a_d)$ 和 $b = (b_1, \dots, b_d)$，点积是 $a \cdot b = a_1 b_1 + a_2 b_2 + \dots + a_d b_d$。
+
+  它的几何形式是 $a \cdot b = |a|\,|b| \cos\theta$，$\theta$ 是两个向量的夹角。同方向时最大，互相垂直时为 0，方向相反时为负。
+
+  注意点积同时受方向和长度影响：两个很长的向量，即使方向只是大致相同，点积也可能很大。[[attention]]里“查询”和“键”的相似度，用的就是点积。
+prerequisites: [vector]
+related: [matrix-multiplication, cosine-similarity]
+introducedIn: 02-attention/math-warmup

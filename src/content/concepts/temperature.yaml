@@ -1,0 +1,10 @@
+name: 温度
+en: temperature
+summary: softmax 前先把所有分数除以一个数 τ。τ 越小，分布越“尖”，越接近赢家通吃；τ 越大，分布越平均。
+body: |
+  带温度的 softmax 是 $\mathrm{softmax}(z / \tau)$。除以 $\tau$ 相当于把分数之间的差距整体缩放：$\tau < 1$ 时差距被拉大，$\tau > 1$ 时差距被压缩。
+
+  这个旋钮在书里会出现两次：注意力公式里的 $\div\sqrt{d_k}$，相当于把温度固定为 $\sqrt{d_k}$；聊天机器人生成文字时可调的“温度”，也是它。
+prerequisites: [softmax]
+related: []
+introducedIn: 02-attention/math-warmup

@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../app/layouts/BaseLayout.astro';
+import { routes } from '../app/routing/routes';
+---
+
+<BaseLayout title="找不到这一页">
+  <main class="missing">
+    <h1>这一站不存在</h1>
+    <p>链接可能写错了，或者这部分内容还没有写到。</p>
+    <p>
+      <a href={routes.home()}>回到全书线路图</a>
+    </p>
+  </main>
+</BaseLayout>
+
+<style>
+  .missing {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: var(--space-9) var(--gutter) 0;
+  }
+
+  h1 {
+    margin: 0 0 var(--space-4);
+    font-size: var(--text-2xl);
+  }
+
+  p {
+    color: var(--color-ink-2);
+  }
+</style>

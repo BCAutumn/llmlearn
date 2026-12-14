@@ -1,0 +1,125 @@
+import { formatNumber } from './format';
+import { heatStyle } from './heat';
+import { ROLE_COLOR, ROLE_WASH, type InkRole } from './roles';
+import './MatrixGrid.css';
+
+export interface MatrixHighlight {
+  readonly rows?: readonly number[] | undefined;
+  readonly cols?: readonly number[] | undefined;
+  /** 用黑框单独强调的一个格子，例如矩阵乘法里正在计算的那个结果。 */
+  readonly cell?: readonly [number, number] | undefined;
+}
+
+export interface MatrixGridProps {
+  /** 矩阵名，可以含上标，例如 "Kᵀ"。 */
+  name: string;
+  values: readonly (readonly number[])[];
+  role?: InkRole | undefined;
+  subtitle?: string | undefined;
+  rowLabels?: readonly string[] | undefined;
+  colLabels?: readonly string[] | undefined;
+  highlight?: MatrixHighlight | undefined;
+  /** 按数值大小用墨色深浅填充格子（顺序色）。 */
+  heat?: boolean | undefined;
+  digits?: number | undefined;
+  /** 提供时格子变成可聚焦、可点击的按钮。 */
+  onCellActivate?: ((row: number, col: number) => void) | undefined;
+}
+
+export function MatrixGrid({
+  name,
+  values,
+  role = 'ink',
+  subtitle,
+  rowLabels,
+  colLabels,
+  highlight,
+  heat = false,
+  digits = 0,
+  onCellActivate,
+}: MatrixGridProps) {
+  const cols = values[0]?.length ?? 0;
+  const flat = values.flat();
+  const min = Math.min(...flat);
+  const max = Math.max(...flat);
+  const hasRowLabels = rowLabels !== undefined;
+  const template = `${hasRowLabels ? 'max-content ' : ''}repeat(${cols}, minmax(42px, max-content))`;
+
+  return (
+    <div
+      className="ds-matrix"
+      style={{ '--accent': ROLE_COLOR[role], '--accent-wash': ROLE_WASH[role] }}
+    >
+      <div className="ds-matrix__head">
+        {role !== 'ink' && (
+          <span className="ds-matrix__swatch" style={{ background: ROLE_COLOR[role] }} />
+        )}
+        <span className="ds-matrix__name">{name}</span>
+        {subtitle !== undefined && <span className="ds-matrix__sub">{subtitle}</span>}
+      </div>
+      <div
+        className="ds-matrix__grid"
+        role="table"
+        aria-label={name}
+        style={{ gridTemplateColumns: template }}
+      >
+        {colLabels !== undefined && (
+          <div role="row" style={{ display: 'contents' }}>
+            {hasRowLabels && <span aria-hidden="true" />}
+            {colLabels.map((label) => (
+              <span key={label} role="columnheader" className="ds-matrix__axis">
+                {label}
+              </span>
+            ))}
+          </div>
+        )}
+        {values.map((row, i) => (
+          <div key={i} role="row" style={{ display: 'contents' }}>
+            {rowLabels?.[i] !== undefined && (
+              <span role="rowheader" className="ds-matrix__axis ds-matrix__axis--row">
+                {rowLabels[i]}
+              </span>
+            )}
+            {row.map((value, j) => {
+              const on =
+                (highlight?.rows?.includes(i) ?? false) || (highlight?.cols?.includes(j) ?? false);
+              const focused = highlight?.cell?.[0] === i && highlight.cell[1] === j;
+              const text = formatNumber(value, digits);
+              const style = heat
+                ? heatStyle(max === min ? 0 : (value - min) / (max - min))
+                : undefined;
+              return onCellActivate === undefined ? (
+                <span
+                  key={j}
+                  role="cell"
+                  className="ds-matrix__cell"
+                  data-on={on}
+                  data-focus={focused}
+                  style={style}
+                >
+                  {text}
+                </span>
+              ) : (
+                <button
+                  key={j}
+                  type="button"
+                  role="cell"
+                  className="ds-matrix__cell"
+                  data-on={on}
+                  data-focus={focused}
+                  style={style}
+                  aria-label={`第 ${i + 1} 行第 ${j + 1} 列：${text}`}
+                  onPointerEnter={() => onCellActivate(i, j)}
+                  onFocus={() => onCellActivate(i, j)}
+                  onClick={() => onCellActivate(i, j)}
+                >
+                  {text}
+                </button>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

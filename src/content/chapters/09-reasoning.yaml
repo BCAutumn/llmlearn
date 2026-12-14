@@ -1,0 +1,11 @@
+number: 9
+title: 推理模型与思维链
+question: 让模型“先想再答”，为什么能解出更难的题？
+part: post-training
+status: planned
+topics:
+  - 思维链提示
+  - 可验证奖励的强化学习
+  - GRPO 等算法的基本思路
+  - 测试时计算：多想一会儿值不值
+  - 推理模型的局限

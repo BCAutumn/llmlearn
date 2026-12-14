@@ -1,0 +1,91 @@
+---
+import { routes } from '../routing/routes';
+import { site } from '../site';
+
+interface Props {
+  /** 当前所在的一级栏目，用来标记导航的选中态。 */
+  current?: 'course' | 'concepts' | undefined;
+}
+
+const { current } = Astro.props;
+---
+
+<header class="site-header">
+  <a class="wordmark" href={routes.home()}>
+    <svg class="mark" viewBox="0 0 28 12" aria-hidden="true">
+      <line x1="5" y1="6" x2="23" y2="6" />
+      <circle cx="5" cy="6" r="3.5" />
+      <circle class="end" cx="23" cy="6" r="3.5" />
+    </svg>
+    <span>{site.title}</span>
+  </a>
+  <nav aria-label="主导航">
+    <a href={routes.home()} aria-current={current === 'course' ? 'page' : undefined}>
+      课程
+    </a>
+    <a href={routes.concepts()} aria-current={current === 'concepts' ? 'page' : undefined}>
+      概念
+    </a>
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
+    height: var(--header-h);
+    padding-inline: var(--gutter);
+    background: color-mix(in oklab, var(--color-bg) 92%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: 650;
+    font-size: var(--text-md);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .mark {
+    width: 28px;
+    height: 12px;
+    stroke: currentColor;
+    stroke-width: var(--line-w);
+    fill: var(--color-bg);
+  }
+
+  .mark .end {
+    fill: currentColor;
+  }
+
+  nav {
+    display: flex;
+    gap: var(--space-5);
+    font-size: var(--text-sm);
+  }
+
+  nav a {
+    text-decoration: none;
+    color: var(--color-ink-2);
+    padding-block: var(--space-1);
+    border-bottom: 2px solid transparent;
+  }
+
+  nav a:hover {
+    color: var(--color-ink);
+  }
+
+  nav a[aria-current='page'] {
+    color: var(--color-ink);
+    border-bottom-color: currentColor;
+  }
+</style>

@@ -1,0 +1,33 @@
+.lab-mm {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.lab-mm__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.lab-mm__op {
+  font-size: var(--text-xl);
+  color: var(--color-ink-3);
+  padding-top: var(--space-5);
+}
+
+.lab-mm__explain {
+  min-height: 3.6em;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+}
+
+.lab-mm__calc {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.lab-mm__note {
+  display: block;
+  color: var(--color-ink-2);
+}

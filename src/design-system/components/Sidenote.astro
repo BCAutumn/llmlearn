@@ -1,0 +1,48 @@
+---
+/**
+ * 旁注：宽屏时浮到右侧旁注栏，与它后面的段落顶端对齐；窄屏时收进正文，成为一段小字。
+ * 依赖外层版式提供 --to-margin（正文栏右缘到旁注栏右缘的距离），见 ReadingLayout。
+ */
+interface Props {
+  /** 旁注开头的加粗短语，例如“记住这个直觉”。 */
+  lead?: string | undefined;
+}
+const { lead } = Astro.props;
+---
+
+<aside class="sidenote">
+  {lead !== undefined && <strong class="lead">{lead}</strong>}
+  <slot />
+</aside>
+
+<style>
+  .sidenote {
+    float: right;
+    clear: right;
+    width: var(--margin-col);
+    margin: 0.35em calc(-1 * var(--to-margin, 0px)) var(--space-4) var(--space-5);
+    font-size: var(--text-sm);
+    line-height: 1.7;
+    color: var(--color-ink-2);
+  }
+
+  .lead {
+    display: block;
+    color: var(--color-ink);
+    font-weight: 650;
+  }
+
+  .sidenote :global(p) {
+    margin: 0;
+  }
+
+  @media (max-width: 959px) {
+    .sidenote {
+      float: none;
+      width: auto;
+      margin: 0 0 1.05em;
+      padding-left: var(--space-4);
+      border-left: 2px solid var(--color-rule);
+    }
+  }
+</style>

@@ -1,0 +1,98 @@
+---
+/**
+ * 阅读版式。宽屏（≥1380px）三栏：本章线路 | 正文 | 旁注；
+ * 中屏（960–1379px）：正文 | 旁注，本章线路折叠到正文上方，正文栏可以略微收窄；
+ * 窄屏（<960px）：单栏，旁注收进正文。
+ *
+ * 三栏总宽 1244px，加上两侧留白，视口至少要 1380px 才放得下，断点由此而来。
+ * 旁注和宽插图通过 --to-margin 伸进旁注栏，旁注栏宽度必须固定。
+ */
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description?: string | undefined;
+}
+
+const { title, description } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} current="course">
+  <div class="reading">
+    <aside class="rail-col">
+      <slot name="rail" />
+    </aside>
+    <main class="main-col">
+      <details class="rail-inline">
+        <summary>本章小节</summary>
+        <slot name="rail-inline" />
+      </details>
+      <slot />
+    </main>
+  </div>
+  <slot name="overlays" />
+</BaseLayout>
+
+<style>
+  .reading {
+    --margin-gap: 48px;
+    --to-margin: calc(var(--margin-gap) + var(--margin-col));
+    display: grid;
+    grid-template-columns: var(--rail) 56px var(--measure) var(--margin-gap) var(--margin-col);
+    justify-content: center;
+    padding: var(--space-7) var(--gutter) 0;
+  }
+
+  .rail-col {
+    grid-column: 1;
+  }
+
+  .main-col {
+    grid-column: 3;
+  }
+
+  /* 第三列是留给旁注的空白，旁注由 Sidenote 浮动过去 */
+  .rail-inline {
+    display: none;
+  }
+
+  @media (max-width: 1379px) {
+    .reading {
+      grid-template-columns: minmax(0, var(--measure)) var(--margin-gap) var(--margin-col);
+    }
+
+    .rail-col {
+      display: none;
+    }
+
+    .main-col {
+      grid-column: 1;
+    }
+
+    .rail-inline {
+      display: block;
+      margin-bottom: var(--space-6);
+      padding: var(--space-3) var(--space-4);
+      border: 1px solid var(--color-rule);
+      border-radius: var(--radius-m);
+      font-size: var(--text-sm);
+    }
+
+    .rail-inline summary {
+      cursor: pointer;
+      color: var(--color-ink-2);
+    }
+
+    .rail-inline[open] summary {
+      margin-bottom: var(--space-3);
+    }
+  }
+
+  @media (max-width: 959px) {
+    .reading {
+      --to-margin: 0px;
+      grid-template-columns: minmax(0, var(--measure));
+      padding-top: var(--space-6);
+    }
+  }
+</style>

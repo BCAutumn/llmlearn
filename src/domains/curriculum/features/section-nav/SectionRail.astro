@@ -1,0 +1,158 @@
+---
+/**
+ * 左侧“本章线路”：本章各小节是线上的站点，当前小节是大站，已完成的小节实心。
+ * 已完成状态来自读者浏览器里的进度，由下面的脚本在加载后补上。
+ */
+import type { ChapterModel } from '../../definitions/model';
+
+interface Props {
+  chapter: ChapterModel;
+  chapterHref: string;
+  currentSectionId: string;
+  sectionHref: (slug: string) => string;
+  /** sticky：宽屏左栏，随滚动固定；inline：中窄屏折叠在正文上方。 */
+  variant?: 'sticky' | 'inline' | undefined;
+}
+
+const { chapter, chapterHref, currentSectionId, sectionHref, variant = 'sticky' } = Astro.props;
+---
+
+<nav class:list={['rail', variant]} aria-label="本章小节">
+  <a class="chapter" href={chapterHref}>
+    <span class="num">第 {chapter.number} 章</span>
+    <span class="title">{chapter.title}</span>
+  </a>
+  <ol class="line">
+    {chapter.sections.map((section) => (
+      <li class="station" data-station={section.id} data-current={section.id === currentSectionId}>
+        <a
+          href={sectionHref(section.slug)}
+          aria-current={section.id === currentSectionId ? 'page' : undefined}
+        >
+          <span class="dot" aria-hidden="true" />
+          <span class="snum">{section.number}</span>
+          <span class="stitle">{section.title}</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+  {chapter.status !== 'published' && <p class="more">本章仍在写作中，后续小节陆续加入。</p>}
+</nav>
+
+<script>
+  import { sectionProgressOf } from '../../shared/progress/functions/progress-rules';
+  import { startProgressPersistence } from '../../shared/progress/orchestration/progress-flow';
+  import { $progress } from '../../shared/progress/store/progress.store';
+
+  startProgressPersistence();
+  $progress.subscribe((state) => {
+    document.querySelectorAll<HTMLElement>('[data-station]').forEach((station) => {
+      const id = station.dataset['station'];
+      if (id === undefined) return;
+      station.dataset['completed'] = String(sectionProgressOf(state, id).completed);
+    });
+  });
+</script>
+
+<style>
+  .rail {
+    font-size: var(--text-sm);
+  }
+
+  .rail.sticky {
+    position: sticky;
+    top: calc(var(--header-h) + var(--space-6));
+  }
+
+  .rail.inline .chapter {
+    display: none;
+  }
+
+  .chapter {
+    display: grid;
+    gap: var(--space-1);
+    margin-bottom: var(--space-5);
+    text-decoration: none;
+  }
+
+  .num {
+    color: var(--color-ink-3);
+    font-size: var(--text-xs);
+  }
+
+  .title {
+    font-weight: 650;
+    line-height: 1.45;
+  }
+
+  .line {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* 线路：贯穿所有站点的竖线，从第一个站点中心画到最后一个站点中心 */
+  .line::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--station) / 2 - var(--line-w) / 2);
+    top: 14px;
+    bottom: 14px;
+    width: var(--line-w);
+    background: var(--color-ink);
+  }
+
+  .station a {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--station) max-content minmax(0, 1fr);
+    column-gap: var(--space-3);
+    align-items: baseline;
+    padding: var(--space-2) 0;
+    text-decoration: none;
+    color: var(--color-ink-2);
+    line-height: 1.5;
+  }
+
+  .station a:hover {
+    color: var(--color-ink);
+  }
+
+  .dot {
+    width: var(--station);
+    height: var(--station);
+    align-self: center;
+    border: var(--line-w) solid var(--color-ink);
+    border-radius: 50%;
+    background: var(--color-bg);
+  }
+
+  .station[data-completed='true'] .dot {
+    background: var(--color-ink);
+  }
+
+  .station[data-current='true'] a {
+    color: var(--color-ink);
+    font-weight: 650;
+  }
+
+  .station[data-current='true'] .dot {
+    box-shadow:
+      0 0 0 3px var(--color-bg),
+      0 0 0 5px var(--color-ink);
+  }
+
+  .snum {
+    font-variant-numeric: tabular-nums;
+    font-size: var(--text-xs);
+  }
+
+  .more {
+    margin: var(--space-4) 0 0;
+    padding-left: calc(var(--station) + var(--space-3));
+    color: var(--color-ink-3);
+    font-size: var(--text-xs);
+    line-height: 1.6;
+  }
+</style>

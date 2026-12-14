@@ -1,0 +1,67 @@
+---
+/**
+ * 正文内的提示块。只有三种，各有明确用途，不要当装饰：
+ * - intuition：一句值得记住的直觉；
+ * - simplification：这里为了好懂做了简化，写清楚简化了什么（教材准确性的要求）；
+ * - caution：容易误解的地方。
+ */
+interface Props {
+  kind: 'intuition' | 'simplification' | 'caution';
+}
+const LABELS: Record<Props['kind'], string> = {
+  intuition: '直觉',
+  simplification: '简化说明',
+  caution: '注意',
+};
+const { kind } = Astro.props;
+---
+
+<div class:list={['callout', kind]} role="note">
+  <span class="label">{LABELS[kind]}</span>
+  <div class="content">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .callout {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: var(--space-4);
+    margin: var(--space-5) 0;
+    padding: var(--space-4) var(--space-5);
+    background: var(--color-surface);
+    border-radius: var(--radius-m);
+    font-size: var(--text-sm);
+    line-height: 1.75;
+  }
+
+  .label {
+    font-weight: 650;
+    white-space: nowrap;
+  }
+
+  .caution .label::before {
+    content: '!';
+    display: inline-grid;
+    place-items: center;
+    width: 1.3em;
+    height: 1.3em;
+    margin-right: 0.4em;
+    border-radius: 50%;
+    background: var(--color-ink);
+    color: var(--color-bg);
+    font-size: 0.8em;
+  }
+
+  .content :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 600px) {
+    .callout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-1);
+    }
+  }
+</style>

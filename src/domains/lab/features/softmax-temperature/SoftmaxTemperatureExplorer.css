@@ -1,0 +1,35 @@
+.lab-sm {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.lab-sm__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.lab-sm__colhead {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--color-ink-3);
+}
+
+.lab-sm__tau {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-rule);
+}
+
+.lab-sm__sum {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .lab-sm__cols {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+}

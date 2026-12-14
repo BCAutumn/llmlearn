@@ -1,0 +1,12 @@
+number: 11
+title: 评测
+question: 怎样知道一个模型到底好不好？分数高就一定好吗？
+part: using
+status: planned
+topics:
+  - 困惑度与下游任务
+  - 基准测试是怎样设计的
+  - 数据污染与刷榜
+  - 用模型当裁判（LLM-as-a-judge）
+  - 人工评测与竞技场式排名
+  - 怎样读一张评测表

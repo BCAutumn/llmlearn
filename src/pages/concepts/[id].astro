@@ -1,0 +1,59 @@
+---
+/** 单个概念的页面：没有 JavaScript 时，正文里的术语链接会跳到这里（路由文件位置由框架固定）。 */
+import BaseLayout from '../../app/layouts/BaseLayout.astro';
+import { allCards } from '../../app/orchestration/concept-cards';
+import { site } from '../../app/site';
+import { loadCurriculum } from '../../domains/curriculum/features/catalog/orchestration/load-curriculum';
+import type { ConceptCardData } from '../../domains/glossary/definitions/card';
+import { ConceptCard } from '../../domains/glossary/features/concept-card/ConceptCard';
+import { AskButton } from '../../domains/tutor/features/ask-button/AskButton';
+import { AskDialog } from '../../domains/tutor/features/ask-dialog/AskDialog';
+
+export async function getStaticPaths() {
+  const cards = await allCards(await loadCurriculum());
+  return cards.map((card) => ({ params: { id: card.id }, props: { card } }));
+}
+
+interface Props {
+  card: ConceptCardData;
+}
+
+const { card } = Astro.props;
+---
+
+<BaseLayout title={card.name} description={card.summary} current="concepts">
+  <main class="concept">
+    <ConceptCard card={card} />
+    <div class="ask">
+      <AskButton
+        client:idle
+        variant="primary"
+        label="让 AI 换个方式讲"
+        topic={{
+          kind: 'concept',
+          name: card.name,
+          en: card.en,
+          summary: card.summary,
+          body: card.bodyText,
+        }}
+      />
+    </div>
+  </main>
+  <AskDialog client:idle bookTitle={site.title} />
+</BaseLayout>
+
+<style>
+  .concept {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: var(--space-8) var(--gutter) 0;
+  }
+
+  .concept :global(.concept-card__name) {
+    font-size: var(--text-2xl);
+  }
+
+  .ask {
+    margin-top: var(--space-6);
+  }
+</style>

@@ -1,0 +1,57 @@
+---
+import Fonts from '../../design-system/foundations/Fonts.astro';
+import { site } from '../site';
+import { routes } from '../routing/routes';
+import SiteHeader from './SiteHeader.astro';
+import '../styles/global.css';
+
+interface Props {
+  /** 页面标题；省略时只用书名。 */
+  title?: string | undefined;
+  description?: string | undefined;
+  current?: 'course' | 'concepts' | undefined;
+}
+
+const { title, description = site.description, current } = Astro.props;
+const fullTitle = title === undefined ? site.title : `${title} | ${site.title}`;
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <Fonts />
+  </head>
+  <body>
+    <SiteHeader current={current} />
+    <slot />
+    <footer class="site-footer">
+      <p>{site.title}：本书仍在写作中。每个事实性论断都应能追溯到出处；发现错误，欢迎指出。</p>
+      <p>
+        <a href={routes.kit()}>组件库</a> <a href={routes.concepts()}>全部概念</a>
+      </p>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-footer {
+    margin-top: var(--space-9);
+    padding: var(--space-6) var(--gutter) var(--space-7);
+    border-top: 1px solid var(--color-rule);
+    color: var(--color-ink-3);
+    font-size: var(--text-xs);
+  }
+
+  .site-footer p {
+    margin: 0 0 var(--space-2);
+    max-width: 60em;
+  }
+
+  .site-footer a {
+    color: var(--color-ink-2);
+  }
+</style>

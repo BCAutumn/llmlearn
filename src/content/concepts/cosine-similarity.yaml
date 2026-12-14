@@ -1,0 +1,10 @@
+name: 余弦相似度
+en: cosine similarity
+summary: 只看两个向量的方向、不看长度的相似度，等于点积除以两者长度的乘积，范围在 −1 到 1 之间。
+body: |
+  余弦相似度是 $\cos\theta = \dfrac{a \cdot b}{|a|\,|b|}$。它把长度的影响除掉了：同方向为 1，垂直为 0，反方向为 −1。
+
+  和[[dot-product]]相比，它只回答“方向像不像”。检索系统比较两段文字的向量时常用它。
+prerequisites: [dot-product]
+related: []
+introducedIn: 02-attention/math-warmup

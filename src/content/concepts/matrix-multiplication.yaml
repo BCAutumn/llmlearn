@@ -1,0 +1,10 @@
+name: 矩阵乘法
+en: matrix multiplication
+summary: 一次算出一大批点积：结果第 i 行第 j 列的数，等于左边矩阵第 i 行与右边矩阵第 j 列的点积。
+body: |
+  $A$ 是 $m \times d$，$B$ 是 $d \times n$，乘积 $AB$ 是 $m \times n$，其中 $(AB)_{ij}$ 就是 $A$ 的第 $i$ 行与 $B$ 的第 $j$ 列的[[dot-product]]。左边的列数必须等于右边的行数，否则对应位置配不上对。
+
+  矩阵乘法是 GPU 最擅长的计算：成千上万次乘加可以同时进行。Transformer 训练得快，很大程度上是因为它的计算几乎全是大矩阵乘法。
+prerequisites: [matrix, dot-product]
+related: [transpose]
+introducedIn: 02-attention/math-warmup

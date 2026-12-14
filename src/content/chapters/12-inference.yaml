@@ -1,0 +1,10 @@
+number: 12
+title: 推理与部署
+question: 一个训练好的模型，怎样又快又省地回答成千上万人的问题？
+part: using
+status: planned
+topics:
+  - KV 缓存与上下文长度的代价
+  - 量化：用更少的比特存参数
+  - 投机解码
+  - 批处理与服务吞吐

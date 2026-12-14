@@ -1,0 +1,10 @@
+name: 矩阵
+en: matrix
+summary: 把数字排成行和列的长方形表格。也可以看成一摞叠起来的向量，每一行是一个向量。
+body: |
+  一个 $m \times n$ 的矩阵有 $m$ 行、$n$ 列。在这本书里，最常见的读法是“每一行是一个向量”：一句话有 5 个词、每个词用 512 维向量表示，整句话就是一个 $5 \times 512$ 的矩阵。
+
+  模型的参数大多也是矩阵。所谓“训练”，很大程度上就是在调整这些矩阵里的数字。
+prerequisites: [vector]
+related: [matrix-multiplication, transpose]
+introducedIn: 02-attention/math-warmup

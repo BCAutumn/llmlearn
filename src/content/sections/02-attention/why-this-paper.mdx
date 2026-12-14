@@ -1,0 +1,48 @@
+---
+title: 一篇翻译论文，成了所有大模型的地基
+lede: 2017 年，一篇只想把翻译做得更好的论文提出了 Transformer。今天的 GPT、Claude、DeepSeek，骨架都来自它。
+order: 1
+status: draft
+sources:
+  - title: Attention Is All You Need（Vaswani 等，2017）
+    url: https://arxiv.org/abs/1706.03762
+  - title: Neural Machine Translation by Jointly Learning to Align and Translate（Bahdanau 等，2014）
+    url: https://arxiv.org/abs/1409.0473
+---
+
+## 在它之前：一个词一个词地读
+
+在 Transformer 之前，处理文字序列的主力是[[recurrent-neural-network]]（RNN，以及它的改进版 LSTM）。它像人读书一样，一个词一个词往后读，把读过的内容压缩进一个“记忆”向量。
+
+这种做法有两个硬伤。第一，必须按顺序计算：第 100 个词要等前 99 个词都算完，没法利用 GPU 同时做大量计算的能力。第二，句子一长，开头的信息要经过几十次传递才能到达结尾，早已变得模糊。
+
+<Sidenote lead="注意力并不是这篇论文发明的">2014 年 Bahdanau 等人就在循环网络的翻译模型里加入了注意力，见本节末的出处。这篇论文的贡献是把它从配角变成了唯一的主角。</Sidenote>
+
+当时最好的翻译模型，已经在 RNN 上加了一个叫[[attention]]的辅助机制：翻译每个词时，可以回头去看原文中相关的位置。这篇论文的大胆之处，是把主角和配角对调，干脆扔掉 RNN，整个模型只用注意力搭建。摘要里的原话是 _based solely on attention mechanisms, dispensing with recurrence and convolutions entirely_，即完全基于注意力机制，彻底抛弃循环与卷积。
+
+## 结果：更好，也更快
+
+<Sidenote lead="八位作者贡献相同">论文的脚注写明，作者署名顺序是随机排列的。</Sidenote>
+
+论文的主要成绩有两点。翻译质量上，它在英译德任务上超过了此前所有模型，包括把多个模型组合起来的集成模型。训练成本上，基础版本在 8 块 GPU 上训练约 12 小时就能完成，比当时同水平的模型便宜得多。
+
+更重要的影响是后来才显现的：这个结构可以一直“放大”下去。层数加深、向量加宽、数据加多，效果持续变好。GPT 的全称是 Generative Pre-trained Transformer，里面的 T 就是[[transformer]]。
+
+## 这一章怎么读
+
+这一章按论文的结构，把 Transformer 一块一块拆开。之后的每一节大体按同样的顺序展开：先讲直觉，再给可以动手的图，然后是公式，最后是自测题。
+
+<Callout kind="intuition">
+  读的时候不必记住每个公式。真正要带走的，是每个设计“为了解决什么问题”。后面几章讲现代大模型时，你会发现它们改动的，几乎都是这里的某一块。
+</Callout>
+
+下一节先做一点数学热身。Transformer 的核心计算只用到三样东西：点积、矩阵乘法和 softmax。
+
+<Quiz
+  id="why-replace-rnn"
+  question="和循环神经网络相比，Transformer 最先解决的是哪个问题？"
+  options={['不必一个词一个词地按顺序计算，能充分利用 GPU 并行', '不再需要训练数据', '模型的参数变少了', '不再需要用向量表示词']}
+  answer={0}
+  hint="回到“在它之前”那一段：循环神经网络的两个硬伤是什么？"
+  explanation="循环神经网络必须等前一个词算完才能算下一个；Transformer 只用注意力，一句话里所有位置可以同时计算。它仍然需要大量数据和用向量表示词，参数量也随着规模变大而变多。"
+/>

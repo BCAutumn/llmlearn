@@ -1,0 +1,12 @@
+number: 3
+title: 从 Transformer 到现代大模型
+question: 2017 年的结构，今天的大模型改了哪些地方，又为什么改？
+part: architecture
+status: planned
+topics:
+  - 三个家族：只用编码器、只用解码器、编码器加解码器
+  - 为什么今天的大模型几乎都只用解码器
+  - 旋转位置编码（RoPE）与长上下文
+  - RMSNorm、前置归一化与 SwiGLU
+  - 分组查询注意力（GQA）与 KV 缓存
+  - 参数都花在哪里：算一算一个模型有多大

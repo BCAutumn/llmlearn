@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+test-results/
+playwright-report/
+.DS_Store
+*.log
+# 学习者让 AI 现场生成的临时可视化放这里，不进版本库
+playground/
+dist-base/

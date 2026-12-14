@@ -1,0 +1,65 @@
+---
+/**
+ * 插图容器：标题在上、内容居中、图注在下并自动编号（“图 1”“图 2”，按小节计数）。
+ * wide 时向右伸进旁注栏，给需要横向空间的交互图使用。
+ */
+interface Props {
+  /** 图上方的操作提示或标题，例如“拖动两个箭头的端点”。 */
+  title?: string | undefined;
+  /** 图注：解释图里的颜色和读法。纯文本。 */
+  caption?: string | undefined;
+  wide?: boolean | undefined;
+}
+const { title, caption, wide = false } = Astro.props;
+---
+
+<figure class:list={['figure', { wide }]}>
+  {title !== undefined && <p class="title">{title}</p>}
+  <div class="body">
+    <slot />
+  </div>
+  {caption !== undefined && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .figure {
+    counter-increment: figure;
+    clear: both;
+    margin: var(--space-6) 0 var(--space-7);
+    padding: var(--space-5);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-m);
+  }
+
+  .figure.wide {
+    margin-right: calc(-1 * var(--to-margin, 0px));
+  }
+
+  .title {
+    margin: 0 0 var(--space-4);
+    font-size: var(--text-sm);
+    font-weight: 650;
+  }
+
+  figcaption {
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-rule);
+    font-size: var(--text-sm);
+    line-height: 1.7;
+    color: var(--color-ink-2);
+  }
+
+  figcaption::before {
+    content: '图 ' counter(figure) '　';
+    color: var(--color-ink);
+    font-weight: 650;
+  }
+
+  @media (max-width: 600px) {
+    .figure {
+      padding: var(--space-4);
+      margin-inline: calc(-1 * var(--space-2));
+    }
+  }
+</style>

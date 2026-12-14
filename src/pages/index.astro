@@ -1,0 +1,164 @@
+---
+/** 首页：书名、一句话说明、全书线路图（路由文件位置由框架固定）。 */
+import BaseLayout from '../app/layouts/BaseLayout.astro';
+import { routes } from '../app/routing/routes';
+import { site } from '../app/site';
+import { ButtonLink } from '../design-system/controls/Button';
+import { firstSection } from '../domains/curriculum/features/catalog/functions/navigation';
+import { loadCurriculum } from '../domains/curriculum/features/catalog/orchestration/load-curriculum';
+import RouteMap from '../domains/curriculum/features/route-map/RouteMap.astro';
+
+const curriculum = await loadCurriculum();
+const start = firstSection(curriculum);
+const readableChapters = curriculum.chapters.filter((c) => c.sections.length > 0).length;
+---
+
+<BaseLayout current="course">
+  <main class="home">
+    <header class="intro">
+      <div class="headline">
+        <h1>{site.title}</h1>
+        <p class="pitch">
+          从一篇 2017
+          年的论文出发，走过数据、预训练、后训练、评测和部署，最后读懂真实的技术报告。只需要本科线性代数。
+        </p>
+      </div>
+      <div class="start">
+        {start !== undefined && (
+          <ButtonLink variant="primary" href={routes.section(start.chapterId, start.slug)}>
+            {`开始阅读：${start.number} ${start.title}`}
+          </ButtonLink>
+        )}
+        <p class="status">
+          全书 {curriculum.chapters.length} 章，目前 {readableChapters} 章可读，其余规划中。
+        </p>
+      </div>
+    </header>
+
+    <section class="route" aria-labelledby="route-title">
+      <h2 id="route-title" class="visually-hidden">
+        全书线路图
+      </h2>
+      <RouteMap curriculum={curriculum} chapterHref={routes.chapter} />
+    </section>
+
+    <section class="how" aria-label="关于这本书">
+      <div>
+        <h2>写给谁</h2>
+        <p>
+          做数据、做评测、做产品的专业人士，以及想系统理解大模型的学生。不需要深度学习基础，也不需要会编程。
+        </p>
+      </div>
+      <div>
+        <h2>怎么读</h2>
+        <p>
+          先讲直觉，再给可以动手的图，然后是公式和自测题。遇到不懂的术语，点一下就能在侧栏看到解释。
+        </p>
+      </div>
+      <div>
+        <h2>让 AI 帮你</h2>
+        <p>
+          任何概念和小节都能一键生成提问用的提示词，粘贴给你常用的 AI；也可以在本书的代码仓库里用
+          Claude Code、Codex 直接提问。
+        </p>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .home {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: var(--space-8) var(--gutter) 0;
+  }
+
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: var(--space-7);
+    align-items: end;
+    margin-bottom: var(--space-8);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: var(--text-display);
+    line-height: 1.08;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+  }
+
+  .pitch {
+    max-width: 34em;
+    margin: var(--space-5) 0 0;
+    font-size: var(--text-lg);
+    line-height: 1.7;
+    color: var(--color-ink-2);
+  }
+
+  .start {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-3);
+    padding-bottom: var(--space-2);
+  }
+
+  .start :global(.ds-button) {
+    white-space: normal;
+    text-align: left;
+    min-height: 48px;
+    padding-block: var(--space-2);
+  }
+
+  .status {
+    margin: 0;
+    font-size: var(--text-xs);
+    color: var(--color-ink-3);
+  }
+
+  .route {
+    padding: var(--space-6) 0 var(--space-7);
+    border-top: 1px solid var(--color-ink);
+  }
+
+  .how {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .how h2 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-md);
+    font-weight: 650;
+  }
+
+  .how p {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.75;
+    color: var(--color-ink-2);
+  }
+
+  @media (max-width: 899px) {
+    .intro {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-5);
+      margin-bottom: var(--space-7);
+    }
+
+    .how {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-5);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .home {
+      padding-top: var(--space-6);
+    }
+  }
+</style>

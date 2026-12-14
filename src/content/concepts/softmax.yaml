@@ -1,0 +1,13 @@
+name: softmax
+en: softmax
+aliases: [归一化指数函数]
+summary: 把一组任意大小、可正可负的分数，变成一组加起来等于 1 的正数（概率），分数越高分到的越多。
+body: |
+  对分数 $z = (z_1, \dots, z_n)$，$\mathrm{softmax}(z)_i = \dfrac{e^{z_i}}{\sum_j e^{z_j}}$。先取指数让所有值变成正数，再除以总和让它们加起来等于 1，得到一个[[probability-distribution]]。
+
+  它只关心分数之间的差距：所有分数同时加上同一个数，结果不变。取指数还会放大差距，分数只差 1，指数值就差约 2.7 倍。
+
+  注意力用它把相似度分数变成权重；模型的输出层用它把每个词的分数变成概率。
+prerequisites: [probability-distribution]
+related: [temperature, dot-product]
+introducedIn: 02-attention/math-warmup

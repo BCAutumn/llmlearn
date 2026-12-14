@@ -1,0 +1,9 @@
+dist/
+dist-base/
+.astro/
+reference/
+test-results/
+playwright-report/
+pnpm-lock.yaml
+# 正文由作者按自己的断行书写，格式化工具可能在中英文之间插入换行，改变渲染结果
+src/content/

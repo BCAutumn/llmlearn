@@ -1,0 +1,255 @@
+---
+/**
+ * 小节阅读页（路由文件位置由框架固定）。只做拼装：数据来自各领域，版式来自应用层。
+ */
+import { getCollection, render } from 'astro:content';
+import ReadingLayout from '../../../app/layouts/ReadingLayout.astro';
+import { mdxComponents } from '../../../app/content/mdx-components';
+import { cardsForPage } from '../../../app/orchestration/concept-cards';
+import { routes } from '../../../app/routing/routes';
+import { site } from '../../../app/site';
+import { parseSectionId } from '../../../domains/curriculum/features/catalog/functions/build-curriculum';
+import {
+  findChapter,
+  neighboursOf,
+} from '../../../domains/curriculum/features/catalog/functions/navigation';
+import { loadCurriculum } from '../../../domains/curriculum/features/catalog/orchestration/load-curriculum';
+import { CompletionToggle } from '../../../domains/curriculum/features/completion/CompletionToggle';
+import SectionRail from '../../../domains/curriculum/features/section-nav/SectionRail.astro';
+import { ConceptPanel } from '../../../domains/glossary/features/concept-card/ConceptPanel';
+import { readConceptRefs } from '../../../domains/glossary/features/term-markup/functions/read-concept-refs';
+import { AskButton } from '../../../domains/tutor/features/ask-button/AskButton';
+import { AskDialog } from '../../../domains/tutor/features/ask-dialog/AskDialog';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('sections');
+  return entries.map((entry) => {
+    const { chapterId, slug } = parseSectionId(entry.id);
+    return { params: { chapter: chapterId, section: slug }, props: { entry } };
+  });
+}
+
+const { entry } = Astro.props;
+const curriculum = await loadCurriculum();
+const { chapterId } = parseSectionId(entry.id);
+const chapter = findChapter(curriculum, chapterId);
+const section = chapter.sections.find((s) => s.id === entry.id);
+if (section === undefined) throw new Error(`课程模型里找不到小节 ${entry.id}`);
+
+const { Content, remarkPluginFrontmatter } = await render(entry);
+const referenced = readConceptRefs(remarkPluginFrontmatter);
+const cards = await cardsForPage(curriculum, referenced);
+const { previous, next } = neighboursOf(curriculum, section.id);
+const referencedNames = cards
+  .filter((card) => referenced.includes(card.id))
+  .map((card) => card.name);
+const sectionHref = (slug: string) => routes.section(chapter.id, slug);
+const railProps = {
+  chapter,
+  chapterHref: routes.chapter(chapter.id),
+  currentSectionId: section.id,
+  sectionHref,
+};
+---
+
+<ReadingLayout title={`${section.number} ${section.title}`} description={section.lede}>
+  <SectionRail slot="rail" {...railProps} />
+  <SectionRail slot="rail-inline" {...railProps} variant="inline" />
+
+  <article class="article" data-section-id={section.id}>
+    <header class="head">
+      <a class="eyebrow" href={routes.chapter(chapter.id)}>
+        第 {chapter.number} 章　{chapter.title}
+      </a>
+      <h1>
+        <span class="number">{section.number}</span>
+        {section.title}
+      </h1>
+      <p class="lede">{section.lede}</p>
+      {section.status === 'draft' && (
+        <p class="draft">草稿：这一节还在打磨，欢迎指出错误和难懂的地方。</p>
+      )}
+    </header>
+
+    <div class="prose">
+      <Content components={mdxComponents} />
+    </div>
+
+    <footer class="end">
+      {section.sources.length > 0 && (
+        <section class="sources" aria-labelledby="sources-title">
+          <h2 id="sources-title">本节出处</h2>
+          <ol>
+            {section.sources.map((source) => (
+              <li>
+                <a href={source.url} rel="noopener">
+                  {source.title}
+                </a>
+                {source.locator !== undefined && `，${source.locator}`}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      <div class="actions">
+        <CompletionToggle client:idle sectionId={section.id} />
+        <AskButton
+          client:idle
+          label="这一节哪里没看懂？问 AI"
+          variant="quiet"
+          topic={{
+            kind: 'section',
+            number: section.number,
+            title: section.title,
+            lede: section.lede,
+            chapterTitle: `第 ${chapter.number} 章 ${chapter.title}`,
+            concepts: referencedNames,
+          }}
+        />
+      </div>
+      <nav class="pager" aria-label="上一节与下一节">
+        {previous !== undefined ? (
+          <a class="prev" href={routes.section(previous.chapterId, previous.slug)}>
+            <span>上一节</span>
+            {previous.number} {previous.title}
+          </a>
+        ) : (
+          <span />
+        )}
+        {next !== undefined && (
+          <a class="next" href={routes.section(next.chapterId, next.slug)}>
+            <span>下一节</span>
+            {next.number} {next.title}
+          </a>
+        )}
+      </nav>
+    </footer>
+  </article>
+
+  <Fragment slot="overlays">
+    <ConceptPanel client:idle cards={cards} />
+    <AskDialog client:idle bookTitle={site.title} />
+  </Fragment>
+</ReadingLayout>
+
+<style>
+  .head {
+    margin-bottom: var(--space-7);
+  }
+
+  .eyebrow {
+    display: inline-block;
+    margin-bottom: var(--space-4);
+    color: var(--color-ink-2);
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+
+  .eyebrow:hover {
+    color: var(--color-ink);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: var(--text-2xl);
+    line-height: 1.22;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+
+  .number {
+    display: block;
+    margin-bottom: var(--space-2);
+    font-size: var(--text-md);
+    font-weight: 600;
+    color: var(--color-ink-3);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+
+  .lede {
+    margin: var(--space-5) 0 0;
+    font-size: var(--text-lg);
+    line-height: 1.75;
+    color: var(--color-ink-2);
+  }
+
+  .draft {
+    display: inline-block;
+    margin: var(--space-5) 0 0;
+    padding: var(--space-1) var(--space-3);
+    border: 1px dashed var(--color-ink-3);
+    border-radius: var(--radius-s);
+    font-size: var(--text-xs);
+    color: var(--color-ink-2);
+  }
+
+  .end {
+    clear: both;
+    margin-top: var(--space-8);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-ink);
+  }
+
+  .sources h2 {
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-sm);
+    font-weight: 650;
+  }
+
+  .sources ol {
+    margin: 0 0 var(--space-6);
+    padding-left: 1.4em;
+    font-size: var(--text-sm);
+    color: var(--color-ink-2);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-bottom: var(--space-7);
+  }
+
+  .pager {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .pager a {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-m);
+    text-decoration: none;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .pager a:hover {
+    border-color: var(--color-ink);
+  }
+
+  .pager span {
+    font-size: var(--text-xs);
+    font-weight: 400;
+    color: var(--color-ink-3);
+  }
+
+  .pager .next {
+    grid-column: 2;
+    text-align: right;
+  }
+
+  @media (max-width: 600px) {
+    .pager {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pager .next {
+      grid-column: 1;
+    }
+  }
+</style>

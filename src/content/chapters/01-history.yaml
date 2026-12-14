@@ -1,0 +1,12 @@
+number: 1
+title: 语言模型简史
+question: 从数词频到 ChatGPT，人们是怎样一步步教会机器“接着往下说”的？
+part: origins
+status: planned
+topics:
+  - 什么是语言模型：给一句话的下一个词打分
+  - 统计时代：n-gram 与平滑
+  - 神经网络登场：词向量、循环神经网络与 LSTM
+  - 序列到序列与第一代注意力机制
+  - 2017 年的 Transformer，以及之后的 BERT 与 GPT
+  - 规模定律、ChatGPT 与推理模型

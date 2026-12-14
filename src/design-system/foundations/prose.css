@@ -1,0 +1,157 @@
+/*
+ * 正文排版：章节正文（MDX 渲染结果）的全部样式都在 .prose 之下。
+ * 规则面向中文长文阅读：栏宽约 40 字，行高 1.85，段间距一行。
+ */
+
+.prose {
+  max-width: var(--measure);
+  counter-reset: figure;
+}
+
+.prose > * + * {
+  margin-top: 0;
+}
+
+.prose p,
+.prose ul:not([class]),
+.prose ol:not([class]),
+.prose table,
+.prose blockquote {
+  margin: 0 0 1.05em;
+}
+
+.prose h2 {
+  margin: 2.6em 0 0.7em;
+  font-size: var(--text-xl);
+  line-height: var(--leading-tight);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.prose h3 {
+  margin: 2em 0 0.5em;
+  font-size: var(--text-lg);
+  line-height: var(--leading-tight);
+  font-weight: 650;
+}
+
+.prose h2 + p,
+.prose h3 + p {
+  margin-top: 0;
+}
+
+.prose strong {
+  font-weight: 650;
+}
+
+/* 只作用于正文里 Markdown 写出的列表（没有 class）；组件自己的列表不受影响 */
+.prose ul:not([class]),
+.prose ol:not([class]) {
+  padding-left: 1.4em;
+}
+
+.prose :is(ul, ol):not([class]) > li + li {
+  margin-top: 0.3em;
+}
+
+.prose :is(ul, ol):not([class]) > li::marker {
+  color: var(--color-ink-3);
+}
+
+/* 普通链接：细下划线，悬停加粗 */
+.prose a:not(.term) {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: var(--color-ink-3);
+}
+
+.prose a:not(.term):hover {
+  text-decoration-color: var(--color-ink);
+}
+
+/* 概念链接：点线下划线，和普通链接区分开；点开是侧栏卡片而不是跳走 */
+.term {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.26em;
+  text-decoration-color: var(--color-ink-3);
+  border-radius: 2px;
+  transition: background-color 0.15s var(--ease);
+}
+
+.term:hover,
+.term[aria-expanded='true'] {
+  background: var(--color-surface-2);
+  text-decoration-color: var(--color-ink);
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  padding: 0.1em 0.35em;
+  background: var(--color-surface);
+  border-radius: var(--radius-s);
+}
+
+.prose blockquote {
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--color-ink);
+  color: var(--color-ink-2);
+}
+
+/* 表格：只用细横线；数字列右对齐、等宽数字 */
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+
+.prose thead th {
+  font-weight: 500;
+  color: var(--color-ink-2);
+  text-align: left;
+  border-bottom: 1px solid var(--color-ink);
+}
+
+.prose th,
+.prose td {
+  padding: 0.5em 0.9em 0.5em 0;
+  vertical-align: baseline;
+}
+
+.prose tbody tr {
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.prose td:not(:first-child),
+.prose th:not(:first-child) {
+  text-align: right;
+}
+
+/* 公式：行间公式过宽时只在自身范围内横向滚动 */
+.prose .katex {
+  font-size: 1.06em;
+}
+
+.prose .katex-display {
+  margin: 1.3em 0;
+  padding: 0.2em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.prose hr {
+  margin: var(--space-7) 0;
+  border: 0;
+  border-top: 1px solid var(--color-rule);
+}
+
+@media (max-width: 600px) {
+  .prose table {
+    font-size: var(--text-xs);
+  }
+}

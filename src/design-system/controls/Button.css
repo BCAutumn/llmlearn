@@ -1,0 +1,54 @@
+.ds-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-ink);
+  border-radius: var(--radius-m);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-weight: 550;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s var(--ease),
+    color 0.15s var(--ease);
+}
+
+.ds-button:hover {
+  background: var(--color-surface);
+}
+
+.ds-button:active {
+  transform: translateY(1px);
+}
+
+.ds-button--primary {
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+
+.ds-button--primary:hover {
+  background: color-mix(in oklab, var(--color-ink) 86%, var(--color-bg));
+}
+
+.ds-button--quiet {
+  border-color: transparent;
+  padding-inline: var(--space-2);
+  color: var(--color-ink-2);
+}
+
+.ds-button--quiet:hover {
+  color: var(--color-ink);
+  background: var(--color-surface);
+}
+
+.ds-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

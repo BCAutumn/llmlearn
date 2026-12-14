@@ -1,0 +1,79 @@
+.ds-matrix {
+  display: inline-grid;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+}
+
+.ds-matrix__head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.ds-matrix__name {
+  font-size: var(--text-md);
+  font-weight: 650;
+}
+
+.ds-matrix__swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  align-self: center;
+}
+
+.ds-matrix__sub {
+  color: var(--color-ink-3);
+}
+
+.ds-matrix__grid {
+  display: grid;
+  gap: 3px;
+  align-items: center;
+}
+
+.ds-matrix__axis {
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ds-matrix__axis--row {
+  text-align: right;
+  padding-right: var(--space-1);
+}
+
+.ds-matrix__cell {
+  display: grid;
+  place-items: center;
+  min-width: 42px;
+  height: 38px;
+  padding: 0 var(--space-1);
+  border: 0;
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 0 0 1.5px var(--ring, transparent);
+  transition:
+    box-shadow 0.15s var(--ease),
+    background-color 0.15s var(--ease);
+}
+
+button.ds-matrix__cell {
+  cursor: pointer;
+}
+
+.ds-matrix__cell[data-on='true'] {
+  --ring: var(--accent);
+  background: var(--accent-wash);
+}
+
+.ds-matrix__cell[data-focus='true'] {
+  --ring: var(--color-ink);
+  font-weight: 700;
+}

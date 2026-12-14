@@ -1,0 +1,11 @@
+number: 6
+title: 混合专家（MoE）
+question: 为什么一个上万亿参数的模型，处理每个词时只用到其中一小部分？
+part: pretraining
+status: planned
+topics:
+  - 稠密模型与稀疏模型
+  - 路由器：每个词元交给哪几个专家
+  - 负载均衡：别让少数专家累死
+  - 共享专家与细粒度专家
+  - MoE 的代价：显存、通信与训练稳定性

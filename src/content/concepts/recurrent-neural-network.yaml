@@ -1,0 +1,10 @@
+name: 循环神经网络
+en: recurrent neural network (RNN)
+aliases: [RNN, LSTM]
+summary: 像人读书一样一个词一个词往后读、把读过的内容压缩进一个“记忆”向量的神经网络。Transformer 之前处理文字的主力。
+body: |
+  循环神经网络每读一个词，就用这个词和上一步的记忆向量算出新的记忆向量。LSTM 是它最常用的改进版，更善于保留较早的信息。
+
+  它有两个硬伤：必须按顺序计算，难以利用 GPU 并行；句子一长，开头的信息传到结尾时已经很模糊。这正是[[transformer]]要解决的问题。
+prerequisites: [vector]
+related: [transformer]

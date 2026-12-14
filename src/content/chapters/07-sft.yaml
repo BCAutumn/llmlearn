@@ -1,0 +1,11 @@
+number: 7
+title: 指令微调
+question: 一个只会续写的模型，怎样学会听懂指令、按格式回答？
+part: post-training
+status: planned
+topics:
+  - 预训练模型与对话模型的区别
+  - 指令数据：从哪里来，什么样的数据是好数据
+  - 对话模板与特殊词元
+  - 全参数微调与参数高效微调（LoRA）
+  - 微调会让模型忘掉什么

@@ -1,0 +1,263 @@
+---
+/** 章首页：本章要回答的问题、已写成的小节、本章规划（路由文件位置由框架固定）。 */
+import BaseLayout from '../../../app/layouts/BaseLayout.astro';
+import { routes } from '../../../app/routing/routes';
+import { PARTS } from '../../../domains/curriculum/definitions/curriculum';
+import { loadCurriculum } from '../../../domains/curriculum/features/catalog/orchestration/load-curriculum';
+import type { ChapterModel } from '../../../domains/curriculum/definitions/model';
+
+export async function getStaticPaths() {
+  const curriculum = await loadCurriculum();
+  return curriculum.chapters.map((chapter, index) => ({
+    params: { chapter: chapter.id },
+    props: {
+      chapter,
+      previous: curriculum.chapters[index - 1],
+      next: curriculum.chapters[index + 1],
+    },
+  }));
+}
+
+interface Props {
+  chapter: ChapterModel;
+  previous: ChapterModel | undefined;
+  next: ChapterModel | undefined;
+}
+
+const { chapter, previous, next } = Astro.props;
+const part = PARTS.find((p) => p.id === chapter.part);
+const STATUS_TEXT = { planned: '规划中', draft: '写作中', published: '已完成' } as const;
+---
+
+<BaseLayout
+  title={`第 ${chapter.number} 章 ${chapter.title}`}
+  description={chapter.question}
+  current="course"
+>
+  <main class="chapter">
+    <header class="head">
+      <p class="eyebrow">
+        第 {chapter.number} 章{part !== undefined && `　${part.title}`}
+        <span class="status">{STATUS_TEXT[chapter.status]}</span>
+      </p>
+      <h1>{chapter.title}</h1>
+      <p class="question">{chapter.question}</p>
+    </header>
+
+    {chapter.sections.length > 0 && (
+      <section aria-labelledby="sections-title">
+        <h2 id="sections-title" class="label">
+          小节
+        </h2>
+        <ol class="sections">
+          {chapter.sections.map((section) => (
+            <li data-station={section.id}>
+              <a href={routes.section(chapter.id, section.slug)}>
+                <span class="dot" aria-hidden="true" />
+                <span class="num">{section.number}</span>
+                <span class="text">
+                  <span class="title">{section.title}</span>
+                  <span class="lede">{section.lede}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+
+    <section aria-labelledby="plan-title" class="plan">
+      <h2 id="plan-title" class="label">
+        本章规划
+      </h2>
+      <ul>
+        {chapter.topics.map((topic) => (
+          <li>{topic}</li>
+        ))}
+      </ul>
+      {chapter.status === 'planned' && <p class="note">这一章还没有开始写。规划会随写作调整。</p>}
+    </section>
+
+    <nav class="pager" aria-label="上一章与下一章">
+      {previous !== undefined ? (
+        <a href={routes.chapter(previous.id)}>
+          ← 第 {previous.number} 章 {previous.title}
+        </a>
+      ) : (
+        <span />
+      )}
+      {next !== undefined && (
+        <a class="next" href={routes.chapter(next.id)}>
+          第 {next.number} 章 {next.title} →
+        </a>
+      )}
+    </nav>
+  </main>
+</BaseLayout>
+
+<script>
+  import { sectionProgressOf } from '../../../domains/curriculum/shared/progress/functions/progress-rules';
+  import { startProgressPersistence } from '../../../domains/curriculum/shared/progress/orchestration/progress-flow';
+  import { $progress } from '../../../domains/curriculum/shared/progress/store/progress.store';
+
+  startProgressPersistence();
+  $progress.subscribe((state) => {
+    document.querySelectorAll<HTMLElement>('[data-station]').forEach((el) => {
+      el.dataset['completed'] = String(
+        sectionProgressOf(state, el.dataset['station'] ?? '').completed,
+      );
+    });
+  });
+</script>
+
+<style>
+  .chapter {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: var(--space-8) var(--gutter) 0;
+  }
+
+  .eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--color-ink-2);
+  }
+
+  .status {
+    padding: 0 var(--space-2);
+    border: 1px solid var(--color-ink-3);
+    border-radius: var(--radius-s);
+    font-size: var(--text-xs);
+    line-height: 1.7;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: var(--text-2xl);
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+
+  .question {
+    margin: var(--space-5) 0 var(--space-8);
+    font-size: var(--text-lg);
+    line-height: 1.75;
+    color: var(--color-ink-2);
+  }
+
+  .label {
+    margin: 0 0 var(--space-4);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--color-ink);
+    font-size: var(--text-sm);
+    font-weight: 650;
+  }
+
+  .sections {
+    position: relative;
+    margin: 0 0 var(--space-8);
+    padding: 0;
+    list-style: none;
+  }
+
+  .sections::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--station) / 2 - var(--line-w) / 2);
+    top: 28px;
+    bottom: 40px;
+    width: var(--line-w);
+    background: var(--color-ink);
+  }
+
+  .sections a {
+    display: grid;
+    grid-template-columns: var(--station) 2.6em minmax(0, 1fr);
+    column-gap: var(--space-4);
+    padding: var(--space-4) 0;
+    text-decoration: none;
+  }
+
+  .dot {
+    position: relative;
+    width: var(--station);
+    height: var(--station);
+    margin-top: 0.5em;
+    border: var(--line-w) solid var(--color-ink);
+    border-radius: 50%;
+    background: var(--color-bg);
+  }
+
+  [data-completed='true'] .dot {
+    background: var(--color-ink);
+  }
+
+  .num {
+    font-weight: 600;
+    color: var(--color-ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .text {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .title {
+    font-size: var(--text-lg);
+    font-weight: 650;
+    line-height: 1.4;
+  }
+
+  .sections a:hover .title {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .lede {
+    font-size: var(--text-sm);
+    line-height: 1.7;
+    color: var(--color-ink-2);
+  }
+
+  .plan ul {
+    margin: 0;
+    padding-left: 1.3em;
+    color: var(--color-ink-2);
+  }
+
+  .plan li + li {
+    margin-top: var(--space-1);
+  }
+
+  .note {
+    margin: var(--space-4) 0 0;
+    font-size: var(--text-xs);
+    color: var(--color-ink-3);
+  }
+
+  .pager {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--color-rule);
+    font-size: var(--text-sm);
+  }
+
+  .pager a {
+    text-decoration: none;
+    color: var(--color-ink-2);
+  }
+
+  .pager a:hover {
+    color: var(--color-ink);
+  }
+</style>

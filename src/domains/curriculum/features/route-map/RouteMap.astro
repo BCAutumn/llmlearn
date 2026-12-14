@@ -1,0 +1,289 @@
+---
+/**
+ * 全书线路图：六个部分是一条主线上的六个大站，每章是挂在大站下面的站点。
+ * 能读的章是实心站点并可点击；规划中的章是空心站点。
+ * 宽屏横向排开，中屏折成两行，手机上变成一条竖线。
+ */
+import type { Curriculum } from '../../definitions/model';
+
+interface Props {
+  curriculum: Curriculum;
+  chapterHref: (chapterId: string) => string;
+}
+
+const { curriculum, chapterHref } = Astro.props;
+---
+
+<ol class="map" aria-label="全书线路图">
+  {curriculum.parts.map((part) => (
+    <li class="part">
+      <div class="node">
+        <span class="hub" aria-hidden="true" />
+        <h3 class="part-title">{part.title}</h3>
+        <p class="question">{part.question}</p>
+      </div>
+      <ol class="chapters">
+        {part.chapters.map((chapter) => {
+          const readable = chapter.sections.length > 0;
+          return (
+            <li
+              class="chapter"
+              data-readable={readable}
+              data-section-ids={chapter.sections.map((s) => s.id).join(' ')}
+            >
+              <a href={chapterHref(chapter.id)}>
+                <span class="dot" aria-hidden="true" />
+                <span class="num">第 {chapter.number} 章</span>
+                <span class="title">{chapter.title}</span>
+                <span class="state">
+                  {readable ? (
+                    <span data-progress>{chapter.sections.length} 节可读</span>
+                  ) : (
+                    '规划中'
+                  )}
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+    </li>
+  ))}
+</ol>
+
+<script>
+  import { completedCount } from '../../shared/progress/functions/progress-rules';
+  import { startProgressPersistence } from '../../shared/progress/orchestration/progress-flow';
+  import { $progress } from '../../shared/progress/store/progress.store';
+
+  // 读者读过的章，在线路图上写出“已读几节”
+  startProgressPersistence();
+  $progress.subscribe((state) => {
+    document.querySelectorAll<HTMLElement>('.chapter[data-readable="true"]').forEach((chapter) => {
+      const ids = (chapter.dataset['sectionIds'] ?? '').split(' ').filter((id) => id !== '');
+      const done = completedCount(state, ids);
+      const label = chapter.querySelector<HTMLElement>('[data-progress]');
+      if (label !== null)
+        label.textContent = done > 0 ? `已读 ${done} / ${ids.length} 节` : `${ids.length} 节可读`;
+      chapter.dataset['done'] = String(done === ids.length && ids.length > 0);
+    });
+  });
+</script>
+
+<style>
+  .map {
+    --hub: 17px;
+    --dot-y: 21px; /* 章站点圆心距该行顶部的距离，竖线分段按它衔接 */
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .part {
+    position: relative;
+    padding-right: var(--space-4);
+  }
+
+  /* 主线：每个部分画自己那一段横线，连起来就是一条贯穿全书的线 */
+  .part::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--hub) / 2 - var(--line-w) / 2);
+    left: 0;
+    right: 0;
+    height: var(--line-w);
+    background: var(--color-ink);
+  }
+
+  .part:first-child::before {
+    left: calc(var(--hub) / 2);
+  }
+
+  .part:last-child::before {
+    right: calc(100% - var(--hub) / 2);
+  }
+
+  .node {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--hub) minmax(0, 1fr);
+    column-gap: var(--space-3);
+    padding-bottom: var(--space-4);
+  }
+
+  /* 支线第一段：从大站圆心往下，接到第一章 */
+  .node::after,
+  .chapter::before,
+  .chapter:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: calc(var(--hub) / 2 - var(--line-w) / 2);
+    width: var(--line-w);
+    background: var(--color-ink);
+  }
+
+  .node::after {
+    top: calc(var(--hub) / 2);
+    bottom: 0;
+  }
+
+  .hub {
+    position: relative;
+    z-index: 1;
+    width: var(--hub);
+    height: var(--hub);
+    border: var(--line-w) solid var(--color-ink);
+    border-radius: 50%;
+    background: var(--color-bg);
+  }
+
+  /* 标题压在主线上，像线路图上的站名：白底把线遮住，线从站名后面继续 */
+  .part-title {
+    position: relative;
+    z-index: 1;
+    justify-self: start;
+    margin: -0.3em 0 0;
+    padding-right: var(--space-3);
+    background: var(--color-bg);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .question {
+    grid-column: 2;
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-xs);
+    line-height: 1.6;
+    color: var(--color-ink-2);
+  }
+
+  .chapters {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chapter {
+    position: relative;
+  }
+
+  /* 支线的每一段：上半段从本行顶部到圆心，下半段从圆心到本行底部 */
+  .chapter::before {
+    top: 0;
+    height: var(--dot-y);
+  }
+
+  .chapter:not(:last-child)::after {
+    top: var(--dot-y);
+    bottom: 0;
+  }
+
+  .chapter a {
+    display: grid;
+    grid-template-columns: var(--hub) minmax(0, 1fr);
+    column-gap: var(--space-3);
+    padding: var(--space-2) 0 var(--space-4);
+    text-decoration: none;
+  }
+
+  .dot {
+    position: relative;
+    z-index: 1;
+    grid-row: 1 / span 3;
+    justify-self: center;
+    width: var(--station);
+    height: var(--station);
+    margin-top: calc(var(--dot-y) - var(--space-2) - var(--station) / 2);
+    border: var(--line-w) solid var(--color-ink);
+    border-radius: 50%;
+    background: var(--color-ink);
+  }
+
+  .chapter[data-readable='false'] .dot {
+    background: var(--color-bg);
+  }
+
+  .num {
+    font-size: var(--text-xs);
+    color: var(--color-ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .title {
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .chapter[data-readable='false'] .title {
+    font-weight: 500;
+    color: var(--color-ink-2);
+  }
+
+  .state {
+    margin-top: var(--space-1);
+    font-size: var(--text-xs);
+    color: var(--color-ink-3);
+  }
+
+  .chapter[data-readable='true'] .state {
+    color: var(--color-ink);
+    font-weight: 550;
+  }
+
+  .chapter a:hover .title {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (max-width: 1099px) {
+    .map {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      row-gap: var(--space-6);
+    }
+
+    .part:nth-child(n)::before {
+      left: 0;
+      right: 0;
+    }
+
+    .part:nth-child(3n + 1)::before {
+      left: calc(var(--hub) / 2);
+    }
+
+    .part:nth-child(3n)::before {
+      right: calc(100% - var(--hub) / 2);
+    }
+  }
+
+  /* 手机：一条竖线串起全部站点 */
+  @media (max-width: 719px) {
+    .map {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0;
+    }
+
+    .part {
+      padding: 0 0 var(--space-4);
+    }
+
+    .part:nth-child(n)::before {
+      top: 0;
+      bottom: 0;
+      left: calc(var(--hub) / 2 - var(--line-w) / 2);
+      right: auto;
+      width: var(--line-w);
+      height: auto;
+    }
+
+    .part:first-child::before {
+      top: calc(var(--hub) / 2);
+    }
+
+    .part:last-child::before {
+      display: none;
+    }
+  }
+</style>

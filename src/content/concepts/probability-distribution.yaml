@@ -1,0 +1,10 @@
+name: 概率分布
+en: probability distribution
+summary: 给每种可能的结果分一个 0 到 1 之间的数，所有结果的数加起来等于 1。
+body: |
+  掷一枚均匀的骰子，六个点数各占 $1/6$，这就是一个概率分布。
+
+  语言模型每一步输出的，就是“下一个词是词表里每个词”的概率分布：几万个数，全部非负，加起来等于 1。[[softmax]]的作用就是把一组任意分数变成这样的分布。
+prerequisites: []
+related: [softmax]
+introducedIn: 02-attention/math-warmup

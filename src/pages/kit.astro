@@ -1,0 +1,300 @@
+---
+/**
+ * 组件库：设计令牌和全部可复用组件的活样例。贡献者写新内容前先来这里看有什么可用。
+ * （路由文件位置由框架固定。）
+ */
+import BaseLayout from '../app/layouts/BaseLayout.astro';
+import { ChoiceDemo, PlaneDemo, SliderDemo } from '../app/kit/KitDemos';
+import Callout from '../design-system/components/Callout.astro';
+import Figure from '../design-system/components/Figure.astro';
+import Sidenote from '../design-system/components/Sidenote.astro';
+import { Button } from '../design-system/controls/Button';
+import { MatrixGrid } from '../design-system/viz/MatrixGrid';
+
+const grounds = [
+  ['--color-bg', '底色'],
+  ['--color-surface', '面'],
+  ['--color-surface-2', '深一级的面'],
+  ['--color-rule', '细线'],
+  ['--color-ink-3', '三级文字'],
+  ['--color-ink-2', '二级文字'],
+  ['--color-ink', '墨色'],
+];
+const inks = [
+  ['--ink-q', 'Q 查询'],
+  ['--ink-k', 'K 键'],
+  ['--ink-v', 'V 值'],
+  ['--div-neg', '负值'],
+  ['--div-pos', '正值'],
+];
+const sizes = [
+  ['--text-display', '首页书名'],
+  ['--text-2xl', '页面标题'],
+  ['--text-xl', '二级标题'],
+  ['--text-lg', '三级标题、导语'],
+  ['--text-md', '正文 17px'],
+  ['--text-sm', '图注、旁注、控件'],
+  ['--text-xs', '标签、读数'],
+];
+const heat = [
+  [0.05, 0.1, 0.85],
+  [0.3, 0.6, 0.1],
+  [0.7, 0.2, 0.1],
+];
+---
+
+<BaseLayout title="组件库">
+  <main class="kit">
+    <header class="head">
+      <h1>组件库</h1>
+      <p>
+        全书的视觉都从这里来：一组设计令牌，加上一套与内容无关的组件。界面只用黑白灰，颜色只用来表达含义。改视觉方向只需要改
+        <code>src/design-system/foundations/tokens.css</code>。
+      </p>
+    </header>
+
+    <section>
+      <h2>颜色</h2>
+      <h3>底色与墨色（界面）</h3>
+      <ul class="swatches">
+        {grounds.map(([token, label]) => (
+          <li>
+            <span style={`background: var(${token})`} />
+            <b>{label}</b>
+            <code>{token}</code>
+          </li>
+        ))}
+      </ul>
+      <h3>教学用色（只在插图和公式里表达含义）</h3>
+      <ul class="swatches">
+        {inks.map(([token, label]) => (
+          <li>
+            <span style={`background: var(${token})`} />
+            <b>{label}</b>
+            <code>{token}</code>
+          </li>
+        ))}
+      </ul>
+      <p class="note">
+        数值大小用墨色深浅表示（顺序色），见下面矩阵的热图。角色色在色盲视觉下仍可区分，但始终配字母标签。
+      </p>
+    </section>
+
+    <section>
+      <h2>字号</h2>
+      <ul class="sizes">
+        {sizes.map(([token, label]) => (
+          <li>
+            <span style={`font-size: var(${token})`}>大模型 Transformer 2017</span>
+            <code>
+              {token}　{label}
+            </code>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section>
+      <h2>正文组件</h2>
+      <div class="reading-demo">
+        <Sidenote lead="旁注">
+          宽屏时浮到右侧旁注栏，与后面的段落顶端对齐；窄屏时收进正文。
+        </Sidenote>
+        <p>
+          正文段落：栏宽约 40 个汉字，行高 1.85。术语写成{' '}
+          <a class="term" href="#">
+            概念链接
+          </a>
+          ，点开是侧栏卡片；普通链接是<a href="#">细下划线</a>。
+        </p>
+        <Callout kind="intuition">
+          <p>直觉：一句值得记住的话。</p>
+        </Callout>
+        <Callout kind="simplification">
+          <p>简化说明：这里为了好懂省略了什么，要写清楚。</p>
+        </Callout>
+        <Callout kind="caution">
+          <p>注意：容易误解的地方。</p>
+        </Callout>
+        <Figure title="图的标题或操作提示" caption="图注解释颜色和读法，并自动编号。">
+          <MatrixGrid
+            name="W"
+            role="ink"
+            subtitle="热图：墨越浓，值越大"
+            values={heat}
+            digits={2}
+            heat
+            rowLabels={['1', '2', '3']}
+            colLabels={['a', 'b', 'c']}
+          />
+        </Figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>控件</h2>
+      <div class="row">
+        <Button variant="primary">主要按钮</Button>
+        <Button>次要按钮</Button>
+        <Button variant="quiet">安静按钮</Button>
+      </div>
+      <div class="grid2">
+        <div>
+          <h3>滑块与数值条</h3>
+          <SliderDemo client:visible />
+        </div>
+        <div>
+          <h3>选项（选第二个是对的）</h3>
+          <ChoiceDemo client:visible />
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>可视化</h2>
+      <div class="grid2">
+        <div>
+          <h3>矩阵：行、列与单格高亮</h3>
+          <div class="row">
+            <MatrixGrid
+              name="Q"
+              role="q"
+              values={[
+                [1, 2],
+                [0, 1],
+              ]}
+              highlight={{ rows: [0] }}
+            />
+            <MatrixGrid
+              name="K"
+              role="k"
+              values={[
+                [2, 0],
+                [1, 1],
+              ]}
+              highlight={{ cols: [1] }}
+            />
+            <MatrixGrid
+              name="S"
+              values={[
+                [2, 3],
+                [0, 1],
+              ]}
+              highlight={{ cell: [0, 1] }}
+            />
+          </div>
+        </div>
+        <div>
+          <h3>向量平面（q 可拖动）</h3>
+          <PlaneDemo client:visible />
+        </div>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .kit {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: var(--space-8) var(--gutter) 0;
+  }
+
+  .head p {
+    max-width: 44em;
+    color: var(--color-ink-2);
+  }
+
+  h1 {
+    margin: 0 0 var(--space-4);
+    font-size: var(--text-2xl);
+  }
+
+  h2 {
+    margin: var(--space-8) 0 var(--space-4);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--color-ink);
+    font-size: var(--text-lg);
+  }
+
+  h3 {
+    margin: var(--space-5) 0 var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--color-ink-2);
+    font-weight: 600;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-ink-2);
+  }
+
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .swatches li {
+    display: grid;
+    gap: var(--space-1);
+    font-size: var(--text-sm);
+  }
+
+  .swatches span {
+    height: 56px;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-m);
+  }
+
+  .note {
+    font-size: var(--text-sm);
+    color: var(--color-ink-2);
+  }
+
+  .sizes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sizes li {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--color-rule);
+    line-height: 1.3;
+  }
+
+  .reading-demo {
+    --to-margin: calc(48px + var(--margin-col));
+    max-width: var(--measure);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    align-items: flex-start;
+  }
+
+  .grid2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-7);
+  }
+
+  @media (max-width: 959px) {
+    .reading-demo {
+      --to-margin: 0px;
+    }
+
+    .grid2 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
