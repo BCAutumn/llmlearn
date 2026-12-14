@@ -1,0 +1,114 @@
+.lab-tok {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.lab-tok__sentences {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.lab-tok__sentence {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-m);
+  background: var(--color-bg);
+  color: var(--color-ink-2);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.lab-tok__sentence:hover {
+  background: var(--color-surface);
+}
+
+/* 选中的例句用墨色描边和字重表示，不用彩色：颜色在插图里只表达含义 */
+.lab-tok__sentence[aria-pressed='true'] {
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.lab-tok__step {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-ink-3);
+}
+
+.lab-tok__tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.lab-tok__token {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 52px;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color 0.15s var(--ease),
+    background-color 0.15s var(--ease);
+}
+
+/* 和选中词元编号相同的其他词元（例如第二个“苹果”）也一起标出来 */
+.lab-tok__token[data-same='true'] {
+  border-color: var(--color-ink);
+  background: var(--color-surface-2);
+}
+
+.lab-tok__token[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px var(--color-ink);
+}
+
+.lab-tok__text {
+  font-size: var(--text-md);
+}
+
+.lab-tok__id {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-ink-3);
+}
+
+.lab-tok__matrices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-4) var(--space-5);
+}
+
+.lab-tok__arrow {
+  align-self: center;
+  font-size: var(--text-xl);
+  color: var(--color-ink-3);
+}
+
+.lab-tok__readout {
+  display: grid;
+  gap: var(--space-1);
+  min-height: 3.6em;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+}
+
+.lab-tok__shape {
+  color: var(--color-ink-2);
+}
+
+@media (max-width: 640px) {
+  .lab-tok__arrow {
+    display: none;
+  }
+}

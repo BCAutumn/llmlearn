@@ -1,0 +1,11 @@
+name: 词元
+en: token
+aliases: [token, 分词]
+summary: 模型读写文字的最小单位。一句话先被切成一串词元，每个词元在词表里有一个编号。常见的词自己就是一个词元，少见的词会被拆成几块。
+body: |
+  把文字切成词元的过程叫分词。切分方式介于“按整词”和“按单个字符”之间：按整词切，词表太大，而且总有没见过的新词；按字符切，句子会变得很长。
+
+  每个词元在[[vocabulary]]里有一个固定的编号，模型再用这个编号到[[embedding]]矩阵里取出对应的向量。不同模型的切分方式和编号各不相同。
+prerequisites: []
+related: [vocabulary, embedding, byte-pair-encoding]
+introducedIn: 02-attention/tokens-and-embeddings

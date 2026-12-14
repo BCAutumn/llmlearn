@@ -1,0 +1,14 @@
+name: 字节对编码
+en: byte-pair encoding (BPE)
+aliases: [BPE]
+summary: 一种从数据里学出分词方式的方法：从单个字符出发，反复把最常挨在一起出现的两块合并成一块。
+body: |
+  合并的次数事先定好，它决定了[[vocabulary]]最后有多大：最终的词表大小等于初始字符数加上合并次数。高频的词最后会被合并成一个完整的[[token]]，生僻词则保留为几块常见的片段。
+
+  BPE 原本是一种数据压缩算法。Sennrich 等人在 2015 年把它用于机器翻译，用来处理生僻词和没见过的词。
+prerequisites: [token]
+related: [vocabulary]
+sources:
+  - title: Neural Machine Translation of Rare Words with Subword Units
+    url: https://arxiv.org/abs/1508.07909
+    locator: §3.2

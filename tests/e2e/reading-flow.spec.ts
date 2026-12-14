@@ -72,3 +72,16 @@ test('交互图：用方向键移动向量端点，点积读数随之更新', as
   // a 从 (3, 1) 变为 (3.5, 1)，b = (1, 2.5)：3.5 × 1 + 1 × 2.5 = 6
   await expect(page.locator('.lab-dot__result')).toHaveText('= 6.00');
 });
+
+test('查表实验：点第二个“苹果”，读数指出它和第一个取自嵌入矩阵的同一行', async ({ page }) => {
+  await page.goto('/learn/02-attention/tokens-and-embeddings/');
+  const tokens = page.getByRole('group', { name: '切分出的词元' });
+  const second = await hydrated(tokens.getByRole('button', { name: /词元“苹果”/ }).nth(1));
+  await second.click();
+  const readout = page.locator('.lab-tok__readout');
+  await expect(readout).toContainText('取出 E 的第 3 行');
+  await expect(readout).toContainText('放进 X 的第 3、7 行');
+
+  await page.getByRole('button', { name: '我吃了一个苹果' }).click();
+  await expect(readout).toContainText('X 的形状：5 × 4');
+});

@@ -50,6 +50,8 @@
 | `<Figure title="…" caption="…" wide>…</Figure>`                                     | 插图容器；`wide` 让图伸进旁注栏                                           |
 | `<Quiz id="…" question="…" options={[…]} answer={序号} hint="…" explanation="…" />` | 自测题；`answer` 从 0 开始；`id` 在本节内唯一，改了会让读者的作答记录失效 |
 | `<DotProduct />`、`<MatrixMultiply />`、`<SoftmaxTemperature />`                    | 交互实验                                                                  |
+| `<TokenLookup />`                                                                   | 交互实验：词元 → 编号 → 嵌入矩阵的行 → 矩阵 X                             |
+| `<WordSpace />`                                                                     | 静态示意图：嵌入空间里夹在两团之间的“苹果”                                |
 
 新的交互实验放在 `src/domains/lab/features/<实验名>/`，在登记表里加一行，并在本表补充说明。
 

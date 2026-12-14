@@ -1,0 +1,11 @@
+name: 独热向量
+en: one-hot vector
+aliases: [one-hot]
+summary: 只有一位是 1、其余全是 0 的向量。用它乘一个矩阵，结果正好是矩阵的某一行。
+body: |
+  词表有 $V$ 个词元时，编号 $i$ 的独热向量长度为 $V$，第 $i$ 位是 1。它乘[[embedding]]矩阵，等于取出第 $i$ 行，所以“查表”可以写成一次[[matrix-multiplication]]。
+
+  任意两个不同的独热向量互相垂直，[[dot-product]]为 0。这说明编号本身不带“谁和谁更近”的信息。
+prerequisites: [vector, matrix-multiplication]
+related: [embedding]
+introducedIn: 02-attention/tokens-and-embeddings

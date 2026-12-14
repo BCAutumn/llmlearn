@@ -9,6 +9,8 @@ import Quiz from '../../domains/curriculum/features/quiz/Quiz.astro';
 import DotProduct from '../../domains/lab/features/dot-product/DotProduct.astro';
 import MatrixMultiply from '../../domains/lab/features/matrix-multiply/MatrixMultiply.astro';
 import SoftmaxTemperature from '../../domains/lab/features/softmax-temperature/SoftmaxTemperature.astro';
+import TokenLookup from '../../domains/lab/features/token-lookup/TokenLookup.astro';
+import WordSpace from '../../domains/lab/features/word-space/WordSpace.astro';
 
 export const mdxComponents = {
   Callout,
@@ -18,4 +20,6 @@ export const mdxComponents = {
   DotProduct,
   MatrixMultiply,
   SoftmaxTemperature,
+  TokenLookup,
+  WordSpace,
 };

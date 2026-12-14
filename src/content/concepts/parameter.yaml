@@ -1,0 +1,10 @@
+name: 参数
+en: parameter
+aliases: [权重, 可学习参数]
+summary: 模型里那些靠训练、而不是靠人手写定下来的数。训练开始前它们是随机数，训练就是一步步调整它们。
+body: |
+  模型的参数大多排成[[matrix]]，例如[[embedding]]矩阵，以及后面注意力里的各种投影矩阵。人们常说的“模型有多少亿参数”，数的就是这些数一共有多少个。
+
+  训练好之后参数就固定了，使用模型时只是拿它们做计算。
+prerequisites: [matrix]
+related: [embedding]

@@ -32,3 +32,14 @@ export function matmul(a: Matrix, b: Matrix): number[][] {
   const cols = b[0]?.length ?? 0;
   return a.map((row) => Array.from({ length: cols }, (_, j) => dot(row, column(b, j))));
 }
+
+/**
+ * 独热向量：长度为 size，第 position 位（从 1 数起，和教材里“第几行”的说法一致）是 1，其余是 0。
+ * 用它左乘嵌入矩阵，结果正好是嵌入矩阵的第 position 行，这就是“查表也是矩阵乘法”。
+ */
+export function oneHot(position: number, size: number): number[] {
+  if (!Number.isInteger(position) || position < 1 || position > size) {
+    throw new Error(`独热向量的位置必须在 1 到 ${size} 之间：${position}`);
+  }
+  return Array.from({ length: size }, (_, i) => (i + 1 === position ? 1 : 0));
+}

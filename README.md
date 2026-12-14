@@ -15,7 +15,7 @@
 
 ## 当前进度
 
-全书规划 13 章，见 [docs/curriculum.md](docs/curriculum.md)。目前第 2 章写作中，已有 2 节；其余各章规划中。
+全书规划 13 章，见 [docs/curriculum.md](docs/curriculum.md)。目前第 2 章写作中，已有 3 节；其余各章规划中。
 
 ## 本地运行
 

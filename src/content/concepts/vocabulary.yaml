@@ -1,0 +1,14 @@
+name: 词表
+en: vocabulary
+summary: 一个模型认识的全部词元排成的清单。每个词元在清单里的位置就是它的编号。
+body: |
+  词表的大小决定了[[embedding]]矩阵有多少行。《Attention Is All You Need》的英译德模型用了一张约 37000 个[[token]]的词表，原文和译文共用。
+
+  词表是分词方式的一部分：同一段文字，换一个模型，切出来的词元和编号都可能不同。
+prerequisites: [token]
+related: [embedding, byte-pair-encoding]
+introducedIn: 02-attention/tokens-and-embeddings
+sources:
+  - title: Attention Is All You Need
+    url: https://arxiv.org/abs/1706.03762
+    locator: §5.1
