@@ -1,0 +1,26 @@
+.lab-maskc {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.lab-maskc__controls {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.lab-maskc__matrices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-4) var(--space-6);
+  /* 生成时的矩阵随步数变大变小，固定最小高度避免下面的读数上下跳 */
+  min-height: 270px;
+}
+
+.lab-maskc__readout {
+  min-height: 5.4em;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}

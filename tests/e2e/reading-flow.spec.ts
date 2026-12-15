@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { conceptPanelReady, hydrated } from './support/islands';
 
 /**
@@ -289,5 +289,58 @@ test.describe('残差、层归一化与前馈网络', () => {
     await page.keyboard.press('Home');
     await expect(input).not.toHaveText(inputBefore ?? '');
     await expect(normalized).toHaveText(before ?? '');
+  });
+});
+
+test.describe('编码器、解码器与掩码', () => {
+  const PAGE = '/learn/02-attention/encoder-decoder-and-masking/';
+  const figure = (page: Page, title: string) => page.locator('figure', { hasText: title });
+
+  test('解码器的自注意力：去掉掩码，“吃”这一行就看到了要预测的“苹果”', async ({ page }) => {
+    await page.goto(PAGE);
+    const fig = figure(page, '解码器的自注意力：加不加掩码');
+    const readout = fig.locator('.lab-kinds__readout');
+    await expect(readout).toContainText('吃 37.3%');
+    // 5 × 5 的分数矩阵，右上三角 10 个格子被遮住
+    await expect(fig.locator('[data-masked="true"]')).toHaveCount(10);
+    await (await hydrated(fig.getByRole('button', { name: '不加掩码' }))).click();
+    await expect(readout).toContainText('分到了 67.8% 的权重');
+    await expect(fig.locator('[data-masked="true"]')).toHaveCount(0);
+  });
+
+  test('三种注意力：交叉注意力是 5 × 4，<s> 这一行主要看 I', async ({ page }) => {
+    await page.goto(PAGE);
+    const fig = figure(page, '注意力的三种用法');
+    const readout = fig.locator('.lab-kinds__readout');
+    await (await hydrated(fig.getByRole('button', { name: '交叉注意力' }))).click();
+    await expect(fig.getByText('原文（编码器最后一层的输出）')).toBeVisible();
+    await expect(readout).toContainText('接下来要写“苹果”');
+    await fig
+      .getByRole('group', { name: '看哪一行的查询' })
+      .getByRole('button', { name: '<s>' })
+      .click();
+    await expect(readout).toContainText('I（84.6%）');
+  });
+
+  test('生成和训练：加了掩码各行相同，去掉掩码就对不上', async ({ page }) => {
+    await page.goto(PAGE);
+    const readout = page.locator('.lab-maskc__readout');
+    await expect(readout).toContainText('一模一样');
+    const fig = figure(page, '生成时只有前几个词，训练时整句都在');
+    await (await hydrated(fig.getByRole('button', { name: '不加掩码' }))).click();
+    await expect(readout).toContainText('全都和训练时不同');
+    await page.getByRole('slider', { name: '生成到第几步' }).focus();
+    await page.keyboard.press('End');
+    await expect(readout).toContainText('两边恰好一样');
+  });
+
+  test('输出层：h 指向水果时“葡萄”概率最高，拖向右边换成“芯片”', async ({ page }) => {
+    await page.goto(PAGE);
+    const readout = page.locator('.lab-out__readout');
+    await expect(readout).toContainText('分数最高的是“葡萄”');
+    await expect(readout).toContainText('82.4%');
+    await (await hydrated(page.getByRole('button', { name: /向量 h 的端点/ }))).focus();
+    for (let i = 0; i < 16; i++) await page.keyboard.press('ArrowRight');
+    await expect(readout).toContainText('分数最高的是“芯片”');
   });
 });

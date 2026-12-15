@@ -50,7 +50,8 @@ export function MatrixGrid({
   onCellActivate,
 }: MatrixGridProps) {
   const cols = values[0]?.length ?? 0;
-  const flat = values.flat();
+  // 色阶只按有限的数来定：掩码矩阵里的 −∞ 不参与，否则整张图的颜色都会被它拉坏
+  const flat = values.flat().filter((v) => Number.isFinite(v));
   const min = Math.min(...flat);
   const max = Math.max(...flat);
   const absMax = heatScale ?? Math.max(...flat.map((v) => Math.abs(v)));
@@ -100,8 +101,10 @@ export function MatrixGrid({
                 (highlight?.rows?.includes(i) ?? false) || (highlight?.cols?.includes(j) ?? false);
               const focused = highlight?.cell?.[0] === i && highlight.cell[1] === j;
               const text = formatNumber(value, digits);
-              const style =
-                heat === 'diverging'
+              const masked = !Number.isFinite(value);
+              const style = masked
+                ? undefined
+                : heat === 'diverging'
                   ? divergingStyle(absMax === 0 ? 0 : value / absMax)
                   : heat
                     ? heatStyle(max === min ? 0 : (value - min) / (max - min))
@@ -113,6 +116,7 @@ export function MatrixGrid({
                   className="ds-matrix__cell"
                   data-on={on}
                   data-focus={focused}
+                  data-masked={masked || undefined}
                   style={style}
                 >
                   {text}
@@ -125,6 +129,7 @@ export function MatrixGrid({
                   className="ds-matrix__cell"
                   data-on={on}
                   data-focus={focused}
+                  data-masked={masked || undefined}
                   style={style}
                   aria-label={`第 ${i + 1} 行第 ${j + 1} 列：${text}`}
                   onPointerEnter={() => onCellActivate(i, j)}

@@ -1,0 +1,69 @@
+.lab-tf {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  margin-inline: auto;
+  font-family: var(--font-sans);
+}
+
+.lab-tf__frame {
+  fill: none;
+  stroke: var(--color-rule);
+  stroke-dasharray: 5 5;
+}
+
+.lab-tf__repeat {
+  fill: var(--color-ink-2);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.lab-tf__box {
+  fill: var(--color-surface);
+  stroke: var(--color-ink-2);
+  stroke-width: 1.25;
+}
+
+/* “残差 + 层归一化”只是把子层接起来的部分，画得浅一些，让三种注意力和前馈网络更显眼 */
+.lab-tf__norm {
+  fill: color-mix(in oklab, var(--color-ink) 6%, transparent);
+  stroke: var(--color-rule);
+}
+
+.lab-tf__name {
+  fill: var(--color-ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.lab-tf__norm-text {
+  fill: var(--color-ink-2);
+  font-size: 14px;
+}
+
+.lab-tf__note {
+  fill: var(--color-ink-3);
+  font-size: 14px;
+}
+
+.lab-tf__io {
+  fill: var(--color-ink);
+  font-size: 15px;
+}
+
+.lab-tf__qkv {
+  fill: var(--color-ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.lab-tf__line {
+  fill: none;
+  stroke: var(--color-ink-2);
+  stroke-width: 1.5;
+}
+
+.lab-tf__head {
+  fill: var(--color-ink-2);
+}

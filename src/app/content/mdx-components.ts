@@ -6,15 +6,18 @@ import Callout from '../../design-system/components/Callout.astro';
 import Figure from '../../design-system/components/Figure.astro';
 import Sidenote from '../../design-system/components/Sidenote.astro';
 import Quiz from '../../domains/curriculum/features/quiz/Quiz.astro';
+import AttentionKinds from '../../domains/lab/features/attention-kinds/AttentionKinds.astro';
 import AttentionSteps from '../../domains/lab/features/attention-steps/AttentionSteps.astro';
 import ContextMix from '../../domains/lab/features/context-mix/ContextMix.astro';
 import DotProduct from '../../domains/lab/features/dot-product/DotProduct.astro';
 import EncoderLayer from '../../domains/lab/features/encoder-layer/EncoderLayer.astro';
 import FeedForward from '../../domains/lab/features/feed-forward/FeedForward.astro';
 import LayerNorm from '../../domains/lab/features/layer-norm/LayerNorm.astro';
+import MaskConsistency from '../../domains/lab/features/mask-consistency/MaskConsistency.astro';
 import MatrixMultiply from '../../domains/lab/features/matrix-multiply/MatrixMultiply.astro';
 import MultiHead from '../../domains/lab/features/multi-head/MultiHead.astro';
 import OrderBlind from '../../domains/lab/features/order-blind/OrderBlind.astro';
+import OutputLayer from '../../domains/lab/features/output-layer/OutputLayer.astro';
 import PositionClock from '../../domains/lab/features/position-clock/PositionClock.astro';
 import PositionHeatmap from '../../domains/lab/features/position-heatmap/PositionHeatmap.astro';
 import QkvScores from '../../domains/lab/features/qkv-scores/QkvScores.astro';
@@ -24,6 +27,7 @@ import ScalingSpread from '../../domains/lab/features/scaling-spread/ScalingSpre
 import SoftLookup from '../../domains/lab/features/soft-lookup/SoftLookup.astro';
 import SoftmaxTemperature from '../../domains/lab/features/softmax-temperature/SoftmaxTemperature.astro';
 import TokenLookup from '../../domains/lab/features/token-lookup/TokenLookup.astro';
+import TransformerOverview from '../../domains/lab/features/transformer-overview/TransformerOverview.astro';
 import WordSpace from '../../domains/lab/features/word-space/WordSpace.astro';
 
 export const mdxComponents = {
@@ -50,4 +54,8 @@ export const mdxComponents = {
   ReluFolds,
   ResidualStack,
   LayerNorm,
+  TransformerOverview,
+  AttentionKinds,
+  MaskConsistency,
+  OutputLayer,
 };

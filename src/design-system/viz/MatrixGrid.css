@@ -77,3 +77,21 @@ button.ds-matrix__cell {
   --ring: var(--color-ink);
   font-weight: 700;
 }
+
+/* 无穷大（例如掩码遮住的 −∞）不参与色阶，画成斜线底纹，一眼能看出是“被遮住”而不是一个很小的数 */
+.ds-matrix__cell[data-masked='true'] {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-surface-2) 0 5px,
+    color-mix(in oklab, var(--color-ink) 12%, var(--color-surface-2)) 5px 7px
+  );
+  color: var(--color-ink-3);
+}
+
+.ds-matrix__cell[data-masked='true'][data-on='true'] {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--accent-wash) 0 5px,
+    color-mix(in oklab, var(--accent) 28%, var(--accent-wash)) 5px 7px
+  );
+}

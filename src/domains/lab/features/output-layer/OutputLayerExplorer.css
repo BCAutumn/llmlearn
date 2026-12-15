@@ -1,0 +1,58 @@
+.lab-out__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-5);
+}
+
+.lab-out__side {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+.lab-out__side > * {
+  justify-self: stretch;
+}
+
+.lab-out__side > button {
+  justify-self: start;
+}
+
+.lab-out__colhead {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-ink-3);
+}
+
+/* 词点用半透明的墨色：叠在网格上仍看得清，深色模式下也不会变成一团亮斑 */
+.lab-out__dot {
+  fill: color-mix(in oklab, var(--color-ink) 45%, transparent);
+  stroke: var(--color-bg);
+  stroke-width: 1.5;
+}
+
+.lab-out__word {
+  fill: var(--color-ink-2);
+  font-family: var(--font-sans);
+  font-size: 13px;
+}
+
+.lab-out__word[data-best='true'] {
+  fill: var(--color-ink);
+  font-weight: 700;
+}
+
+.lab-out__readout {
+  min-height: 5.4em;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .lab-out__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

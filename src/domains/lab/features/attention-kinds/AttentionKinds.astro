@@ -1,0 +1,12 @@
+---
+import { AttentionKindsExplorer } from './AttentionKindsExplorer';
+
+interface Props {
+  /** "mask"：只看解码器的自注意力，可以去掉掩码；省略时三种注意力都能切换。 */
+  focus?: 'mask';
+}
+
+const { focus } = Astro.props;
+---
+
+<AttentionKindsExplorer client:idle focus={focus} />

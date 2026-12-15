@@ -1,0 +1,53 @@
+.lab-kinds {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.lab-kinds__controls {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* 三行“从哪来”：左边是名字，右边是来源，窄屏上也保持两列 */
+.lab-kinds__source {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.lab-kinds__source dt {
+  color: var(--color-ink-3);
+}
+
+.lab-kinds__source dd {
+  margin: 0;
+}
+
+.lab-kinds__matrices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-4) var(--space-5);
+}
+
+.lab-kinds__arrow {
+  align-self: center;
+  font-size: var(--text-xl);
+  color: var(--color-ink-3);
+}
+
+.lab-kinds__readout {
+  min-height: 3.6em;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .lab-kinds__arrow {
+    display: none;
+  }
+}

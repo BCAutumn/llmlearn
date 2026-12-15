@@ -2,11 +2,11 @@ name: Transformer
 en: Transformer
 summary: 2017 年提出的一种只用注意力、不用循环和卷积的神经网络结构。今天几乎所有大语言模型都是它的后代。
 body: |
-  Transformer 出自论文《Attention Is All You Need》，最初用来做机器翻译。它由许多结构相同的层叠成，每层的核心是[[attention]]。
+  Transformer 出自论文《Attention Is All You Need》，最初用来做机器翻译。原论文的 Transformer 由[[encoder]]和[[decoder]]两叠层组成，每叠都由结构相同的层叠成，每层的核心是[[attention]]。
 
   和此前的[[recurrent-neural-network]]相比，它不需要按顺序一个词一个词地算，能充分利用 GPU 的并行能力，而且结构可以一直“放大”下去。GPT 里的 T 就是 Transformer。
 prerequisites: [attention]
-related: [recurrent-neural-network]
+related: [recurrent-neural-network, encoder, decoder]
 sources:
   - title: Attention Is All You Need
     url: https://arxiv.org/abs/1706.03762

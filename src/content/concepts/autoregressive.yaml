@@ -1,0 +1,15 @@
+name: 自回归
+en: autoregressive
+aliases: [逐词生成]
+summary: 一次生成一个词，并把已经生成的词当作输入，去预测下一个词。
+body: |
+  论文 §3 的说法是：解码器每一步都是自回归的，生成下一个符号时，把之前生成的符号当作额外的输入。
+
+  所以[[decoder]]的输入一步步变长，直到写出表示结束的词元。训练时为了并行，整句答案一次送进去，再用[[masking|掩码]]挡住每个位置后面的词。
+prerequisites: [token]
+related: [decoder, masking]
+introducedIn: 02-attention/encoder-decoder-and-masking
+sources:
+  - title: Attention Is All You Need
+    url: https://arxiv.org/abs/1706.03762
+    locator: §3 开头

@@ -1,0 +1,15 @@
+name: 交叉注意力
+en: cross-attention
+aliases: [编码器-解码器注意力, encoder-decoder attention]
+summary: 查询来自一串向量、键和值来自另一串向量的注意力。在 Transformer 里，解码器用它回头查原文。
+body: |
+  论文叫它 encoder-decoder attention：查询来自[[decoder]]，[[key|键]]和[[value|值]]来自[[encoder]]最后一层的输出。所以分数矩阵是“译文长度 × 原文长度”，不一定是方的。
+
+  原文是完整给出的，交叉注意力不加[[masking|掩码]]，解码器的每个位置都能看原文的所有位置。
+prerequisites: [attention, query, key, value]
+related: [self-attention, encoder, decoder]
+introducedIn: 02-attention/encoder-decoder-and-masking
+sources:
+  - title: Attention Is All You Need
+    url: https://arxiv.org/abs/1706.03762
+    locator: §3.2.3

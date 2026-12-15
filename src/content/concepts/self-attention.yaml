@@ -5,9 +5,9 @@ summary: 查询、键、值都来自同一串向量的注意力：一句话里�
 body: |
   论文的原话是：在自注意力层里，键、值和查询都来自同一个地方，即编码器上一层的输出。
 
-  解码器里还有另一种[[attention]]：查询来自解码器，键和值来自编码器的输出。本章讲编码器和解码器时再展开。
+  [[decoder]]的自注意力还要加[[masking|掩码]]：每个位置只能看自己和前面的词。解码器里还有另一种[[attention]]：查询来自解码器，键和值来自[[encoder]]的输出，叫[[cross-attention]]。
 prerequisites: [attention]
-related: [query, key, value]
+related: [query, key, value, cross-attention, masking]
 introducedIn: 02-attention/attention-intuition
 sources:
   - title: Attention Is All You Need
