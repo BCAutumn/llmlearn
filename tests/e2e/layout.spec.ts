@@ -13,6 +13,7 @@ const PAGES = [
   '/learn/02-attention/positional-encoding/',
   '/learn/02-attention/residual-layernorm-ffn/',
   '/learn/02-attention/encoder-decoder-and-masking/',
+  '/learn/02-attention/training/',
   '/concepts/',
   '/concepts/softmax/',
   '/learn/05-pretraining/',

@@ -1,0 +1,15 @@
+name: 梯度下降
+en: gradient descent
+aliases: [梯度, 随机梯度下降, SGD]
+summary: 算出损失对每个参数的偏导数（合起来叫梯度），然后让每个参数沿梯度的反方向走一小步，让损失变小。
+body: |
+  梯度 $\nabla L$ 指向损失增长最快的方向，所以更新是 $w \leftarrow w - \eta\, \nabla L$，$\eta$ 是[[learning-rate]]。重复很多步，损失一点点降下来。
+
+  实际训练时，每一步只用一小批数据算梯度，叫随机梯度下降。Transformer 论文用的是它的一个改进版本 [[adam]]。
+prerequisites: [loss-function, parameter]
+related: [learning-rate, adam]
+introducedIn: 02-attention/training
+sources:
+  - title: "Adam: A Method for Stochastic Optimization"
+    url: https://arxiv.org/abs/1412.6980
+    locator: §1；§2

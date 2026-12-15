@@ -344,3 +344,55 @@ test.describe('编码器、解码器与掩码', () => {
     await expect(readout).toContainText('分数最高的是“芯片”');
   });
 });
+
+test.describe('训练：损失、梯度下降与学习率', () => {
+  const PAGE = '/learn/02-attention/training/';
+
+  test('损失曲线：把“吃”的概率从 20% 提到 50%，平均损失从 0.68 降到 0.50', async ({ page }) => {
+    await page.goto(PAGE);
+    const readout = page.locator('.lab-loss__readout');
+    await expect(readout).toContainText('−ln 0.20 = 1.61');
+    await expect(readout).toContainText('平均 0.68');
+    await (await hydrated(page.getByRole('slider', { name: '给“吃”的概率' }))).focus();
+    for (let i = 0; i < 30; i++) await page.keyboard.press('ArrowRight');
+    await expect(readout).toContainText('平均 0.50');
+    await page.keyboard.press('End');
+    await expect(readout).toContainText('损失为 0');
+  });
+
+  test('梯度下降：学习率调到 0.21 就发散，切到 Adam 两个方向一起走', async ({ page }) => {
+    await page.goto(PAGE);
+    const readout = page.locator('.lab-gd__readout');
+    await expect(readout).toContainText('到了 (−3.11, 0.00)');
+    await (await hydrated(page.getByRole('slider', { name: '学习率' }))).focus();
+    for (let i = 0; i < 16; i++) await page.keyboard.press('ArrowRight');
+    await expect(readout).toContainText('学习率太大');
+    await page
+      .getByRole('group', { name: '优化方法' })
+      .getByRole('button', { name: 'Adam' })
+      .click();
+    await expect(readout).toContainText('每个参数大约挪 α');
+  });
+
+  test('学习率预热：峰值在第 4000 步，第 10 万步降到五分之一', async ({ page }) => {
+    await page.goto(PAGE);
+    const readout = page.locator('.lab-lr__readout');
+    await expect(readout).toContainText('第 4000 步，学习率 6.99 × 10⁻⁴');
+    await (await hydrated(page.getByRole('slider', { name: '看第几步' }))).focus();
+    await page.keyboard.press('Home');
+    await expect(readout).toContainText('还在预热');
+    await page.getByRole('button', { name: '全部 10 万步' }).click();
+    await page.getByRole('slider', { name: '看第几步' }).focus();
+    await page.keyboard.press('End');
+    await expect(readout).toContainText('第 100000 步，学习率 1.40 × 10⁻⁴');
+  });
+
+  test('标签平滑：ε = 0.1 时损失最低点在 91%，ε = 0 就回到不平滑', async ({ page }) => {
+    await page.goto(PAGE);
+    const readout = page.locator('.lab-ls__readout');
+    await expect(readout).toContainText('91% 时损失最低，为 0.50');
+    await (await hydrated(page.getByRole('slider', { name: '平滑的程度 ε' }))).focus();
+    await page.keyboard.press('Home');
+    await expect(readout).toContainText('ε = 0 就是不平滑');
+  });
+});

@@ -1,0 +1,38 @@
+.lab-gd {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.lab-gd__controls {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.lab-gd__contour {
+  fill: none;
+  stroke: color-mix(in oklab, var(--color-ink) 22%, transparent);
+  stroke-width: 1;
+}
+
+.lab-gd__path {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.lab-gd__step {
+  fill: var(--color-ink);
+}
+
+.lab-gd__readout {
+  min-height: 5.4em;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-gd__readout b {
+  font-weight: 650;
+}

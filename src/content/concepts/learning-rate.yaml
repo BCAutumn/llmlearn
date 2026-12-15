@@ -1,0 +1,15 @@
+name: 学习率
+en: learning rate
+aliases: [步长]
+summary: 梯度下降每一步迈多大。太小走得慢，太大会跨过最低点、来回摆，甚至越摆越远。
+body: |
+  [[gradient-descent]]的更新是 $w \leftarrow w - \eta\, \nabla L$，$\eta$ 就是学习率。损失在不同方向上陡缓不同时，陡的方向限制了学习率的上限，平缓的方向就走得很慢。
+
+  Transformer 论文的学习率随训练步数变化：前 4000 步线性升高（预热），之后按步数的平方根成反比下降。
+prerequisites: [gradient-descent]
+related: [adam]
+introducedIn: 02-attention/training
+sources:
+  - title: Attention Is All You Need
+    url: https://arxiv.org/abs/1706.03762
+    locator: §5.3

@@ -12,7 +12,11 @@ import ContextMix from '../../domains/lab/features/context-mix/ContextMix.astro'
 import DotProduct from '../../domains/lab/features/dot-product/DotProduct.astro';
 import EncoderLayer from '../../domains/lab/features/encoder-layer/EncoderLayer.astro';
 import FeedForward from '../../domains/lab/features/feed-forward/FeedForward.astro';
+import GradientDescent from '../../domains/lab/features/gradient-descent/GradientDescent.astro';
+import LabelSmoothing from '../../domains/lab/features/label-smoothing/LabelSmoothing.astro';
 import LayerNorm from '../../domains/lab/features/layer-norm/LayerNorm.astro';
+import LossCurve from '../../domains/lab/features/loss-curve/LossCurve.astro';
+import LrSchedule from '../../domains/lab/features/lr-schedule/LrSchedule.astro';
 import MaskConsistency from '../../domains/lab/features/mask-consistency/MaskConsistency.astro';
 import MatrixMultiply from '../../domains/lab/features/matrix-multiply/MatrixMultiply.astro';
 import MultiHead from '../../domains/lab/features/multi-head/MultiHead.astro';
@@ -58,4 +62,8 @@ export const mdxComponents = {
   AttentionKinds,
   MaskConsistency,
   OutputLayer,
+  LossCurve,
+  GradientDescent,
+  LrSchedule,
+  LabelSmoothing,
 };

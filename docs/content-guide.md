@@ -43,33 +43,37 @@
 
 在 MDX 里直接使用，不需要 import。登记表在 `src/app/content/mdx-components.ts`，样子见站点的 `/kit/` 页面。
 
-| 组件                                                                                | 用法                                                                        |
-| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `<Sidenote lead="短语">…</Sidenote>`                                                | 旁注，放在它要注释的段落前面                                                |
-| `<Callout kind="intuition｜simplification｜caution">…</Callout>`                    | 直觉、简化说明、注意                                                        |
-| `<Figure title="…" caption="…" wide>…</Figure>`                                     | 插图容器；`wide` 让图伸进旁注栏                                             |
-| `<Quiz id="…" question="…" options={[…]} answer={序号} hint="…" explanation="…" />` | 自测题；`answer` 从 0 开始；`id` 在本节内唯一，改了会让读者的作答记录失效   |
-| `<DotProduct />`、`<MatrixMultiply />`、`<SoftmaxTemperature />`                    | 交互实验                                                                    |
-| `<TokenLookup />`                                                                   | 交互实验：词元 → 编号 → 嵌入矩阵的行 → 矩阵 X                               |
-| `<WordSpace />`                                                                     | 静态示意图：嵌入空间里夹在两团之间的“苹果”                                  |
-| `<ContextMix />`                                                                    | 交互实验：选一句话，“苹果”按权重混进句中的词，在平面上被推向不同的一团      |
-| `<QkvScores />`                                                                     | 交互实验：直接用词向量打分 vs. 用查询和键打分，看打分矩阵是否对称           |
-| `<SoftLookup />`                                                                    | 交互实验：拖动查询和键，用颜色混合理解软查找；可放大分数、切换成硬查找      |
-| `<AttentionSteps />`                                                                | 交互实验：softmax(QKᵀ/√dₖ)V 分四步，选一步、选一个词看它那一行              |
-| `<ScalingSpread />`                                                                 | 交互实验：随机点积的分布随 dₖ 变宽，softmax 随之一边倒；除以 √dₖ 后对照     |
-| `<MultiHead />`                                                                     | 交互实验：同样的参数分成两个头 vs. 拼成一个大头，看权重和输出的区别         |
-| `<OrderBlind />`                                                                    | 交互实验：换个词序，看自注意力的输出只是换了行；再加上位置编码对照          |
-| `<PositionClock />`                                                                 | 交互实验：4 根转速不同的指针，拖动位置和偏移 k，看多转的角度                |
-| `<PositionHeatmap />`                                                               | 交互实验：d_model = 64 的整张位置编码表，选格读数，附 4 根指针的曲线        |
-| `<EncoderLayer />`                                                                  | 静态示意图：论文的一个编码器层，两个子层各带残差连接和层归一化              |
-| `<FeedForward />`                                                                   | 交互实验：一个词穿过 3 → 6 → 3 的前馈网络；可以去掉 ReLU，看两层合成一层    |
-| `<ReluFolds />`                                                                     | 交互实验：k 个 ReLU 拼成折线，逼近正弦曲线或钟形曲线                        |
-| `<ResidualStack />`                                                                 | 交互实验：一个向量穿过一摞层，比较直接替换、残差连接、残差加层归一化        |
-| `<LayerNorm />`                                                                     | 交互实验：层归一化分三步；整体放大、平移输入，归一化的结果不变              |
-| `<TransformerOverview />`                                                           | 静态示意图：论文图 1 的重画，编码器、解码器、输出层                         |
-| `<AttentionKinds />`、`<AttentionKinds focus="mask" />`                             | 交互实验：注意力的三种用法；`focus="mask"` 只看解码器的自注意力，可去掉掩码 |
-| `<MaskConsistency />`                                                               | 交互实验：生成到第 t 步 vs. 训练时整句一次算，比较加不加掩码时各行是否相同  |
-| `<OutputLayer />`                                                                   | 交互实验：拖动解码器输出 h，看它和词表里每个词的点积、softmax 后的概率      |
+| 组件                                                                                | 用法                                                                          |
+| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `<Sidenote lead="短语">…</Sidenote>`                                                | 旁注，放在它要注释的段落前面                                                  |
+| `<Callout kind="intuition｜simplification｜caution">…</Callout>`                    | 直觉、简化说明、注意                                                          |
+| `<Figure title="…" caption="…" wide>…</Figure>`                                     | 插图容器；`wide` 让图伸进旁注栏                                               |
+| `<Quiz id="…" question="…" options={[…]} answer={序号} hint="…" explanation="…" />` | 自测题；`answer` 从 0 开始；`id` 在本节内唯一，改了会让读者的作答记录失效     |
+| `<DotProduct />`、`<MatrixMultiply />`、`<SoftmaxTemperature />`                    | 交互实验                                                                      |
+| `<TokenLookup />`                                                                   | 交互实验：词元 → 编号 → 嵌入矩阵的行 → 矩阵 X                                 |
+| `<WordSpace />`                                                                     | 静态示意图：嵌入空间里夹在两团之间的“苹果”                                    |
+| `<ContextMix />`                                                                    | 交互实验：选一句话，“苹果”按权重混进句中的词，在平面上被推向不同的一团        |
+| `<QkvScores />`                                                                     | 交互实验：直接用词向量打分 vs. 用查询和键打分，看打分矩阵是否对称             |
+| `<SoftLookup />`                                                                    | 交互实验：拖动查询和键，用颜色混合理解软查找；可放大分数、切换成硬查找        |
+| `<AttentionSteps />`                                                                | 交互实验：softmax(QKᵀ/√dₖ)V 分四步，选一步、选一个词看它那一行                |
+| `<ScalingSpread />`                                                                 | 交互实验：随机点积的分布随 dₖ 变宽，softmax 随之一边倒；除以 √dₖ 后对照       |
+| `<MultiHead />`                                                                     | 交互实验：同样的参数分成两个头 vs. 拼成一个大头，看权重和输出的区别           |
+| `<OrderBlind />`                                                                    | 交互实验：换个词序，看自注意力的输出只是换了行；再加上位置编码对照            |
+| `<PositionClock />`                                                                 | 交互实验：4 根转速不同的指针，拖动位置和偏移 k，看多转的角度                  |
+| `<PositionHeatmap />`                                                               | 交互实验：d_model = 64 的整张位置编码表，选格读数，附 4 根指针的曲线          |
+| `<EncoderLayer />`                                                                  | 静态示意图：论文的一个编码器层，两个子层各带残差连接和层归一化                |
+| `<FeedForward />`                                                                   | 交互实验：一个词穿过 3 → 6 → 3 的前馈网络；可以去掉 ReLU，看两层合成一层      |
+| `<ReluFolds />`                                                                     | 交互实验：k 个 ReLU 拼成折线，逼近正弦曲线或钟形曲线                          |
+| `<ResidualStack />`                                                                 | 交互实验：一个向量穿过一摞层，比较直接替换、残差连接、残差加层归一化          |
+| `<LayerNorm />`                                                                     | 交互实验：层归一化分三步；整体放大、平移输入，归一化的结果不变                |
+| `<TransformerOverview />`                                                           | 静态示意图：论文图 1 的重画，编码器、解码器、输出层                           |
+| `<AttentionKinds />`、`<AttentionKinds focus="mask" />`                             | 交互实验：注意力的三种用法；`focus="mask"` 只看解码器的自注意力，可去掉掩码   |
+| `<MaskConsistency />`                                                               | 交互实验：生成到第 t 步 vs. 训练时整句一次算，比较加不加掩码时各行是否相同    |
+| `<OutputLayer />`                                                                   | 交互实验：拖动解码器输出 h，看它和词表里每个词的点积、softmax 后的概率        |
+| `<LossCurve />`                                                                     | 交互实验：一句译文 5 个位置的损失 −ln p，调某个位置的概率，看平均损失和困惑度 |
+| `<GradientDescent />`                                                               | 交互实验：窄长山谷里的梯度下降和 Adam，调学习率和步数，看慢、摆、发散         |
+| `<LrSchedule />`                                                                    | 交互实验：论文的学习率公式，拖动预热步数和步数读数，对照不预热                |
+| `<LabelSmoothing />`                                                                | 交互实验：拖动 ε，看平滑后的答案和损失最低点的位置                            |
 
 新的交互实验放在 `src/domains/lab/features/<实验名>/`，在登记表里加一行，并在本表补充说明。
 

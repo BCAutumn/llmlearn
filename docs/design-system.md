@@ -42,19 +42,20 @@
 
 ## 组件
 
-| 组件               | 位置                        | 用途                                                                                                         |
-| ------------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Sidenote           | `components/Sidenote.astro` | 旁注                                                                                                         |
-| Figure             | `components/Figure.astro`   | 插图容器，自动编号，可加宽                                                                                   |
-| Callout            | `components/Callout.astro`  | 直觉、简化说明、注意三种提示                                                                                 |
-| Button、ButtonLink | `controls/Button.tsx`       | 主要、次要、安静三种按钮                                                                                     |
-| Slider             | `controls/Slider.tsx`       | 带标签和读数的滑块                                                                                           |
-| ChoiceList         | `controls/ChoiceList.tsx`   | 单选选项，状态同时用符号和删除线表达                                                                         |
-| ToggleGroup        | `controls/ToggleGroup.tsx`  | 一组互斥的切换按钮，例如选例句、选模式                                                                       |
-| SidePanel          | `feedback/SidePanel.tsx`    | 非模态侧栏，窄屏为底部面板                                                                                   |
-| MatrixGrid         | `viz/MatrixGrid.tsx`        | 矩阵，可按行、列、单格高亮，可做热图（顺序色或发散色）；矩阵名可带上标；±∞（如掩码）画成斜线底纹，不参与色阶 |
-| ValueBars          | `viz/ValueBars.tsx`         | 横向数值条                                                                                                   |
-| VectorPlane        | `viz/VectorPlane.tsx`       | 二维坐标平面，向量可拖动、可用方向键移动                                                                     |
+| 组件               | 位置                        | 用途                                                                                                                              |
+| ------------------ | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Sidenote           | `components/Sidenote.astro` | 旁注                                                                                                                              |
+| Figure             | `components/Figure.astro`   | 插图容器，自动编号，可加宽                                                                                                        |
+| Callout            | `components/Callout.astro`  | 直觉、简化说明、注意三种提示                                                                                                      |
+| Button、ButtonLink | `controls/Button.tsx`       | 主要、次要、安静三种按钮                                                                                                          |
+| Slider             | `controls/Slider.tsx`       | 带标签和读数的滑块                                                                                                                |
+| ChoiceList         | `controls/ChoiceList.tsx`   | 单选选项，状态同时用符号和删除线表达                                                                                              |
+| ToggleGroup        | `controls/ToggleGroup.tsx`  | 一组互斥的切换按钮，例如选例句、选模式                                                                                            |
+| SidePanel          | `feedback/SidePanel.tsx`    | 非模态侧栏，窄屏为底部面板                                                                                                        |
+| LinePlot           | `viz/LinePlot.tsx`          | 函数曲线图：坐标轴、刻度、横向网格，主曲线用实线、对照曲线用虚线，直接在线旁标名字；可标点并画读数虚线；`equalScale` 让两轴等比例 |
+| MatrixGrid         | `viz/MatrixGrid.tsx`        | 矩阵，可按行、列、单格高亮，可做热图（顺序色或发散色）；矩阵名可带上标；±∞（如掩码）画成斜线底纹，不参与色阶                      |
+| ValueBars          | `viz/ValueBars.tsx`         | 横向数值条                                                                                                                        |
+| VectorPlane        | `viz/VectorPlane.tsx`       | 二维坐标平面，向量可拖动、可用方向键移动                                                                                          |
 
 插图用 canvas 画大量格子时（例如上千格的热力图），CSS 变量不会自动生效：用 `viz/resolve-colors.ts` 把令牌换算成 RGB，用 `viz/useColorScheme.ts` 在深浅色切换时重画。颜色算法仍然来自 `viz/heat.ts`，和 MatrixGrid 一致。
 

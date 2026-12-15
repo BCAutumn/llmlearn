@@ -8,6 +8,8 @@ import { ChoiceDemo, PlaneDemo, SliderDemo, ToggleDemo } from '../app/kit/KitDem
 import Callout from '../design-system/components/Callout.astro';
 import Figure from '../design-system/components/Figure.astro';
 import Sidenote from '../design-system/components/Sidenote.astro';
+import { LinePlot } from '../design-system/viz/LinePlot';
+import { sampleFunction } from '../design-system/viz/plot-scale';
 import { Button } from '../design-system/controls/Button';
 import { MatrixGrid } from '../design-system/viz/MatrixGrid';
 
@@ -45,6 +47,10 @@ const signed = [
   [0.9, -0.4, 0],
   [-1, 0.2, 0.6],
 ];
+
+// 曲线图样例：主曲线 y = x²，对照曲线 y = x
+const plotMain = sampleFunction((x) => x * x, 0, 2, 80);
+const plotReference = sampleFunction((x) => x, 0, 2, 2);
 ---
 
 <BaseLayout title="组件库">
@@ -202,6 +208,36 @@ const signed = [
         <div>
           <h3>向量平面（q 可拖动）</h3>
           <PlaneDemo client:visible />
+        </div>
+        <div>
+          <h3>函数曲线（实线为主、虚线为对照，线旁直接标名）</h3>
+          <LinePlot
+            aria-label="y = x² 和 y = x 两条曲线"
+            x={{ domain: [0, 2], ticks: [0, 0.5, 1, 1.5, 2], label: 'x' }}
+            y={{ domain: [0, 4], ticks: [0, 1, 2, 3, 4], label: 'y' }}
+            series={[
+              {
+                key: 'ref',
+                variant: 'reference',
+                points: plotReference,
+                label: { text: 'y = x', at: { x: 1.6, y: 1.6 }, placement: 'below-right' },
+              },
+              {
+                key: 'main',
+                points: plotMain,
+                label: { text: 'y = x²', at: { x: 1.5, y: 2.25 }, placement: 'left' },
+              },
+            ]}
+            markers={[
+              {
+                key: 'p',
+                point: { x: 1, y: 1 },
+                label: '交点',
+                placement: 'above-left',
+                guides: true,
+              },
+            ]}
+          />
         </div>
       </div>
     </section>

@@ -1,0 +1,25 @@
+.lab-lr {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.lab-lr__controls {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.lab-lr__controls > [role='group'] {
+  justify-self: start;
+}
+
+.lab-lr__readout {
+  min-height: 5.4em;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-lr__readout b {
+  font-weight: 650;
+}

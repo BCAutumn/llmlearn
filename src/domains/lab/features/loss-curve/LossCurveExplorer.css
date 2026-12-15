@@ -1,0 +1,57 @@
+.lab-loss {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.lab-loss__controls {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.lab-loss__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-5);
+}
+
+.lab-loss__panel {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.lab-loss__panel > button {
+  justify-self: start;
+}
+
+.lab-loss__colhead {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-ink-3);
+}
+
+.lab-loss__total {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-loss__total b,
+.lab-loss__readout b {
+  font-weight: 650;
+}
+
+.lab-loss__readout {
+  min-height: 3.6em;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .lab-loss__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

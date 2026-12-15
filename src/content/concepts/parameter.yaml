@@ -7,4 +7,4 @@ body: |
 
   训练好之后参数就固定了，使用模型时只是拿它们做计算。
 prerequisites: [matrix]
-related: [embedding]
+related: [embedding, gradient-descent]

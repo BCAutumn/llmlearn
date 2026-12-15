@@ -1,0 +1,18 @@
+name: Adam
+en: Adam
+aliases: [Adam 优化器]
+summary: 一种梯度下降的改进：给每个参数各算一个自适应的步长，梯度一直大的参数步子小，梯度一直小的参数步子大。
+body: |
+  Adam 对每个参数维护两个滑动平均：梯度的平均 $m$ 和梯度平方的平均 $v$，修正从 0 起步造成的偏小后，按 $w \leftarrow w - \alpha\, \hat{m}/(\sqrt{\hat{v}} + \epsilon)$ 更新。每一步的步长大致不超过 $\alpha$。
+
+  名字来自 adaptive moment estimation。Transformer 论文用它训练，取 $\beta_1 = 0.9$、$\beta_2 = 0.98$、$\epsilon = 10^{-9}$。
+prerequisites: [gradient-descent, learning-rate]
+related: [gradient-descent]
+introducedIn: 02-attention/training
+sources:
+  - title: "Adam: A Method for Stochastic Optimization"
+    url: https://arxiv.org/abs/1412.6980
+    locator: 摘要；§1；算法 1；§2.1
+  - title: Attention Is All You Need
+    url: https://arxiv.org/abs/1706.03762
+    locator: §5.3

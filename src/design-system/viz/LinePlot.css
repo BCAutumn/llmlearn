@@ -1,0 +1,82 @@
+.ds-lineplot-wrap {
+  width: 100%;
+  min-width: 0;
+}
+
+.ds-lineplot {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 网格和坐标轴退到后面，曲线才是主角 */
+.ds-lineplot__grid {
+  stroke: var(--color-rule);
+  stroke-width: 1;
+}
+
+.ds-lineplot__axis {
+  stroke: var(--color-ink-3);
+  stroke-width: 1;
+}
+
+.ds-lineplot__tick {
+  font: 14px var(--font-sans);
+  fill: var(--color-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-lineplot__axis-label {
+  font: 14px var(--font-sans);
+  fill: var(--color-ink-2);
+}
+
+.ds-lineplot__line {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.ds-lineplot__line--main {
+  stroke: var(--color-ink);
+  stroke-width: 2.5;
+}
+
+.ds-lineplot__line--reference {
+  stroke: var(--color-ink-3);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 5;
+}
+
+.ds-lineplot__guide {
+  fill: none;
+  stroke: var(--color-ink-3);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+/* 点外面套一圈底色，压在曲线上也分得开 */
+.ds-lineplot__marker {
+  fill: var(--color-ink);
+  stroke: var(--color-bg);
+  stroke-width: 2;
+}
+
+.ds-lineplot__marker--muted {
+  fill: var(--color-ink-3);
+}
+
+.ds-lineplot__label {
+  font: 600 14px var(--font-sans);
+  fill: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+  stroke: var(--color-bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.ds-lineplot__label--muted {
+  font-weight: 400;
+  fill: var(--color-ink-2);
+}

@@ -1,0 +1,15 @@
+name: 过拟合
+en: overfitting
+aliases: [死记硬背]
+summary: 模型在训练数据上表现很好，在没见过的数据上却表现差：它记住了训练数据，而不是学会了规律。
+body: |
+  所以衡量模型要用训练时没用过的数据，例如 Attention 论文表 3 用的开发集 newstest2013。
+
+  防止过拟合的办法统称正则化，Attention 论文用了[[dropout]]和[[label-smoothing]]两种。
+prerequisites: [loss-function]
+related: [dropout, label-smoothing]
+introducedIn: 02-attention/training
+sources:
+  - title: Improving neural networks by preventing co-adaptation of feature detectors
+    url: https://arxiv.org/abs/1207.0580
+    locator: 摘要

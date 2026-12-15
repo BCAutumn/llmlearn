@@ -1,0 +1,18 @@
+name: dropout
+en: dropout
+aliases: [随机失活, 丢弃法]
+summary: 训练时每次随机把一部分数变成 0，让网络不能依赖某几个特定的单元；使用模型时不再丢弃。
+body: |
+  Hinton 等人 2012 年的解释是：每个单元不能指望某几个特定的单元一定在场，只能学那些单独拿出来也有用的特征。使用时全部保留，并按比例缩小权重，让数值大小和训练时平均一致。
+
+  Transformer 论文在每个子层的输出加回[[residual-connection|残差]]之前、以及嵌入加位置编码之后用 dropout，base 模型的比例 $P_{drop} = 0.1$。
+prerequisites: [overfitting]
+related: [label-smoothing]
+introducedIn: 02-attention/training
+sources:
+  - title: Improving neural networks by preventing co-adaptation of feature detectors
+    url: https://arxiv.org/abs/1207.0580
+    locator: 摘要；第 2 页
+  - title: Attention Is All You Need
+    url: https://arxiv.org/abs/1706.03762
+    locator: §5.4

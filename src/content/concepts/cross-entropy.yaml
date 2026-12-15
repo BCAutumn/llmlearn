@@ -1,0 +1,15 @@
+name: 交叉熵
+en: cross-entropy
+aliases: [交叉熵损失, 负对数似然]
+summary: 衡量模型预测的分布 p 离答案的分布 q 有多远：H(q, p) = −Σ qₖ ln pₖ。答案只有一个词时，就是 −ln p。
+body: |
+  $q$ 是答案的分布，$p$ 是模型预测的分布，求和遍历词表里的每个词元。答案是[[one-hot]]向量时，只剩正确答案那一项，交叉熵等于 $-\ln p_y$。
+
+  交叉熵在 $p$ 和 $q$ 完全一样时最小。它对 softmax 之前的分数 $z_k$ 求导，结果是 $p_k - q_k$，即“预测减答案”。[[label-smoothing]]就是把 $q$ 从独热向量换成一个稍微平滑的分布。
+prerequisites: [probability-distribution, softmax, one-hot]
+related: [loss-function, perplexity, label-smoothing]
+introducedIn: 02-attention/training
+sources:
+  - title: Rethinking the Inception Architecture for Computer Vision
+    url: https://arxiv.org/abs/1512.00567
+    locator: §7

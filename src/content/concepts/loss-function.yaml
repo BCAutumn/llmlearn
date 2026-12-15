@@ -1,0 +1,15 @@
+name: 损失函数
+en: loss function
+aliases: [损失, 目标函数]
+summary: 把“模型猜得有多差”变成一个数。训练就是调整参数，让这个数变小。
+body: |
+  对语言模型和翻译模型，每个位置的损失通常是 $-\ln p$，$p$ 是模型给正确的下一个词元的概率：$p = 1$ 时损失为 0，$p$ 越小损失越大。整句的损失是各位置之和，取 $-\ln$ 正好把“整句概率是各步概率的乘积”变成了加法。
+
+  这种损失叫[[cross-entropy]]。把它对每个[[parameter|参数]]求导，就得到[[gradient-descent]]要用的梯度。
+prerequisites: [probability-distribution, parameter]
+related: [cross-entropy, perplexity, gradient-descent]
+introducedIn: 02-attention/training
+sources:
+  - title: Using the Output Embedding to Improve Language Models
+    url: https://arxiv.org/abs/1608.05859
+    locator: §3

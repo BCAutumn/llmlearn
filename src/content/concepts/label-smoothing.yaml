@@ -1,0 +1,18 @@
+name: 标签平滑
+en: label smoothing
+aliases: []
+summary: 训练时把独热的答案“抹平”一点：从正确答案里匀出 ε，平均分给词表里所有的词，不让模型把概率推到 100%。
+body: |
+  平滑后的答案是 $q'_k = (1 - \epsilon)\,\delta_{k,y} + \epsilon/K$，损失仍是[[cross-entropy]]。交叉熵在预测等于 $q'$ 时最低，所以模型给正确答案的最佳概率是 $1 - \epsilon + \epsilon/K$，而不是 100%。
+
+  Transformer 论文取 $\epsilon_{ls} = 0.1$。论文说它让模型更“不确定”，困惑度变差，但准确率和 BLEU 提高。
+prerequisites: [cross-entropy, one-hot]
+related: [overfitting, dropout]
+introducedIn: 02-attention/training
+sources:
+  - title: Rethinking the Inception Architecture for Computer Vision
+    url: https://arxiv.org/abs/1512.00567
+    locator: §7
+  - title: Attention Is All You Need
+    url: https://arxiv.org/abs/1706.03762
+    locator: §5.4；表 3 (D) 行

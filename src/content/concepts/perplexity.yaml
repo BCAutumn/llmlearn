@@ -1,0 +1,18 @@
+name: 困惑度
+en: perplexity
+aliases: [PPL]
+summary: 把平均损失取指数（以 e 为底）。大致相当于模型平均每一步在几个词元里猜，越低越好，最低是 1。
+body: |
+  如果模型每一步都在 $K$ 个词元里平均地猜，给正确答案的概率是 $1/K$，每步损失 $\ln K$，困惑度正好是 $K$。它也等于各位置概率的几何平均数的倒数。
+
+  困惑度依赖于怎样切分词元：按 BPE 词元算的困惑度，不能和按“词”算的直接比较。Attention 论文 base 模型在开发集上的困惑度是 4.92。
+prerequisites: [cross-entropy]
+related: [loss-function, token]
+introducedIn: 02-attention/training
+sources:
+  - title: Exploring the Limits of Language Modeling
+    url: https://arxiv.org/abs/1602.02410
+    locator: §4.2
+  - title: Attention Is All You Need
+    url: https://arxiv.org/abs/1706.03762
+    locator: 表 3 及表注
