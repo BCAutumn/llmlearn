@@ -1,64 +1,95 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../../../design-system/controls/Button';
 import { ToggleGroup } from '../../../../design-system/controls/ToggleGroup';
 import { formatNumber, formatPercent } from '../../../../design-system/viz/format';
 import { ValueBars } from '../../../../design-system/viz/ValueBars';
 import {
   bleu,
+  describeBleu,
   matchingPreset,
   MAX_CANDIDATE_LENGTH,
-  MAX_ORDER,
   PAPER_REFERENCES,
   PRESETS,
   unigramMatches,
   WORD_BANK,
-  type BleuResult,
 } from './functions/bleu';
 import './BleuExplorer.css';
 
 const DEFAULT_PRESET = 'drop';
 
-function presetTokens(key: string): readonly string[] {
-  return PRESETS.find((p) => p.key === key)?.tokens ?? [];
+/** 译文里的一个词。id 只在这张图里用：删掉中间一个词时，后面的按钮不会被当成别的词重画，焦点也不会乱跳。 */
+interface Token {
+  readonly id: number;
+  readonly word: string;
 }
 
-/** 把公式里的空格换成不换行空格：读数折行时，exp(1 − 6/5) 不会被拆成两半。 */
-const keepTogether = (text: string) => text.replaceAll(' ', '\u00a0');
+/** 译文和下一个没用过的 id：id 只增不减，换一句译文后新按钮也不会和旧按钮重号。 */
+interface Candidate {
+  readonly tokens: readonly Token[];
+  readonly nextId: number;
+}
 
-/** 把 BLEU 的三个部件依次说出来，读者能对着上面的数值条核对。 */
-function describe(result: BleuResult): string {
-  const { candidateLength: c, referenceLength: r, penalty } = result;
-  if (c === 0) return '译文是空的，BLEU 是 0。点下面的词拼一句。';
-  if (c < MAX_ORDER) {
-    return `译文只有 ${c} 个词，没有 ${MAX_ORDER} 个词的片段，那一项精确率算不出来，BLEU 记为 0。`;
-  }
-  const zero = result.parts.find((part) => part.matched === 0);
-  if (zero !== undefined) {
-    return `${zero.n} 个词的片段一个也没对上，几何平均里乘进了一个 0，BLEU 就是 0。单独一句话常常这样，所以 BLEU 要在整个测试集上合起来算，见正文。`;
-  }
-  const bp =
-    c > r
-      ? `译文 ${c} 个词，比最接近的参考译文（${r} 个词）长，不罚，BP = 1`
-      : c === r
-        ? `译文和最接近的参考译文一样长（${r} 个词），不罚，BP = 1`
-        : `译文 ${c} 个词，比最接近的参考译文（${r} 个词）短，BP = ${keepTogether(`exp(1 − ${r}/${c}) ≈ ${formatNumber(penalty, 2)}`)}`;
-  return `四种精确率的几何平均是 ${formatNumber(result.geometricMean, 3)}。${bp}。两者相乘再乘以 100，BLEU ≈ ${formatNumber(result.score * 100, 1)}。`;
+function withWords(nextId: number, words: readonly string[]): Candidate {
+  return {
+    tokens: words.map((word, i) => ({ id: nextId + i, word })),
+    nextId: nextId + words.length,
+  };
+}
+
+/** 删完一个词后焦点放到哪里：同一位置的词（删的是最后一个就往前挪一个），删空了就放到加词的第一个按钮。 */
+type FocusTarget = { readonly kind: 'word'; readonly index: number } | { readonly kind: 'bank' };
+
+function presetWords(key: string): readonly string[] {
+  return PRESETS.find((p) => p.key === key)?.tokens ?? [];
 }
 
 /** 选一句译文或者自己拼，看四种长度的片段各对上多少、简短惩罚扣了多少，BLEU 怎样算出来。 */
 export function BleuExplorer() {
-  const [tokens, setTokens] = useState<readonly string[]>(presetTokens(DEFAULT_PRESET));
-  const result = bleu(tokens, PAPER_REFERENCES);
-  const matches = unigramMatches(tokens, PAPER_REFERENCES);
+  const [candidate, setCandidate] = useState(() => withWords(0, presetWords(DEFAULT_PRESET)));
+  const { tokens, nextId } = candidate;
+  const candidateRef = useRef<HTMLDivElement>(null);
+  const bankRef = useRef<HTMLDivElement>(null);
+  const pendingFocus = useRef<FocusTarget | null>(null);
+
+  useEffect(() => {
+    const target = pendingFocus.current;
+    if (target === null) return;
+    pendingFocus.current = null;
+    if (target.kind === 'bank') {
+      bankRef.current?.querySelector('button')?.focus();
+      return;
+    }
+    const words = candidateRef.current?.querySelectorAll('button');
+    if (words === undefined || words.length === 0) return;
+    words[Math.min(target.index, words.length - 1)]?.focus();
+  });
+
+  const words = tokens.map((token) => token.word);
+  const result = bleu(words, PAPER_REFERENCES);
+  const matches = unigramMatches(words, PAPER_REFERENCES);
+  // 满了不用 disabled：正在用键盘连点的按钮一旦被禁用，焦点会丢到页面开头
   const full = tokens.length >= MAX_CANDIDATE_LENGTH;
+
+  const remove = (index: number) => {
+    const rest = tokens.filter((_, j) => j !== index);
+    pendingFocus.current = rest.length === 0 ? { kind: 'bank' } : { kind: 'word', index };
+    setCandidate({ tokens: rest, nextId });
+  };
+  const clear = () => {
+    pendingFocus.current = { kind: 'bank' };
+    setCandidate({ tokens: [], nextId });
+  };
+  const add = (word: string) => {
+    if (!full) setCandidate({ tokens: [...tokens, { id: nextId, word }], nextId: nextId + 1 });
+  };
 
   return (
     <div className="lab-bleu">
       <ToggleGroup
         aria-label="换一句译文"
         options={PRESETS.map((p) => ({ key: p.key, label: p.label }))}
-        value={matchingPreset(tokens)}
-        onChange={(key) => setTokens(presetTokens(key))}
+        value={matchingPreset(words)}
+        onChange={(key) => setCandidate(withWords(nextId, presetWords(key)))}
       />
 
       <div className="lab-bleu__sentences">
@@ -74,46 +105,63 @@ export function BleuExplorer() {
         </div>
 
         <div>
-          <p className="lab-bleu__colhead">
-            机器译文（点一个词可以删掉它；虚线框的词没有算作对上）
-          </p>
-          <div className="lab-bleu__candidate" role="group" aria-label="机器译文">
+          <p className="lab-bleu__colhead">机器译文（点一个词删掉它；虚线框的词没对上）</p>
+          <div
+            ref={candidateRef}
+            className="lab-bleu__candidate"
+            role="group"
+            aria-label="机器译文"
+          >
             {tokens.length === 0 ? (
               <span className="lab-bleu__empty">（空）</span>
             ) : (
-              tokens.map((word, i) => (
+              tokens.map((token, i) => (
                 <button
-                  key={`${i}-${word}`}
+                  key={token.id}
                   type="button"
-                  lang="en"
                   className="lab-bleu__word"
                   data-matched={matches[i] === true}
-                  aria-label={`删掉第 ${i + 1} 个词 ${word}${matches[i] === true ? '' : '（没有对上）'}`}
-                  onClick={() => setTokens(tokens.filter((_, j) => j !== i))}
+                  onClick={() => remove(i)}
                 >
-                  {word}
+                  {/* 中文提示和英文词分开标语言，读屏软件才不会用英文的发音读中文 */}
+                  <span className="visually-hidden">删掉第 {i + 1} 个词 </span>
+                  <span lang="en">{token.word}</span>
+                  {matches[i] === true ? null : (
+                    <span className="visually-hidden">（没有对上）</span>
+                  )}
                 </button>
               ))
             )}
           </div>
-          <div className="lab-bleu__bank" role="group" aria-label="在译文末尾加一个词">
-            <span className="lab-bleu__bank-label">加一个词：</span>
+          <div
+            ref={bankRef}
+            className="lab-bleu__bank"
+            role="group"
+            aria-label="在译文末尾加一个词"
+          >
+            <span className="lab-bleu__bank-label" aria-hidden="true">
+              加一个词：
+            </span>
             {WORD_BANK.map((word) => (
               <button
                 key={word}
                 type="button"
-                lang="en"
                 className="lab-bleu__add"
-                disabled={full}
-                aria-label={`在末尾加上 ${word}`}
-                onClick={() => setTokens([...tokens, word])}
+                aria-disabled={full}
+                onClick={() => add(word)}
               >
-                {word}
+                <span className="visually-hidden">在末尾加上 </span>
+                <span lang="en">{word}</span>
               </button>
             ))}
-            <Button variant="quiet" onClick={() => setTokens([])} disabled={tokens.length === 0}>
-              清空
+          </div>
+          <div className="lab-bleu__tools">
+            <Button variant="quiet" onClick={clear} disabled={tokens.length === 0}>
+              清空译文
             </Button>
+            <span className="lab-bleu__limit" aria-live="polite">
+              {full ? `译文最多 ${MAX_CANDIDATE_LENGTH} 个词，删掉几个才能再加` : ''}
+            </span>
           </div>
         </div>
       </div>
@@ -141,7 +189,7 @@ export function BleuExplorer() {
       </div>
 
       <p className="lab-bleu__readout" aria-live="polite">
-        {describe(result)}
+        {describeBleu(result)}
       </p>
     </div>
   );

@@ -41,16 +41,18 @@
   transition: background-color 0.15s var(--ease);
 }
 
-.lab-bleu__word:hover {
-  background: var(--color-surface);
-  text-decoration: line-through;
+/* 划线预告“点了会删掉”。只在有悬停的设备上：触屏点过之后悬停状态会留着，划线就一直挂在下一个词上 */
+@media (hover: hover) {
+  .lab-bleu__word:hover {
+    background: var(--color-surface);
+    text-decoration: line-through;
+  }
 }
 
-/* 没有对上的词：虚线框、浅墨色。靠线型区分，不靠颜色 */
+/* 没有对上的词：只换成虚线框，字仍用正文墨色，免得浅色小字看不清。靠线型区分，不靠颜色 */
 .lab-bleu__word[data-matched='false'] {
   border-style: dashed;
   border-color: var(--color-ink-3);
-  color: var(--color-ink-3);
 }
 
 .lab-bleu__empty {
@@ -83,14 +85,27 @@
   cursor: pointer;
 }
 
-.lab-bleu__add:hover:not(:disabled) {
+.lab-bleu__add:hover:not([aria-disabled='true']) {
   border-color: var(--color-ink-3);
   color: var(--color-ink);
 }
 
-.lab-bleu__add:disabled {
+.lab-bleu__add[aria-disabled='true'] {
   cursor: not-allowed;
   opacity: 0.5;
+}
+
+.lab-bleu__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.lab-bleu__limit {
+  font-size: var(--text-xs);
+  color: var(--color-ink-2);
 }
 
 .lab-bleu__scores {
@@ -98,6 +113,8 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
   gap: var(--space-5);
+  /* 读数列按最宽的“12/12（100%）”留够：换一句译文时，条的起止位置不跟着跳 */
+  --ds-bars-value-min: 6.5em;
 }
 
 .lab-bleu__total {
@@ -120,8 +137,9 @@
   text-align: right;
 }
 
+/* 留出最长读数的行数，换一句译文时下面的正文不上下跳 */
 .lab-bleu__readout {
-  min-height: 5.4em;
+  min-height: calc(1.8em * 3);
   margin: 0;
   font-size: var(--text-sm);
   line-height: 1.8;
@@ -131,6 +149,10 @@
 @media (max-width: 520px) {
   .lab-bleu__scores {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lab-bleu__readout {
+    min-height: calc(1.8em * 6);
   }
 
   .lab-bleu__total {

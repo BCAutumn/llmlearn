@@ -1,3 +1,5 @@
+import { formatNumber } from '../../../../../design-system/viz/format';
+
 /**
  * Attention 论文表 1：三种层的每层计算量、必须依次完成的操作数、任意两个位置之间的最长路径。
  * 表里写的是 O(·)，只说明随 n、d 怎样增长；这里把式子直接代入数字，只用来比较量级。
@@ -60,4 +62,16 @@ export function longestPath(kind: LayerKind, n: number, k = KERNEL_WIDTH): numbe
 /** 自注意力和循环层每层计算量之比，正好是 n/d：n 比 d 小，自注意力就更省。 */
 export function attentionToRecurrentRatio(n: number, d: number): number {
   return layerCost('self-attention', n, d) / layerCost('recurrent', n, d);
+}
+
+/** 读数：自注意力和循环层的计算量谁大，再说顺序步数和传话步数。n、d 都是 2 的幂，比值总是整数或整数分之一。 */
+export function describeComparison(n: number, d: number): string {
+  const ratio = attentionToRecurrentRatio(n, d);
+  const compare =
+    ratio < 1
+      ? `n 比 d 小，自注意力这一项只有循环层的 n/d = 1/${formatNumber(1 / ratio, 0)}`
+      : ratio === 1
+        ? 'n 等于 d，自注意力和循环层这一项一样大'
+        : `n 比 d 大，自注意力这一项是循环层的 n/d = ${formatNumber(ratio, 0)} 倍`;
+  return `n = ${n}，d = ${d}：${compare}。不管哪种情况，循环层都要一步接一步算 ${n} 步，第 1 个词的信息要传 ${n - 1} 次才到最后一个词；自注意力一步就把所有位置连起来。`;
 }

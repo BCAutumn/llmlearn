@@ -5,7 +5,11 @@ summary: 只描述一个量随规模增长有多快、不管常数倍数的写�
 body: |
   Attention 论文表 1 说，自注意力每层的计算量是 $O(n^2 \cdot d)$：句子长度 $n$ 翻倍，计算量大约变成 4 倍；向量维度 $d$ 翻倍，大约变成 2 倍。
 
-  大 O 记号不管常数：$3n^2$ 和 $n^2$ 都写成 $O(n^2)$。所以它只能比较增长的快慢，不能把两个式子代入数字直接比大小。严格地说，$O(\cdot)$ 给的是增长速度的上界。
+  大 O 记号不管常数：$3n^2$ 和 $n^2$ 都写成 $O(n^2)$。所以“规模翻倍，它大约变成几倍”这类比较不受常数影响；把两个式子代入数字相除，只能粗看量级。论文拿 $n^2 \cdot d$ 和 $n \cdot d^2$ 比较自注意力和循环层，就是这样粗看的。严格地说，$O(\cdot)$ 给的是增长速度的上界。
 prerequisites: []
-related: []
+related: [self-attention, recurrent-neural-network]
 introducedIn: 02-attention/results-and-ablations
+sources:
+  - title: Attention Is All You Need
+    url: https://arxiv.org/abs/1706.03762
+    locator: §4 与表 1

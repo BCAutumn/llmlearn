@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { conceptPanelReady, settled } from './support/islands';
+import { expect, test, type Locator } from '@playwright/test';
+import { conceptPanelReady, hydrated, settled } from './support/islands';
 
 /** 版式与资源：手机上不出现横向滚动，所有资源都来自本站（不依赖境外字体或 CDN），页面没有脚本错误。 */
 const PAGES = [
@@ -64,3 +64,89 @@ test('手机上概念卡从底部升起，完整显示在屏幕内，点遮罩�
   await page.mouse.click(195, 40);
   await expect(panel).toBeHidden();
 });
+
+/**
+ * 散点图上点的名字：不互相压住，也不压住黑点（标了名字的点）。
+ * 字框按字形估：基线以上 0.7 个字号、以下 0.1 个，宽度用浏览器量的字宽；
+ * 黑点按看得见的墨点算（外圈 1px 是底色）。没标名字的灰点不算：放不下时名字可以压住一点灰点。
+ */
+async function labelCollisions(figure: Locator): Promise<string[]> {
+  return figure.locator('svg.ds-lineplot').evaluate((svg) => {
+    const labels = [...svg.querySelectorAll<SVGTextElement>('text.ds-lineplot__label')].map((t) => {
+      const size = parseFloat(getComputedStyle(t).fontSize);
+      const x = t.x.baseVal.getItem(0).value;
+      const baseline = t.y.baseVal.getItem(0).value;
+      const width = t.getComputedTextLength();
+      const anchor = t.getAttribute('text-anchor');
+      const left = anchor === 'end' ? x - width : anchor === 'middle' ? x - width / 2 : x;
+      return {
+        name: t.textContent,
+        left,
+        right: left + width,
+        top: baseline - 0.7 * size,
+        bottom: baseline + 0.1 * size,
+      };
+    });
+    const dots = [
+      ...svg.querySelectorAll<SVGCircleElement>(
+        'circle.ds-lineplot__marker:not(.ds-lineplot__marker--muted)',
+      ),
+    ].map((c) => {
+      const r = c.r.baseVal.value - 1;
+      const x = c.cx.baseVal.value;
+      const y = c.cy.baseVal.value;
+      return {
+        name: `(${Math.round(x)}, ${Math.round(y)})`,
+        left: x - r,
+        right: x + r,
+        top: y - r,
+        bottom: y + r,
+      };
+    });
+    type Box = (typeof labels)[number];
+    const overlap = (a: Box, b: Box) =>
+      Math.min(a.right, b.right) > Math.max(a.left, b.left) &&
+      Math.min(a.bottom, b.bottom) > Math.max(a.top, b.top);
+    const found: string[] = [];
+    labels.forEach((label, i) => {
+      for (const other of labels.slice(i + 1))
+        if (overlap(label, other)) found.push(`“${label.name}”和“${other.name}”重叠`);
+      for (const dot of dots)
+        if (overlap(label, dot)) found.push(`“${label.name}”压住了点 ${dot.name}`);
+    });
+    return found;
+  });
+}
+
+for (const width of [390, 768, 1440]) {
+  test(`宽度 ${width}px 时 2.10 两张散点图的名字不互相压住，也不压住黑点`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/learn/02-attention/results-and-ablations/');
+    const found: string[] = [];
+
+    const rivals = page.getByRole('group', { name: '和哪个此前的模型比' });
+    const translation = page.locator('figure', { has: rivals });
+    for (const pair of ['英译德', '英译法']) {
+      const pairButton = translation.getByRole('button', { name: pair, exact: true });
+      await (await hydrated(pairButton)).click();
+      const buttons = rivals.getByRole('button');
+      for (let k = 0; k < (await buttons.count()); k++) {
+        await buttons.nth(k).click();
+        const shown = `${pair} · ${await buttons.nth(k).textContent()}`;
+        found.push(...(await labelCollisions(translation)).map((p) => `${shown}：${p}`));
+      }
+    }
+
+    const groups = page.getByRole('group', { name: '看哪一组改动' });
+    const ablations = page.locator('figure', { has: groups });
+    const groupButtons = groups.getByRole('button');
+    await hydrated(groupButtons.first());
+    for (let k = 0; k < (await groupButtons.count()); k++) {
+      await groupButtons.nth(k).click();
+      const shown = `消融 · ${await groupButtons.nth(k).textContent()}`;
+      found.push(...(await labelCollisions(ablations)).map((p) => `${shown}：${p}`));
+    }
+
+    expect(found).toEqual([]);
+  });
+}

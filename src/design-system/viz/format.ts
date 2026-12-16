@@ -41,16 +41,15 @@ export function superscript(n: number): string {
   return n < 0 ? `⁻${digits}` : digits;
 }
 
-/** 科学记数法：2.3 × 10¹⁹。尾数四舍五入后进位到 10 时，指数跟着加一。 */
+/**
+ * 科学记数法：2.3 × 10¹⁹。尾数和指数直接取自 toExponential：它按十进制写法舍入，
+ * 9.95 × 10¹⁸ 这样正好在中间的数进到 1.0 × 10¹⁹，不会因为先除以 10 的幂带进误差而舍成 9.9。
+ * 乘号两边用不换行空格，折行时“× 10¹⁹”不会被甩到下一行。
+ */
 export function formatScientific(value: number, digits = 1): string {
+  if (!Number.isFinite(value)) return formatNumber(value, digits);
   if (value === 0) return '0';
+  const [mantissa = '0', exponent = '0'] = Math.abs(value).toExponential(digits).split('e');
   const sign = value < 0 ? '−' : '';
-  const magnitude = Math.abs(value);
-  let exponent = Math.floor(Math.log10(magnitude));
-  let mantissa = Number((magnitude / 10 ** exponent).toFixed(digits));
-  if (mantissa >= 10) {
-    exponent += 1;
-    mantissa = Number((magnitude / 10 ** exponent).toFixed(digits));
-  }
-  return `${sign}${mantissa.toFixed(digits)} × 10${superscript(exponent)}`;
+  return `${sign}${mantissa}\u00a0×\u00a010${superscript(Number(exponent))}`;
 }

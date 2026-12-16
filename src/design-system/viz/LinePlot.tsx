@@ -1,8 +1,20 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { formatNumber } from './format';
 import type { Point } from './geometry';
+import {
+  dotBox,
+  estimateTextWidth,
+  LABEL_FONT_SIZE,
+  LABEL_OFFSETS,
+  labelBox,
+  placeLabels,
+  type Box,
+  type LabelPlacement,
+} from './label-placement';
 import { linearScale, linePath, type PlotBox } from './plot-scale';
 import './LinePlot.css';
+
+export type { LabelPlacement } from './label-placement';
 
 export interface PlotAxis {
   readonly domain: readonly [number, number];
@@ -12,16 +24,6 @@ export interface PlotAxis {
   /** 轴的名字：纵轴写在左上角，横轴写在右下角，都横着写，中文不用歪头读。 */
   readonly label: string;
 }
-
-export type LabelPlacement =
-  | 'above'
-  | 'below'
-  | 'left'
-  | 'right'
-  | 'above-left'
-  | 'above-right'
-  | 'below-left'
-  | 'below-right';
 
 export interface PlotLabel {
   readonly text: string;
@@ -45,7 +47,11 @@ export interface PlotMarker {
   /** strong：当前关注的点，大而实；muted：陪衬的点，小而浅。 */
   readonly emphasis?: 'strong' | 'muted' | undefined;
   readonly label?: string | undefined;
-  readonly placement?: LabelPlacement | undefined;
+  /**
+   * 标签放在哪一边。给一个就放在那里；给几个时按顺序挑第一个不压住别的点、别的标签、也不出界的，
+   * 点挤在一起、画布宽窄不定时用。标签按 markers 的顺序依次放，排在前面的先挑。
+   */
+  readonly placement?: LabelPlacement | readonly LabelPlacement[] | undefined;
   /** 从点向两条坐标轴画虚线，方便读数。 */
   readonly guides?: boolean | undefined;
 }
@@ -78,20 +84,7 @@ const MARGIN_TOP = 28;
 const MARGIN_RIGHT = 24;
 const MARGIN_BOTTOM = 46;
 const MIN_WIDTH = 240;
-
-const OFFSETS: Record<
-  LabelPlacement,
-  { dx: number; dy: number; anchor: 'start' | 'middle' | 'end' }
-> = {
-  above: { dx: 0, dy: -11, anchor: 'middle' },
-  below: { dx: 0, dy: 21, anchor: 'middle' },
-  left: { dx: -10, dy: 5, anchor: 'end' },
-  right: { dx: 10, dy: 5, anchor: 'start' },
-  'above-left': { dx: -7, dy: -9, anchor: 'end' },
-  'above-right': { dx: 7, dy: -9, anchor: 'start' },
-  'below-left': { dx: -7, dy: 19, anchor: 'end' },
-  'below-right': { dx: 7, dy: 19, anchor: 'start' },
-};
+const MARKER_RADIUS = { strong: 5.5, muted: 4 } as const;
 
 /** 刻度需要几位小数：取能把所有刻度都写准的最少位数，最多 4 位。 */
 function tickDigits(ticks: readonly number[]): number {
@@ -162,7 +155,7 @@ export function LinePlot({
     muted: boolean,
   ) => {
     const anchor = toSvg(at);
-    const offset = OFFSETS[placement];
+    const offset = LABEL_OFFSETS[placement];
     return (
       <text
         key={key}
@@ -175,6 +168,51 @@ export function LinePlot({
       </text>
     );
   };
+
+  // 标签的位置在这里一次挑好：圆点、曲线的名字和纵轴的名字都是障碍，前面的标签放好后也算障碍。
+  // 标签不能越过横轴（下面是刻度）和纵轴（左边是刻度），上边和右边的留白可以占用
+  const visibleMarkers = markers.filter((m) => inside(m.point));
+  const dots = new Map(
+    visibleMarkers.map((m) => [
+      m.key,
+      dotBox(toSvg(m.point), m.emphasis === 'muted' ? MARKER_RADIUS.muted : MARKER_RADIUS.strong),
+    ]),
+  );
+  const obstacles: Box[] = [
+    ...dots.values(),
+    ...series.flatMap((s) =>
+      s.label === undefined
+        ? []
+        : [labelBox(toSvg(s.label.at), s.label.placement ?? 'right', s.label.text)],
+    ),
+    {
+      left: 0,
+      top: 0,
+      right: estimateTextWidth(y.label, LABEL_FONT_SIZE),
+      bottom: 14 + 0.25 * LABEL_FONT_SIZE,
+    },
+  ];
+  const labelled = visibleMarkers.flatMap((m) =>
+    m.label === undefined
+      ? []
+      : [{ key: m.key, label: m.label, point: m.point, placement: m.placement }],
+  );
+  const placements = placeLabels(
+    labelled.map((m) => ({
+      anchor: toSvg(m.point),
+      text: m.label,
+      candidates:
+        m.placement === undefined
+          ? ['above']
+          : typeof m.placement === 'string'
+            ? [m.placement]
+            : m.placement,
+      own: dots.get(m.key),
+    })),
+    obstacles,
+    { left: box.left, top: 0, right: width, bottom },
+  );
+  const placementOf = new Map(labelled.map((m, i) => [m.key, placements[i] ?? 'above']));
 
   return (
     <div ref={wrapRef} className="ds-lineplot-wrap">
@@ -274,7 +312,7 @@ export function LinePlot({
                 className={`ds-lineplot__marker${muted ? ' ds-lineplot__marker--muted' : ''}`}
                 cx={p.x}
                 cy={p.y}
-                r={muted ? 4 : 5.5}
+                r={muted ? MARKER_RADIUS.muted : MARKER_RADIUS.strong}
               />
             );
           })}
@@ -297,7 +335,7 @@ export function LinePlot({
                 `label-${m.key}`,
                 m.label,
                 m.point,
-                m.placement ?? 'above',
+                placementOf.get(m.key) ?? 'above',
                 m.emphasis === 'muted',
               ),
         )}

@@ -411,19 +411,40 @@ test.describe('论文的实验结果与消融', () => {
     await expect(page.getByRole('list', { name: '1 到 4 个词的片段各对上多少' })).toContainText(
       '2/7',
     );
-    await page.getByRole('button', { name: '清空' }).click();
+    await page.getByRole('button', { name: '清空译文' }).click();
     await expect(readout).toContainText('译文是空的');
     const bank = page.getByRole('group', { name: '在译文末尾加一个词' });
+    // 清空后焦点落到加词的第一个按钮，键盘用户不会被甩回页面开头
+    await expect(bank.getByRole('button', { name: '在末尾加上 the', exact: true })).toBeFocused();
     for (const word of ['the', 'cat', 'is', 'on']) {
       await bank.getByRole('button', { name: `在末尾加上 ${word}`, exact: true }).click();
     }
     await expect(readout).toContainText('BLEU ≈ 60.7');
-    await expect(presets.getByRole('button', { name: '只译了前一半' })).toHaveAttribute(
+    await expect(presets.getByRole('button', { name: '只译了前四个词' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
     await page.getByRole('button', { name: '删掉第 4 个词 on' }).click();
     await expect(readout).toContainText('没有 4 个词的片段');
+    // 删掉最后一个词后，焦点落到前一个词上
+    await expect(page.getByRole('button', { name: '删掉第 3 个词 is' })).toBeFocused();
+  });
+
+  test('BLEU：译文最多 12 个词，满了再点不会加，并说明原因', async ({ page }) => {
+    await page.goto(PAGE);
+    const candidate = page.getByRole('group', { name: '机器译文' });
+    const bank = page.getByRole('group', { name: '在译文末尾加一个词' });
+    const the = await hydrated(bank.getByRole('button', { name: '在末尾加上 the', exact: true }));
+    // 默认的译文有 5 个词，再加 7 个到 12 个
+    for (let i = 0; i < 7; i++) await the.click();
+    await expect(candidate.getByRole('button')).toHaveCount(12);
+    await expect(page.locator('.lab-bleu__limit')).toContainText('最多 12 个词');
+    await expect(the).toHaveAttribute('aria-disabled', 'true');
+    // 满了的按钮标成 aria-disabled，Playwright 的 click 会一直等它变回可用；
+    // 要测的正是键盘用户连按回车：词不再增加，焦点也留在按钮上
+    await the.press('Enter');
+    await expect(candidate.getByRole('button')).toHaveCount(12);
+    await expect(the).toBeFocused();
   });
 
   test('翻译成绩：ConvS2S 集成的训练成本是 base 的 23 倍；换到英译法，MoE 是 big 的 5.2 倍', async ({
@@ -466,7 +487,7 @@ test.describe('论文的实验结果与消融', () => {
     await page.goto(PAGE);
     const readout = page.locator('.lab-abl__readout');
     await expect(readout).toContainText('单头比最好的设置低 0.9 BLEU');
-    await (await hydrated(page.getByRole('button', { name: 'D 组：正则化' }))).click();
+    await (await hydrated(page.getByRole('button', { name: '(D) 正则化' }))).click();
     await expect(readout).toContainText('不用标签平滑：困惑度 4.67，BLEU 25.3');
   });
 });

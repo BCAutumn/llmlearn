@@ -1,8 +1,11 @@
 .ds-bars {
   display: grid;
   /* 三列定义在整张列表上，每一行用 subgrid 继承：标签长短不一时，各行的条仍从同一处起头；
-     读数列至少 4.5em，读数更长时整列一起变宽，不会折成两行 */
-  grid-template-columns: minmax(3em, max-content) minmax(0, 1fr) minmax(4.5em, max-content);
+     读数列至少 4.5em，读数更长时整列一起变宽，不会折成两行。读数会变长的图可以用
+     --ds-bars-value-min 把最小宽度定到最长的读数，免得读数一变，条的长度跟着跳 */
+  grid-template-columns:
+    minmax(3em, max-content) minmax(0, 1fr)
+    minmax(var(--ds-bars-value-min, 4.5em), max-content);
   column-gap: var(--space-3);
   margin: 0;
   padding: 0;

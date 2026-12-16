@@ -3,19 +3,30 @@
   gap: var(--space-4);
 }
 
-/* 读数的高度按最多的一组（C 组 8 行）留够，切换分组时下面的正文不跳 */
-.lab-abl__readout {
-  min-height: 19em;
+/* 选中的读数和六个隐形的“量高度用的副本”叠在同一格：格子按最长的一组撑开 */
+.lab-abl__readouts {
+  display: grid;
+}
+
+.lab-abl__readout,
+.lab-abl__sizer {
+  grid-area: 1 / 1;
   font-size: var(--text-sm);
   line-height: 1.8;
   font-variant-numeric: tabular-nums;
 }
 
-.lab-abl__readout p {
+.lab-abl__sizer {
+  visibility: hidden;
+}
+
+.lab-abl__readout p,
+.lab-abl__sizer p {
   margin: 0 0 var(--space-2);
 }
 
-.lab-abl__readout ul {
+.lab-abl__readout ul,
+.lab-abl__sizer ul {
   margin: 0;
   padding-left: 1.2em;
   color: var(--color-ink-2);

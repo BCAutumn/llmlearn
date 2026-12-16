@@ -1,18 +1,29 @@
 import { describe, expect, it } from 'vitest';
 import {
   bestPrevious,
+  bleuCell,
+  bleuGap,
+  costComparison,
+  describeChoice,
   GPU_TFLOPS,
   lookupRow,
   plottedRows,
   TABLE2,
   trainingFlops,
+  type LanguagePair,
 } from './translation-results';
 
 const round = (value: number, digits: number) => Number(value.toFixed(digits));
-const flops = (key: string, pair: 'en-de' | 'en-fr') => {
+const flops = (key: string, pair: LanguagePair) => {
   const value = lookupRow(key).flops[pair];
   if (value === undefined) throw new Error(`${key} 没有 ${pair} 的训练成本`);
   return value;
+};
+const bleuOf = (key: string, pair: LanguagePair) => bleuCell(lookupRow(key), pair)?.bleu;
+const point = (key: string, pair: LanguagePair) => {
+  const found = plottedRows(pair).find((p) => p.row.key === key);
+  if (found === undefined) throw new Error(`${key} 在 ${pair} 上画不出来`);
+  return found;
 };
 
 describe('论文表 2（正文引用的数）', () => {
@@ -25,12 +36,10 @@ describe('论文表 2（正文引用的数）', () => {
     let compared = 0;
     for (const [single, ensemble] of pairs) {
       for (const pair of ['en-de', 'en-fr'] as const) {
-        const a = lookupRow(single);
-        const b = lookupRow(ensemble);
-        const bleuA = a.bleu[pair];
-        const bleuB = b.bleu[pair];
-        const costA = a.flops[pair];
-        const costB = b.flops[pair];
+        const bleuA = bleuOf(single, pair);
+        const bleuB = bleuOf(ensemble, pair);
+        const costA = lookupRow(single).flops[pair];
+        const costB = lookupRow(ensemble).flops[pair];
         if (bleuA === undefined || bleuB === undefined) continue;
         if (costA === undefined || costB === undefined) continue;
         expect(bleuB).toBeGreaterThan(bleuA);
@@ -42,7 +51,7 @@ describe('论文表 2（正文引用的数）', () => {
   });
 
   it('按 §6.1 正文的 41.0 算，big 在英译法上低于 GNMT + RL 集成和 ConvS2S 集成', () => {
-    const ensembles = TABLE2.filter((r) => r.ensemble && (r.bleu['en-fr'] ?? 0) > 41.0);
+    const ensembles = TABLE2.filter((r) => r.ensemble && (bleuOf(r.key, 'en-fr') ?? 0) > 41.0);
     expect(ensembles.map((r) => r.key)).toEqual(['gnmt-ensemble', 'convs2s-ensemble']);
   });
 
@@ -50,7 +59,7 @@ describe('论文表 2（正文引用的数）', () => {
     const best = bestPrevious('en-de');
     expect(best.row.key).toBe('convs2s-ensemble');
     expect(round(28.4 - best.bleu, 2)).toBe(2.04);
-    expect(lookupRow('base').bleu['en-de']).toBeGreaterThan(best.bleu);
+    expect(bleuOf('base', 'en-de')).toBeGreaterThan(best.bleu);
   });
 
   it('英德的训练成本是 base 的几倍：ConvS2S 2.9、GNMT + RL 7.0、ConvS2S 集成 23、GNMT + RL 集成 55', () => {
@@ -68,11 +77,11 @@ describe('论文表 2（正文引用的数）', () => {
     expect(best.row.key).toBe('convs2s-ensemble');
     expect(best.bleu).toBe(41.29);
     const singles = TABLE2.filter((r) => !r.transformer && !r.ensemble)
-      .map((r) => r.bleu['en-fr'])
+      .map((r) => bleuOf(r.key, 'en-fr'))
       .filter((b) => b !== undefined);
     expect(Math.max(...singles)).toBe(40.56);
     const others = TABLE2.filter((r) => !r.transformer)
-      .map((r) => r.bleu['en-fr'])
+      .map((r) => bleuOf(r.key, 'en-fr'))
       .filter((b) => b !== undefined);
     expect(Math.min(...others)).toBeGreaterThan(38.1);
   });
@@ -97,5 +106,55 @@ describe('论文表 2（正文引用的数）', () => {
     const xs = plottedRows('en-fr').map((p) => Math.log10(p.flops));
     expect(round(Math.min(...xs), 2)).toBe(18.52);
     expect(round(Math.max(...xs), 2)).toBe(21.08);
+  });
+});
+
+describe('表 2 照论文的写法', () => {
+  it('BLEU 存的是论文印出来的字符串，GNMT + RL 集成的英德写作 26.30', () => {
+    expect(lookupRow('gnmt-ensemble').bleu['en-de']).toBe('26.30');
+    for (const row of TABLE2) {
+      for (const text of Object.values(row.bleu)) {
+        if (text !== undefined) expect(text).toMatch(/^\d+\.\d+$/);
+      }
+    }
+  });
+
+  it('BLEU 的差按两者里多的小数位数写：26.36 和 28.4 差 2.04，24.6 和 27.3 差 2.7', () => {
+    expect(bleuGap(point('convs2s-ensemble', 'en-de'), point('big', 'en-de'))).toBe('低 2.04');
+    expect(bleuGap(point('gnmt', 'en-de'), point('base', 'en-de'))).toBe('低 2.7');
+    expect(bleuGap(point('convs2s-ensemble', 'en-fr'), point('base', 'en-fr'))).toBe('高 3.19');
+  });
+});
+
+describe('读数（正文和图里引用的数）', () => {
+  it('默认选中的 ConvS2S 集成：训练成本是 base 的 23 倍、big 的 3.3 倍，BLEU 比两者都低', () => {
+    expect(
+      describeChoice('en-de', point('convs2s-ensemble', 'en-de')).replaceAll('\u00a0', ' '),
+    ).toBe(
+      'ConvS2S 集成：BLEU 26.36，训练成本 7.7 × 10¹⁹ 次浮点运算。训练成本是 Transformer base 的 23 倍、big 的 3.3 倍；BLEU 比 base 低 0.94，比 big 低 2.04。',
+    );
+  });
+
+  it('和 big 一样多时写“和 big 一样多”：英德的 GNMT + RL 也是 2.3 × 10¹⁹', () => {
+    expect(
+      costComparison(flops('gnmt', 'en-de'), flops('base', 'en-de'), flops('big', 'en-de')),
+    ).toBe('训练成本是 Transformer base 的 7.0 倍，和 big 一样多');
+    expect(costComparison(3.3e18, 3.3e18, 2.3e19)).toBe(
+      '训练成本和 Transformer base 一样多，是 big 的 0.14 倍',
+    );
+  });
+
+  it('英法选 MoE：训练成本是 big 的 5.2 倍', () => {
+    expect(describeChoice('en-fr', point('moe', 'en-fr'))).toContain('big 的 5.2 倍');
+  });
+
+  it('每个能选的模型，读数都通顺：没有“的 一样多”，BLEU 照论文写', () => {
+    for (const pair of ['en-de', 'en-fr'] as const) {
+      for (const p of plottedRows(pair).filter((r) => !r.row.transformer)) {
+        const text = describeChoice(pair, p);
+        expect(text).not.toContain('的 一样多');
+        expect(text).toContain(`BLEU ${p.bleuText}，`);
+      }
+    }
   });
 });

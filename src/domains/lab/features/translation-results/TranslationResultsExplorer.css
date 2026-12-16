@@ -8,10 +8,17 @@
   gap: var(--space-3);
 }
 
+/* 留出最长读数的行数，换一个模型时下面的正文不上下跳 */
 .lab-results__readout {
-  min-height: 5.4em;
+  min-height: calc(1.8em * 3);
   margin: 0;
   font-size: var(--text-sm);
   line-height: 1.8;
   font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 520px) {
+  .lab-results__readout {
+    min-height: calc(1.8em * 5);
+  }
 }

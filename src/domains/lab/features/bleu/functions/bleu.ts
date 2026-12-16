@@ -1,7 +1,10 @@
+import { formatNumber } from '../../../../../design-system/viz/format';
+
 /**
  * BLEU（Papineni 等，2002）：机器译文和人工参考译文有多少相同的片段。
- * 这里按原论文 §2 实现：修正的 n 元组精确率（按参考译文里的最多出现次数截断）、
- * 1 到 4 元组取几何平均、再乘简短惩罚。只算一句话，所以“整个测试集”就是这一句。
+ * 这里按原论文 §2 实现：修正的 n 元组精确率（按单独一条参考译文里的最多出现次数截断）、
+ * 1 到 4 元组取几何平均、再乘简短惩罚。计数和长度先在整个测试集上加起来再算（§2.1.1、§2.2.2）；
+ * 图里只有一句话，所以“整个测试集”就是这一句。
  */
 
 /** 论文 §2.3 的基线设置：最长看 4 个词的片段，四种长度权重相同。 */
@@ -65,7 +68,8 @@ export function modifiedPrecision(
 
 /**
  * 最接近译文长度的那条参考译文的长度（论文的 best match length）。
- * 原文没有说一样近时取哪条；这里取短的那条，是后来常见工具的做法，本节的例子用不到。
+ * 原文没有说一样近时取哪条。这里取短的那条，和 sacreBLEU 2.6.0（_get_closest_ref_len）、
+ * NLTK 3.10.4（closest_ref_length）的做法一致。图里两条参考译文长 6 和 7 个词，不会一样近。
  */
 export function bestMatchLength(
   candidateLength: number,
@@ -87,6 +91,15 @@ export function brevityPenalty(candidateLength: number, referenceLength: number)
   return Math.exp(1 - referenceLength / candidateLength);
 }
 
+/**
+ * 几个比例的几何平均：取对数相加再取指数，就是论文写的 exp(Σ wₙ log pₙ)，wₙ = 1/N。
+ * 有一个是 0 就是 0，不让 log 0 变成 −∞ 再参与运算。
+ */
+export function geometricMean(values: readonly number[]): number {
+  if (values.length === 0 || values.some((value) => value <= 0)) return 0;
+  return Math.exp(values.reduce((sum, value) => sum + Math.log(value), 0) / values.length);
+}
+
 export interface BleuResult {
   readonly parts: readonly PrecisionPart[];
   readonly candidateLength: number;
@@ -98,32 +111,58 @@ export interface BleuResult {
   readonly score: number;
 }
 
-export function bleu(
-  candidate: readonly string[],
-  references: readonly (readonly string[])[],
-  maxOrder = MAX_ORDER,
-): BleuResult {
+/** 测试集里的一句：一句机器译文和它的几条参考译文。 */
+export interface Segment {
+  readonly candidate: readonly string[];
+  readonly references: readonly (readonly string[])[];
+}
+
+/**
+ * 整个测试集的 BLEU（原论文 §2.1.1、§2.2.2）：每种长度的片段，匹配数和总数先在所有句子上各自加起来再相除；
+ * 简短惩罚用全部译文的总长度 c，和每句最接近的参考译文长度之和 r。
+ */
+export function corpusBleu(segments: readonly Segment[], maxOrder = MAX_ORDER): BleuResult {
   const parts: PrecisionPart[] = [];
-  for (let n = 1; n <= maxOrder; n++) parts.push(modifiedPrecision(candidate, references, n));
-  const allPositive = parts.every((part) => part.matched > 0);
-  // 用对数相加再取指数，就是论文写的 exp(Σ wₙ log pₙ)，wₙ = 1/N
-  const geometricMean = allPositive
-    ? Math.exp(parts.reduce((sum, part) => sum + Math.log(part.matched / part.total), 0) / maxOrder)
-    : 0;
-  const candidateLength = candidate.length;
-  const referenceLength = bestMatchLength(
-    candidateLength,
-    references.map((reference) => reference.length),
+  for (let n = 1; n <= maxOrder; n++) {
+    let matched = 0;
+    let total = 0;
+    for (const { candidate, references } of segments) {
+      const part = modifiedPrecision(candidate, references, n);
+      matched += part.matched;
+      total += part.total;
+    }
+    parts.push({ n, matched, total });
+  }
+  const mean = geometricMean(
+    parts.map((part) => (part.total === 0 ? 0 : part.matched / part.total)),
   );
+  let candidateLength = 0;
+  let referenceLength = 0;
+  for (const { candidate, references } of segments) {
+    candidateLength += candidate.length;
+    referenceLength += bestMatchLength(
+      candidate.length,
+      references.map((reference) => reference.length),
+    );
+  }
   const penalty = brevityPenalty(candidateLength, referenceLength);
   return {
     parts,
     candidateLength,
     referenceLength,
     penalty,
-    geometricMean,
-    score: penalty * geometricMean,
+    geometricMean: mean,
+    score: penalty * mean,
   };
+}
+
+/** 只有一句话的测试集。 */
+export function bleu(
+  candidate: readonly string[],
+  references: readonly (readonly string[])[],
+  maxOrder = MAX_ORDER,
+): BleuResult {
+  return corpusBleu([{ candidate, references }], maxOrder);
 }
 
 /**
@@ -158,8 +197,8 @@ export interface CandidatePreset {
 export const PRESETS: readonly CandidatePreset[] = [
   { key: 'copy', label: '照抄参考译文 1', tokens: ['the', 'cat', 'is', 'on', 'the', 'mat'] },
   { key: 'drop', label: '漏了一个词', tokens: ['the', 'cat', 'is', 'on', 'mat'] },
-  { key: 'half', label: '只译了前一半', tokens: ['the', 'cat', 'is', 'on'] },
-  { key: 'shuffle', label: '词序乱了', tokens: ['on', 'the', 'mat', 'is', 'the', 'cat'] },
+  { key: 'prefix', label: '只译了前四个词', tokens: ['the', 'cat', 'is', 'on'] },
+  { key: 'inverted', label: '换成倒装句', tokens: ['on', 'the', 'mat', 'is', 'the', 'cat'] },
   // 原论文 §2.1 例 2 的译文
   {
     key: 'repeat',
@@ -182,7 +221,7 @@ export const WORD_BANK: readonly string[] = [
   'there',
 ];
 
-/** 译文最多拼这么长，免得一行放不下。 */
+/** 译文最多拼这么长：参考译文只有 6、7 个词，12 个词足够演示“译文太长”，图也不会被撑得太高。 */
 export const MAX_CANDIDATE_LENGTH = 12;
 
 /** 当前译文正好是哪个预设；自己改过之后就不是任何一个。 */
@@ -191,4 +230,49 @@ export function matchingPreset(tokens: readonly string[]): string {
     (p) => p.tokens.length === tokens.length && p.tokens.every((t, i) => t === tokens[i]),
   );
   return preset?.key ?? '';
+}
+
+/** 读数里的公式不在中间折行：把空格换成不换行空格。 */
+const keepTogether = (text: string) => text.replaceAll(' ', '\u00a0');
+
+const CHINESE_COUNT = ['零', '一', '两', '三'];
+
+/** 译文不到 4 个词时缺哪几种长度的片段：3 个词缺 4 个词的，1 个词缺 2 到 4 个词的。 */
+function missingOrders(length: number): string {
+  const missing = MAX_ORDER - length;
+  const orders =
+    missing === 1
+      ? `${MAX_ORDER} 个词的片段`
+      : missing === 2
+        ? `${length + 1} 个和 ${MAX_ORDER} 个词的片段`
+        : `${length + 1} 到 ${MAX_ORDER} 个词的片段`;
+  return `${orders}，这${CHINESE_COUNT[missing] ?? '几'}项`;
+}
+
+/**
+ * 把 BLEU 的三个部件依次说出来，读者能对着上面的数值条核对。
+ * 只有最长的 4 元组没对上时，才提示“单句常这样”：那是正文“换成倒装句”说的情形；
+ * 更短的片段就没对上（比如一个词重复七遍），是译文本身太差，不该归到句子短上。
+ */
+export function describeBleu(result: BleuResult): string {
+  const { candidateLength: c, referenceLength: r, penalty } = result;
+  if (c === 0) return '译文是空的，BLEU 是 0。点下面的词拼一句。';
+  if (c < MAX_ORDER) {
+    return `译文只有 ${c} 个词，没有 ${missingOrders(c)}精确率算不出来，BLEU 记为 0。`;
+  }
+  const zero = result.parts.find((part) => part.matched === 0);
+  if (zero !== undefined) {
+    const lead = `${zero.n} 个词的片段一个也没对上，几何平均里乘进了一个 0，BLEU 就是 0。`;
+    return zero.n === MAX_ORDER
+      ? `${lead}单独一句话常常这样，所以 BLEU 要在整个测试集上合起来算，见正文。`
+      : lead;
+  }
+  const bp =
+    c > r
+      ? `译文 ${c} 个词，比最接近的参考译文（${r} 个词）长，不罚，${keepTogether('BP = 1')}`
+      : c === r
+        ? `译文和最接近的参考译文一样长（${r} 个词），不罚，${keepTogether('BP = 1')}`
+        : `译文 ${c} 个词，比最接近的参考译文（${r} 个词）短，${keepTogether(`BP = exp(1 − ${r}/${c}) ≈ ${formatNumber(penalty, 2)}`)}`;
+  const score = result.score === 1 ? 'BLEU = 100' : `BLEU ≈ ${formatNumber(result.score * 100, 1)}`;
+  return `四种精确率的几何平均是 ${formatNumber(result.geometricMean, 3)}。${bp}。两者相乘再乘以 100，${keepTogether(score)}。`;
 }
