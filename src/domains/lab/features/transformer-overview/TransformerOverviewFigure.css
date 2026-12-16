@@ -67,3 +67,24 @@
 .lab-tf__head {
   fill: var(--color-ink-2);
 }
+
+/* 家族版：这个家族去掉的部分变淡，但留在原位，读者能看出少了什么 */
+.lab-tf__part {
+  transition: opacity 0.2s var(--ease);
+}
+
+.lab-tf__part[data-faded] {
+  opacity: 0.16;
+}
+
+.lab-tf-families {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.lab-tf-families__readout {
+  min-height: 5.4em;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+}

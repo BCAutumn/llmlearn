@@ -491,3 +491,75 @@ test.describe('论文的实验结果与消融', () => {
     await expect(readout).toContainText('不用标签平滑：困惑度 4.67，BLEU 25.3');
   });
 });
+
+test.describe('三个家族', () => {
+  const PAGE = '/learn/03-modern-architecture/three-families/';
+
+  test('结构图：只用编码器时解码器整个变淡；只用解码器时编码器变淡，交叉注意力也去掉了', async ({
+    page,
+  }) => {
+    await page.goto(PAGE);
+    const figure = page.locator('.lab-tf-families');
+    const readout = figure.locator('.lab-tf-families__readout');
+    await expect(readout).toContainText('代表：T5');
+    await expect(figure.locator('.lab-tf__part[data-faded]')).toHaveCount(0);
+    const families = figure.getByRole('group', { name: '看哪一个家族的结构' });
+    await (await hydrated(families.getByRole('button', { name: '只用编码器' }))).click();
+    await expect(readout).toContainText('代表：BERT');
+    // 解码器顶上的输出层、解码器本身、编码器通往交叉注意力的那条线，三部分一起变淡
+    await expect(figure.locator('.lab-tf__part[data-faded]')).toHaveCount(3);
+    await expect(figure.locator('svg')).toContainText('被遮住的词的概率');
+    await families.getByRole('button', { name: '只用解码器' }).click();
+    await expect(readout).toContainText('代表：GPT');
+    await expect(figure.locator('.lab-tf__part[data-faded]')).toHaveCount(1);
+    await expect(figure.locator('svg')).not.toContainText('交叉注意力');
+  });
+
+  test('掩码：前缀 0 是因果掩码；拖到 4 是前缀语言模型，Thank 这一行看得见右边；按“全部可见”就没有掩码', async ({
+    page,
+  }) => {
+    await page.goto(PAGE);
+    const readout = page.locator('.lab-maskp__readout');
+    const seen = page.locator('.lab-maskp__cell[data-seen="true"]');
+    await expect(readout).toContainText('看得见 Thank you for inviting me（5 个）');
+    await expect(seen).toHaveCount(66);
+    await (await hydrated(page.getByRole('slider', { name: '前缀长度' }))).focus();
+    for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
+    const kinds = page.getByRole('group', { name: '哪一种掩码' });
+    await expect(kinds.getByRole('button', { name: '前缀语言模型' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(seen).toHaveCount(72);
+    await page.getByRole('button', { name: '看第 1 行：Thank' }).click();
+    await expect(readout).toContainText('看得见 Thank you for inviting（4 个）');
+    await kinds.getByRole('button', { name: '全部可见（BERT）' }).click();
+    await expect(seen).toHaveCount(121);
+    await expect(readout).toContainText('整句 11 个词都看得见');
+  });
+
+  test('出题：GPT 11 道题；BERT 改成预测下一个词，10 道题看得见答案；T5 多遮一个词，解码器写 7 个词元', async ({
+    page,
+  }) => {
+    await page.goto(PAGE);
+    const tasks = page.locator('.lab-tasks');
+    const readout = tasks.locator('.lab-tasks__readout');
+    await expect(readout).toContainText('每个位置都出一道题，一共 11 道');
+    await expect(readout).toContainText('它只看得见 <s> Thank you for inviting');
+    const families = tasks.getByRole('group', { name: '看哪一个家族怎样出题' });
+    await (await hydrated(families.getByRole('button', { name: 'BERT：只用编码器' }))).click();
+    await expect(readout).toContainText('遮了 3 个词，就出 3 道题，占 11 个词的 27.3%');
+    await tasks.getByRole('button', { name: '改成预测下一个词' }).click();
+    await expect(readout).toContainText('11 道题里有 10 道看得见自己的答案');
+    await expect(tasks.locator('.lab-tasks__piece[data-state="leak"]')).toHaveText('me');
+    await tasks.getByRole('button', { name: '第 11 格：输入 week，要答 .' }).click();
+    await expect(readout).toContainText('最后一题要答 “.”，它不在输入里');
+    await expect(tasks.locator('.lab-tasks__piece[data-state="leak"]')).toHaveCount(0);
+    await families.getByRole('button', { name: 'T5：编码器加解码器' }).click();
+    await expect(readout).toContainText('编码器读 10 个词元。解码器写 6 个，就是 6 道题');
+    await tasks.getByRole('button', { name: '遮住第 5 个词 me' }).click();
+    await expect(readout).toContainText('编码器读 9 个词元。解码器写 7 个，就是 7 道题');
+    await tasks.getByRole('button', { name: '解码器写的第 1 个词元：<X>' }).click();
+    await expect(readout).toContainText('解码器先写记号 “<X>”');
+  });
+});

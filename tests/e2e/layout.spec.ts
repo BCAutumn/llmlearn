@@ -15,6 +15,8 @@ const PAGES = [
   '/learn/02-attention/encoder-decoder-and-masking/',
   '/learn/02-attention/training/',
   '/learn/02-attention/results-and-ablations/',
+  '/learn/03-modern-architecture/',
+  '/learn/03-modern-architecture/three-families/',
   '/concepts/',
   '/concepts/softmax/',
   '/learn/05-pretraining/',

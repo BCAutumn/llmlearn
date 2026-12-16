@@ -6,10 +6,15 @@ body: |
   论文的解码器也由 6 个相同的[[layer]]叠成，每层三个子层：带[[masking|掩码]]的多头[[self-attention]]、[[cross-attention]]、[[feed-forward-network]]，各套着[[residual-connection]]和[[layer-normalization]]。
 
   它是[[autoregressive]]的：每写出一个词，就把它接到输入的末尾，再预测下一个。训练时整句译文右移一位一次送进去，靠掩码保证每个位置看不到自己要预测的词。
+
+  去掉编码器、只留解码器时，交叉注意力没有东西可查，也一并去掉，每层只剩带掩码的自注意力和前馈网络。GPT 这样的[[language-model]]就是这种结构。
 prerequisites: [self-attention, layer]
-related: [encoder, cross-attention, masking, autoregressive]
+related: [encoder, cross-attention, masking, autoregressive, language-model]
 introducedIn: 02-attention/encoder-decoder-and-masking
 sources:
   - title: Attention Is All You Need
     url: https://arxiv.org/abs/1706.03762
     locator: §3 开头；§3.1；§3.2.3
+  - title: Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer
+    url: https://arxiv.org/abs/1910.10683
+    locator: §3.2.1

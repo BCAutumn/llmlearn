@@ -1,8 +1,16 @@
 ---
 /**
- * 静态示意图，不需要交互：不加 client 指令，React 组件只在构建期渲染成 SVG，不发送任何脚本。
+ * 默认是静态示意图，不需要交互：不加 client 指令，React 组件只在构建期渲染成 SVG，不发送任何脚本。
+ * families 时换成可切换的家族版（3.1 节）：三个按钮切换编码器加解码器、只用编码器、只用解码器。
  */
+import { TransformerFamiliesExplorer } from './TransformerFamiliesExplorer';
 import { TransformerOverviewFigure } from './TransformerOverviewFigure';
+
+interface Props {
+  families?: boolean;
+}
+
+const { families = false } = Astro.props;
 ---
 
-<TransformerOverviewFigure />
+{families ? <TransformerFamiliesExplorer client:idle /> : <TransformerOverviewFigure />}

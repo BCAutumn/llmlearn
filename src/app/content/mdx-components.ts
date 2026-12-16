@@ -22,12 +22,14 @@ import LayerNorm from '../../domains/lab/features/layer-norm/LayerNorm.astro';
 import LossCurve from '../../domains/lab/features/loss-curve/LossCurve.astro';
 import LrSchedule from '../../domains/lab/features/lr-schedule/LrSchedule.astro';
 import MaskConsistency from '../../domains/lab/features/mask-consistency/MaskConsistency.astro';
+import MaskPatterns from '../../domains/lab/features/mask-patterns/MaskPatterns.astro';
 import MatrixMultiply from '../../domains/lab/features/matrix-multiply/MatrixMultiply.astro';
 import MultiHead from '../../domains/lab/features/multi-head/MultiHead.astro';
 import OrderBlind from '../../domains/lab/features/order-blind/OrderBlind.astro';
 import OutputLayer from '../../domains/lab/features/output-layer/OutputLayer.astro';
 import PositionClock from '../../domains/lab/features/position-clock/PositionClock.astro';
 import PositionHeatmap from '../../domains/lab/features/position-heatmap/PositionHeatmap.astro';
+import PretrainingTasks from '../../domains/lab/features/pretraining-tasks/PretrainingTasks.astro';
 import QkvScores from '../../domains/lab/features/qkv-scores/QkvScores.astro';
 import ReluFolds from '../../domains/lab/features/relu-folds/ReluFolds.astro';
 import ResidualStack from '../../domains/lab/features/residual-stack/ResidualStack.astro';
@@ -74,4 +76,6 @@ export const mdxComponents = {
   TranslationResults,
   LayerComplexity,
   Ablations,
+  MaskPatterns,
+  PretrainingTasks,
 };

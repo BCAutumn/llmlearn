@@ -1,0 +1,15 @@
+name: 掩码语言模型
+en: masked language model
+aliases: [MLM, 完形填空]
+summary: BERT 的预训练任务：随机遮住输入里 15% 的词元，让模型根据两边的上下文猜出原来的词。
+body: |
+  BERT 论文 §3.1：随机选出 15% 的词元位置，只在这些位置出题，用[[cross-entropy]]算损失。选中的词 80% 换成 [MASK]，10% 换成随机的词，10% 保持不变，因为微调时输入里不会出现 [MASK]。论文说，这在文献里常叫完形填空（Cloze）任务。
+
+  它和[[masking|注意力的掩码]]是两回事：这里遮的是输入里的词；BERT 的[[encoder]]本身不加注意力掩码，每个词都看得见整句。代价是每句话只有约 15% 的位置出题，论文报告它比从左往右预测每个词的模型收敛得稍慢。
+prerequisites: [token, encoder]
+related: [pretraining, language-model, masking]
+introducedIn: 03-modern-architecture/three-families
+sources:
+  - title: 'BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding'
+    url: https://arxiv.org/abs/1810.04805
+    locator: §3.1；附录 A.1、C.1

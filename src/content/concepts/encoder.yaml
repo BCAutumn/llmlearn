@@ -6,10 +6,15 @@ body: |
   论文的编码器由 6 个相同的[[layer]]叠成，每层两个子层：多头[[self-attention]]和[[feed-forward-network]]，各套着[[residual-connection]]和[[layer-normalization]]。
 
   原文一开始就完整给出，所以编码器的自注意力不加[[masking|掩码]]，每个词都能看整句。编码器最后一层的输出送进[[decoder]]每一层的[[cross-attention]]，提供键和值。
+
+  BERT 只用编码器：每个位置都看得见整句，预训练时猜被遮住的词（[[masked-language-model]]）。
 prerequisites: [self-attention, layer]
-related: [decoder, cross-attention, transformer]
+related: [decoder, cross-attention, transformer, masked-language-model]
 introducedIn: 02-attention/encoder-decoder-and-masking
 sources:
   - title: Attention Is All You Need
     url: https://arxiv.org/abs/1706.03762
     locator: §3 开头；§3.1
+  - title: 'BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding'
+    url: https://arxiv.org/abs/1810.04805
+    locator: §3；§3.1

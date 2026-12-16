@@ -66,7 +66,7 @@
 | `<ReluFolds />`                                                                     | 交互实验：k 个 ReLU 拼成折线，逼近正弦曲线或钟形曲线                          |
 | `<ResidualStack />`                                                                 | 交互实验：一个向量穿过一摞层，比较直接替换、残差连接、残差加层归一化          |
 | `<LayerNorm />`                                                                     | 交互实验：层归一化分三步；整体放大、平移输入，归一化的结果不变                |
-| `<TransformerOverview />`                                                           | 静态示意图：论文图 1 的重画，编码器、解码器、输出层                           |
+| `<TransformerOverview />`、`<TransformerOverview families />`                       | 论文图 1 的重画；`families` 时可切换三个家族，去掉的部分变淡                  |
 | `<AttentionKinds />`、`<AttentionKinds focus="mask" />`                             | 交互实验：注意力的三种用法；`focus="mask"` 只看解码器的自注意力，可去掉掩码   |
 | `<MaskConsistency />`                                                               | 交互实验：生成到第 t 步 vs. 训练时整句一次算，比较加不加掩码时各行是否相同    |
 | `<OutputLayer />`                                                                   | 交互实验：拖动解码器输出 h，看它和词表里每个词的点积、softmax 后的概率        |
@@ -78,6 +78,8 @@
 | `<TranslationResults />`                                                            | 交互实验：论文表 2 的 BLEU—训练成本散点图，切换语言对，选一个对照模型比较     |
 | `<LayerComplexity />`                                                               | 交互实验：拖动句子长度和向量维度，按论文表 1 比较三种层的计算量、步数和路径   |
 | `<Ablations />`                                                                     | 交互实验：论文表 3 的困惑度—BLEU 散点图，选一组改动看它们落在哪里             |
+| `<MaskPatterns />`                                                                  | 交互实验：T5 论文图 3 的三种掩码，拖动前缀长度，从因果掩码过渡到全部可见      |
+| `<PretrainingTasks />`                                                              | 交互实验：同一句话，GPT、BERT、T5 三种出题方式；点词遮住，点题看它看得见什么  |
 
 新的交互实验放在 `src/domains/lab/features/<实验名>/`，在登记表里加一行，并在本表补充说明。
 

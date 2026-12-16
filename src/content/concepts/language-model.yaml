@@ -1,0 +1,15 @@
+name: 语言模型
+en: language model
+aliases: [LM]
+summary: 根据前面的词，预测下一个词的模型：每一步给出“下一个词是词表里每个词”的概率。
+body: |
+  T5 论文的说法是：去掉编码器、只用[[decoder]]的 Transformer 可以当语言模型用，也就是只训练“预测下一步”的模型。训练时用[[masking|因果掩码]]挡住右边的词，一句话的每个位置都是一道题。
+
+  生成时它是[[autoregressive]]的：把写出的词接到输入后面，再预测下一个。GPT 的预训练就是训练一个语言模型。
+prerequisites: [token, probability-distribution]
+related: [autoregressive, decoder, masking, perplexity, pretraining]
+introducedIn: 03-modern-architecture/three-families
+sources:
+  - title: Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer
+    url: https://arxiv.org/abs/1910.10683
+    locator: §3.2.1
