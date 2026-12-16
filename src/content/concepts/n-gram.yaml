@@ -1,0 +1,13 @@
+name: n 元组
+en: n-gram
+aliases: [n 元语法, n-gram]
+summary: 一句话里连续 n 个词（或词元）组成的片段。“the cat is on” 有 4 个 1 元组、3 个 2 元组、2 个 3 元组、1 个 4 元组。
+body: |
+  长度为 $L$ 的句子有 $L - n + 1$ 个 $n$ 元组（$n \le L$ 时）。[[bleu]]用 1 到 4 元组比较译文和参考译文：BLEU 的作者说，用词相同（1 元组对得上）大致说明意思译到了，更长的片段对得上，说明译文也通顺。
+prerequisites: []
+related: [bleu, token]
+introducedIn: 02-attention/results-and-ablations
+sources:
+  - title: 'BLEU: a Method for Automatic Evaluation of Machine Translation'
+    url: https://aclanthology.org/P02-1040/
+    locator: §2.1

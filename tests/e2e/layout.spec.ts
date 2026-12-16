@@ -14,6 +14,7 @@ const PAGES = [
   '/learn/02-attention/residual-layernorm-ffn/',
   '/learn/02-attention/encoder-decoder-and-masking/',
   '/learn/02-attention/training/',
+  '/learn/02-attention/results-and-ablations/',
   '/concepts/',
   '/concepts/softmax/',
   '/learn/05-pretraining/',

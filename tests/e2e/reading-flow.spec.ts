@@ -396,3 +396,77 @@ test.describe('训练：损失、梯度下降与学习率', () => {
     await expect(readout).toContainText('ε = 0 就是不平滑');
   });
 });
+
+test.describe('论文的实验结果与消融', () => {
+  const PAGE = '/learn/02-attention/results-and-ablations/';
+
+  test('BLEU：漏一个词得 57.9；清空后自己拼出前一半，精确率全对，只被简短惩罚扣到 60.7', async ({
+    page,
+  }) => {
+    await page.goto(PAGE);
+    const readout = page.locator('.lab-bleu__readout');
+    await expect(readout).toContainText('BLEU ≈ 57.9');
+    const presets = page.getByRole('group', { name: '换一句译文' });
+    await (await hydrated(presets.getByRole('button', { name: '一个词重复七遍' }))).click();
+    await expect(page.getByRole('list', { name: '1 到 4 个词的片段各对上多少' })).toContainText(
+      '2/7',
+    );
+    await page.getByRole('button', { name: '清空' }).click();
+    await expect(readout).toContainText('译文是空的');
+    const bank = page.getByRole('group', { name: '在译文末尾加一个词' });
+    for (const word of ['the', 'cat', 'is', 'on']) {
+      await bank.getByRole('button', { name: `在末尾加上 ${word}`, exact: true }).click();
+    }
+    await expect(readout).toContainText('BLEU ≈ 60.7');
+    await expect(presets.getByRole('button', { name: '只译了前一半' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await page.getByRole('button', { name: '删掉第 4 个词 on' }).click();
+    await expect(readout).toContainText('没有 4 个词的片段');
+  });
+
+  test('翻译成绩：ConvS2S 集成的训练成本是 base 的 23 倍；换到英译法，MoE 是 big 的 5.2 倍', async ({
+    page,
+  }) => {
+    await page.goto(PAGE);
+    const readout = page.locator('.lab-results__readout');
+    await expect(readout).toContainText('ConvS2S 集成：BLEU 26.36');
+    await expect(readout).toContainText('Transformer base 的 23 倍');
+    await expect(readout).toContainText('比 big 低 2.04');
+    await (
+      await hydrated(
+        page.getByRole('group', { name: '语言对' }).getByRole('button', { name: '英译法' }),
+      )
+    ).click();
+    await expect(readout).toContainText('BLEU 41.29');
+    await expect(readout).toContainText('比 base 高 3.19');
+    await page
+      .getByRole('group', { name: '和哪个此前的模型比' })
+      .getByRole('button', { name: 'MoE', exact: true })
+      .click();
+    await expect(readout).toContainText('big 的 5.2 倍');
+  });
+
+  test('三种层：n = 64、d = 512 时自注意力只有循环层的 1/8，n = 4096 时是 8 倍', async ({
+    page,
+  }) => {
+    await page.goto(PAGE);
+    const readout = page.locator('.lab-cx__readout');
+    await expect(readout).toContainText('n/d = 1/8');
+    await (await hydrated(page.getByRole('slider', { name: '句子长度' }))).focus();
+    await page.keyboard.press('End');
+    await expect(readout).toContainText('n/d = 8 倍');
+    await expect(readout).toContainText('传 4095 次');
+  });
+
+  test('消融实验：A 组单头低 0.9 BLEU；D 组不用标签平滑，困惑度更低、BLEU 也更低', async ({
+    page,
+  }) => {
+    await page.goto(PAGE);
+    const readout = page.locator('.lab-abl__readout');
+    await expect(readout).toContainText('单头比最好的设置低 0.9 BLEU');
+    await (await hydrated(page.getByRole('button', { name: 'D 组：正则化' }))).click();
+    await expect(readout).toContainText('不用标签平滑：困惑度 4.67，BLEU 25.3');
+  });
+});

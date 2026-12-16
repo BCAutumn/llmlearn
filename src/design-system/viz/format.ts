@@ -29,3 +29,28 @@ export function subscript(n: number): string {
     .map((digit) => SUBSCRIPTS[Number(digit)] ?? digit)
     .join('');
 }
+
+const SUPERSCRIPTS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+
+/** 把整数写成上标字符，用于 10¹⁸ 这类纯文本标签。负号用上标减号。 */
+export function superscript(n: number): string {
+  const digits = String(Math.abs(Math.trunc(n)))
+    .split('')
+    .map((digit) => SUPERSCRIPTS[Number(digit)] ?? digit)
+    .join('');
+  return n < 0 ? `⁻${digits}` : digits;
+}
+
+/** 科学记数法：2.3 × 10¹⁹。尾数四舍五入后进位到 10 时，指数跟着加一。 */
+export function formatScientific(value: number, digits = 1): string {
+  if (value === 0) return '0';
+  const sign = value < 0 ? '−' : '';
+  const magnitude = Math.abs(value);
+  let exponent = Math.floor(Math.log10(magnitude));
+  let mantissa = Number((magnitude / 10 ** exponent).toFixed(digits));
+  if (mantissa >= 10) {
+    exponent += 1;
+    mantissa = Number((magnitude / 10 ** exponent).toFixed(digits));
+  }
+  return `${sign}${mantissa.toFixed(digits)} × 10${superscript(exponent)}`;
+}

@@ -14,6 +14,10 @@ import EncoderLayer from '../../domains/lab/features/encoder-layer/EncoderLayer.
 import FeedForward from '../../domains/lab/features/feed-forward/FeedForward.astro';
 import GradientDescent from '../../domains/lab/features/gradient-descent/GradientDescent.astro';
 import LabelSmoothing from '../../domains/lab/features/label-smoothing/LabelSmoothing.astro';
+import Bleu from '../../domains/lab/features/bleu/Bleu.astro';
+import TranslationResults from '../../domains/lab/features/translation-results/TranslationResults.astro';
+import LayerComplexity from '../../domains/lab/features/layer-complexity/LayerComplexity.astro';
+import Ablations from '../../domains/lab/features/ablations/Ablations.astro';
 import LayerNorm from '../../domains/lab/features/layer-norm/LayerNorm.astro';
 import LossCurve from '../../domains/lab/features/loss-curve/LossCurve.astro';
 import LrSchedule from '../../domains/lab/features/lr-schedule/LrSchedule.astro';
@@ -66,4 +70,8 @@ export const mdxComponents = {
   GradientDescent,
   LrSchedule,
   LabelSmoothing,
+  Bleu,
+  TranslationResults,
+  LayerComplexity,
+  Ablations,
 };

@@ -1,0 +1,11 @@
+name: 大 O 记号
+en: big O notation
+aliases: [O 记号, 复杂度]
+summary: 只描述一个量随规模增长有多快、不管常数倍数的写法。$O(n^2)$ 的意思是规模翻倍时，这个量大约变成 4 倍。
+body: |
+  Attention 论文表 1 说，自注意力每层的计算量是 $O(n^2 \cdot d)$：句子长度 $n$ 翻倍，计算量大约变成 4 倍；向量维度 $d$ 翻倍，大约变成 2 倍。
+
+  大 O 记号不管常数：$3n^2$ 和 $n^2$ 都写成 $O(n^2)$。所以它只能比较增长的快慢，不能把两个式子代入数字直接比大小。严格地说，$O(\cdot)$ 给的是增长速度的上界。
+prerequisites: []
+related: []
+introducedIn: 02-attention/results-and-ablations

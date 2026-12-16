@@ -1,0 +1,18 @@
+name: BLEU
+en: BLEU
+aliases: [bilingual evaluation understudy]
+summary: 机器翻译最常用的自动评分：数一数机器译文里有多少 1 到 4 个词的片段也出现在人工参考译文里，再给太短的译文打折。原始定义在 0 到 1 之间，越高越好。
+body: |
+  先算 $n$ 从 1 到 4 的修正精确率 $p_n$：译文里的[[n-gram]]有多少能在参考译文里找到，同一个片段出现的次数最多只算到它在某条参考译文里出现的次数。再取几何平均，乘上简短惩罚 $\mathrm{BP}$：译文总长 $c$ 不超过参考长度 $r$ 时，$\mathrm{BP} = e^{1 - r/c}$，否则为 1。合起来是 $\mathrm{BLEU} = \mathrm{BP} \cdot (p_1 p_2 p_3 p_4)^{1/4}$。
+
+  计数是在整个测试集上合起来算的。只算一句话时，某个 $p_n$ 为 0，BLEU 就是 0；原论文说，在大小合理的测试集上这种情况极少。参考译文越多，分数越高，所以只能在同一个测试集、同样的参考译文之间比较。Transformer 论文写的 28.4，是乘以 100 之后的数。
+prerequisites: [n-gram]
+related: [perplexity, ablation-study]
+introducedIn: 02-attention/results-and-ablations
+sources:
+  - title: 'BLEU: a Method for Automatic Evaluation of Machine Translation'
+    url: https://aclanthology.org/P02-1040/
+    locator: §2.1–§2.3；§3
+  - title: Attention Is All You Need
+    url: https://arxiv.org/abs/1706.03762
+    locator: 表 2
