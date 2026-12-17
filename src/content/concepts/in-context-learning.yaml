@@ -1,0 +1,15 @@
+name: 上下文学习
+en: in-context learning
+aliases: [零样本, 单样本, 少样本, zero-shot, one-shot, few-shot]
+summary: 不改模型的参数，只在提示里写任务说明和几个做好的例子，让模型当场学会做一件事。
+body: |
+  GPT-3 论文按[[prompt|提示]]里放几个例子分三种：零样本只有任务说明；单样本再加一个例子；少样本加 K 个，通常 10 到 100 个，以塞得进模型一次能读的 2048 个[[token|词元]]为限。三种都不更新参数，这是它和[[fine-tuning|微调]]的区别。
+
+  论文发现，模型越大，越会利用提示里的例子。把单词里插进的符号去掉这项任务，1750 亿参数的模型零样本只答对 8.26%，少样本答对 67.2%；1.25 亿参数的模型给了例子也几乎学不会。它也不是处处都胜过微调：论文承认，少样本的成绩此前一直比最好的微调模型差得多。
+prerequisites: [language-model, prompt]
+related: [fine-tuning, prompt]
+introducedIn: 03-modern-architecture/why-decoder-only
+sources:
+  - title: Language Models are Few-Shot Learners
+    url: https://arxiv.org/abs/2005.14165
+    locator: §1 图 1.2；§2；附录 H 表 H.1

@@ -1,0 +1,146 @@
+.lab-chat {
+  display: grid;
+  gap: var(--space-4);
+  --cell: 22px;
+}
+
+.lab-chat__controls {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* 两个模型上下排：同一列是同一段话，上下一比就看出哪些段落多算了 */
+.lab-chat__panels {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.lab-chat__panel {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.lab-chat__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-3);
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+.lab-chat__depth {
+  color: var(--color-ink-2);
+  font-size: var(--text-xs);
+  font-weight: 400;
+}
+
+.lab-chat__history {
+  display: grid;
+  gap: 3px;
+}
+
+.lab-chat__row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.lab-chat__turn {
+  flex: none;
+  width: 1.6em;
+  padding-right: 4px;
+  color: var(--color-ink-3);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.lab-chat__row[data-current] .lab-chat__turn {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+/* 一段话一格。新算：墨色实心；重算：半深的实心，也是在干活；直接取用：只有细框，什么也不用算 */
+.lab-chat__block,
+.lab-chat__key {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--cell);
+  height: var(--cell);
+  border-radius: 3px;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.lab-chat__block[data-state='new'],
+.lab-chat__key[data-state='new'] {
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+
+.lab-chat__block[data-state='recomputed'],
+.lab-chat__key[data-state='recomputed'] {
+  background: color-mix(in oklab, var(--color-ink) 42%, var(--color-bg));
+  color: var(--color-bg);
+}
+
+.lab-chat__block[data-state='reused'],
+.lab-chat__key[data-state='reused'] {
+  background: var(--color-bg);
+  box-shadow: inset 0 0 0 1px var(--color-rule);
+  color: var(--color-ink-3);
+}
+
+.lab-chat__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-xs);
+}
+
+.lab-chat__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lab-chat__key {
+  width: 14px;
+  height: 14px;
+}
+
+.lab-chat__unit {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-xs);
+  line-height: 1.7;
+}
+
+/* 留出最长读数的行数，拖动滑块时下面的正文不上下跳 */
+.lab-chat__readout {
+  min-height: calc(1.8em * 3);
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 520px) {
+  .lab-chat {
+    --cell: 16px;
+  }
+
+  .lab-chat__block {
+    font-size: 10px;
+  }
+
+  .lab-chat__readout {
+    min-height: calc(1.8em * 5);
+  }
+}

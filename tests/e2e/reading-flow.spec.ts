@@ -563,3 +563,106 @@ test.describe('三个家族', () => {
     await expect(readout).toContainText('解码器先写记号 “<X>”');
   });
 });
+
+test.describe('为什么今天的大模型几乎都只用解码器', () => {
+  const PAGE = '/learn/03-modern-architecture/why-decoder-only/';
+
+  test('上下文学习：少样本列出 3 个例子、另有 97 个；零样本没有例子；130 亿参数做加法，单样本比少样本还高', async ({
+    page,
+  }) => {
+    await page.goto(PAGE);
+    const figure = page.locator('.lab-icl');
+    const head = figure.locator('.lab-icl__prompt-head');
+    const text = figure.locator('.lab-icl__text');
+    const readout = figure.locator('.lab-icl__readout');
+    await expect(head).toHaveText('提示：100 个例子');
+    await expect(text).toContainText('……另有 97 个例子');
+    await expect(readout).toContainText('例子从 0 个加到 100 个，正确率高了 58.9 个百分点');
+    const shots = figure.getByRole('group', { name: '提示里放几个例子' });
+    await (await hydrated(shots.getByRole('button', { name: '零样本' }))).click();
+    await expect(head).toHaveText('提示：没有例子');
+    await expect(text).not.toContainText('succession');
+    await expect(text).toContainText('r e!c.i p r o.c a/l =');
+    // 两位数加法没有任务说明，问句本身说明要做什么
+    const tasks = figure.getByRole('group', { name: '选一项任务' });
+    await tasks.getByRole('button', { name: '两位数加法' }).click();
+    await expect(text).toContainText('Q: What is 98 plus 45?');
+    await expect(figure.locator('.lab-icl__note')).toContainText('提示里只有问句');
+    await shots.getByRole('button', { name: '单样本' }).click();
+    await expect(head).toHaveText('提示：1 个例子');
+    const slider = figure.getByRole('slider', { name: '模型大小' });
+    await slider.focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(readout).toContainText('130 亿个参数');
+    await expect(readout).toContainText('这里单样本比少样本还高');
+    // 最小的模型去掉符号：三种提示都不到 1%
+    await tasks.getByRole('button', { name: '去掉单词里的符号' }).click();
+    await slider.focus();
+    await page.keyboard.press('Home');
+    await expect(readout).toContainText('1.25 亿个参数');
+    await expect(readout).toContainText('三种提示都不到 1%');
+  });
+
+  test('零样本对照：只做预训练时只用解码器、预测下一个词最好；再做多任务微调，最好的换成编码器加解码器、猜遮住的片段', async ({
+    page,
+  }) => {
+    await page.goto(PAGE);
+    const figure = page.locator('.lab-zs');
+    const best = figure.locator('td.lab-zs__cell[data-best]');
+    // has 里的定位器相对每一行去找，所以只写格子本身的选择器
+    const bestRow = figure
+      .locator('tbody tr', { has: page.locator('td.lab-zs__cell[data-best]') })
+      .locator('th');
+    const readout = figure.locator('.lab-zs__readout');
+    await expect(best).toHaveCount(1);
+    await expect(best).toContainText('44.2');
+    await expect(bestRow).toHaveText('只用解码器');
+    await expect(figure.locator('.lab-zs__untested')).toHaveCount(3);
+    const stages = figure.getByRole('group', { name: '考之前做到哪一步' });
+    await (await hydrated(stages.getByRole('button', { name: '再做多任务微调' }))).click();
+    await expect(best).toContainText('51.3');
+    await expect(bestRow).toHaveText('编码器加解码器');
+    await expect(readout).toContainText('编码器加解码器、猜遮住的片段最好，51.3 分');
+    await expect(figure.locator('.lab-zs__untested')).toHaveCount(0);
+    const benchmarks = figure.getByRole('group', { name: '用哪一套评测' });
+    await benchmarks.getByRole('button', { name: 'T0-Eval' }).click();
+    await expect(best).toContainText('60.6');
+    await expect(readout).toContainText('随机猜是 41.7 分');
+    await stages.getByRole('button', { name: '只做预训练' }).click();
+    await expect(readout).toContainText('这一步这套评测分不出高下');
+  });
+
+  test('多轮对话：第 8 轮只用解码器取用前面 14 段，编码器加解码器全部重算，总量 8 份对 18 份；按单轮计算量配，第 1 轮打平', async ({
+    page,
+  }) => {
+    await page.goto(PAGE);
+    const figure = page.locator('.lab-chat');
+    const readout = figure.locator('.lab-chat__readout');
+    await expect(readout).toContainText('聊到第 6 轮');
+    const slider = figure.getByRole('slider', { name: '聊到第几轮' });
+    await (await hydrated(slider)).focus();
+    await page.keyboard.press('End');
+    await expect(readout).toContainText(
+      '只用解码器一共算了 8 份，编码器加解码器算了 18 份，是它的 2.25 倍',
+    );
+    await expect(
+      figure.getByRole('img', {
+        name: '每一轮各段话的处理方式。第 8 轮新算 2 段，直接取用 14 段。',
+      }),
+    ).toBeVisible();
+    await expect(
+      figure.getByRole('img', { name: '每一轮各段话的处理方式。第 8 轮新算 2 段，重算 14 段。' }),
+    ).toBeVisible();
+    await expect(figure.locator('.lab-chat__row')).toHaveCount(16);
+    const alignments = figure.getByRole('group', { name: '两种模型怎样配大小' });
+    await alignments.getByRole('button', { name: '单轮计算量一样多' }).click();
+    await expect(readout).toContainText('编码器加解码器算了 36 份，是它的 4.5 倍');
+    await expect(figure.locator('.lab-chat__depth').nth(1)).toHaveText(
+      '编码器 24 层 + 解码器 24 层',
+    );
+    await slider.focus();
+    await page.keyboard.press('Home');
+    await expect(readout).toContainText('两边正好一样多');
+    await expect(figure.locator('.lab-chat__row')).toHaveCount(2);
+  });
+});

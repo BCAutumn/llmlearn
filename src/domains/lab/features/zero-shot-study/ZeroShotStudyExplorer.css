@@ -1,0 +1,116 @@
+.lab-zs {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.lab-zs__controls {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/*
+ * 表格沿用正文表格的细横线。正文表格把第二列起右对齐（数字列），这里改成左对齐，条才能从同一处起头；
+ * 选择器要比 “.prose td:not(:first-child)” 更具体才盖得住，所以前面加上 .lab-zs
+ */
+.lab-zs__table {
+  table-layout: fixed;
+}
+
+.lab-zs .lab-zs__table th:first-child {
+  width: 8.5em;
+}
+
+.lab-zs .lab-zs__table th:not(:first-child),
+.lab-zs .lab-zs__table td.lab-zs__cell {
+  text-align: left;
+}
+
+/* 列头和格子里的分数左边留一样的空，上下对齐 */
+.lab-zs .lab-zs__table thead th:not(:first-child) {
+  padding-left: 0.6em;
+}
+
+/* 行头是 th，浏览器默认居中，改成和列头一样靠左 */
+.lab-zs .lab-zs__table tbody th {
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.lab-zs .lab-zs__table td.lab-zs__cell {
+  padding: 0.55em 0.6em;
+  vertical-align: middle;
+}
+
+/* 最好的一格：粗墨框。只靠框和“最好”两个字标出，不靠颜色 */
+.lab-zs__cell[data-best] {
+  box-shadow: inset 0 0 0 2px var(--color-ink);
+}
+
+.lab-zs__score {
+  display: grid;
+  gap: 4px;
+}
+
+.lab-zs__value {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-zs__badge {
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.lab-zs__track {
+  display: block;
+  height: 10px;
+  background: var(--color-surface);
+  border-radius: 0 var(--radius-s) var(--radius-s) 0;
+  overflow: hidden;
+}
+
+.lab-zs__fill {
+  display: block;
+  height: 100%;
+  background: var(--color-ink);
+  border-radius: 0 var(--radius-s) var(--radius-s) 0;
+  transition: width 0.2s var(--ease);
+}
+
+.lab-zs__untested {
+  color: var(--color-ink-3);
+  font-size: var(--text-xs);
+}
+
+.lab-zs__legend {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-xs);
+  line-height: 1.7;
+}
+
+/* 留出最长读数的行数，切换时下面的正文不上下跳 */
+.lab-zs__readout {
+  min-height: calc(1.8em * 3);
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 520px) {
+  .lab-zs .lab-zs__table th:first-child {
+    width: 7.6em;
+  }
+
+  .lab-zs__readout {
+    min-height: calc(1.8em * 5);
+  }
+}

@@ -1,0 +1,15 @@
+name: 提示
+en: prompt
+aliases: [提示词]
+summary: 交给语言模型的开头一段文字，模型从它往下接着写。想让模型做一件事，就把这件事写成提示。
+body: |
+  只用[[decoder]]的[[language-model]]做的事就是接着往下写，所以要它翻译、做题、回答问题，都把任务写成一段文字的开头：先是任务说明，再是几个做好的例子，最后是要它答的题。GPT-3 论文图 2.1 的例子先写 Translate English to French:，再列几行“英文 => 法文”，最后留下 cheese =>，等模型写出法文。
+
+  提示里放几个例子，分别叫零样本、单样本和少样本，见[[in-context-learning]]。
+prerequisites: [language-model, token]
+related: [in-context-learning]
+introducedIn: 03-modern-architecture/why-decoder-only
+sources:
+  - title: Language Models are Few-Shot Learners
+    url: https://arxiv.org/abs/2005.14165
+    locator: §2 图 2.1

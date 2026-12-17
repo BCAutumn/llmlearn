@@ -17,6 +17,7 @@ const PAGES = [
   '/learn/02-attention/results-and-ablations/',
   '/learn/03-modern-architecture/',
   '/learn/03-modern-architecture/three-families/',
+  '/learn/03-modern-architecture/why-decoder-only/',
   '/concepts/',
   '/concepts/softmax/',
   '/learn/05-pretraining/',

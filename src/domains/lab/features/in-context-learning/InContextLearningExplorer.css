@@ -1,0 +1,76 @@
+.lab-icl {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.lab-icl__controls {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.lab-icl__prompt {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.lab-icl__prompt-head {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-xs);
+}
+
+/* 提示照原样用等宽字排：插进单词里的空格和标点都是题目的一部分，不能被合并或挪动 */
+.lab-icl__text {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-m);
+  background: var(--color-surface);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.lab-icl__line {
+  display: block;
+}
+
+.lab-icl__line--omitted {
+  color: var(--color-ink-3);
+  font-family: var(--font-sans);
+}
+
+/* 要模型接着写的部分：虚线框，表示提示里没有这几个字 */
+.lab-icl__answer {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1.5px dashed var(--color-ink-2);
+  border-radius: var(--radius-s);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.lab-icl__note {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-xs);
+  line-height: 1.7;
+}
+
+/* 留出最长读数的行数，拖动滑块时下面的正文不上下跳 */
+.lab-icl__readout {
+  min-height: calc(1.8em * 3);
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 520px) {
+  .lab-icl__readout {
+    min-height: calc(1.8em * 5);
+  }
+}

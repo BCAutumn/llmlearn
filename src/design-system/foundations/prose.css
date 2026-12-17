@@ -100,6 +100,15 @@
   border-radius: var(--radius-s);
 }
 
+/*
+ * 行内代码是一段要原样读的字符串。在空格处折行，断处的空格就看不见了，
+ * 读者分不清那里原本有没有空格，所以不折行。正文里的行内代码都很短，窄屏也放得下；
+ * 万一太长，端到端测试的横向滚动检查会报出来。代码块（pre 里的 code）要保留换行，不在此列
+ */
+.prose :not(pre) > code {
+  white-space: nowrap;
+}
+
 .prose blockquote {
   padding-left: var(--space-4);
   border-left: 2px solid var(--color-ink);

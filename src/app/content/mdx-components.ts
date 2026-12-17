@@ -30,6 +30,9 @@ import OutputLayer from '../../domains/lab/features/output-layer/OutputLayer.ast
 import PositionClock from '../../domains/lab/features/position-clock/PositionClock.astro';
 import PositionHeatmap from '../../domains/lab/features/position-heatmap/PositionHeatmap.astro';
 import PretrainingTasks from '../../domains/lab/features/pretraining-tasks/PretrainingTasks.astro';
+import InContextLearning from '../../domains/lab/features/in-context-learning/InContextLearning.astro';
+import ZeroShotStudy from '../../domains/lab/features/zero-shot-study/ZeroShotStudy.astro';
+import ChatReuse from '../../domains/lab/features/chat-reuse/ChatReuse.astro';
 import QkvScores from '../../domains/lab/features/qkv-scores/QkvScores.astro';
 import ReluFolds from '../../domains/lab/features/relu-folds/ReluFolds.astro';
 import ResidualStack from '../../domains/lab/features/residual-stack/ResidualStack.astro';
@@ -78,4 +81,7 @@ export const mdxComponents = {
   Ablations,
   MaskPatterns,
   PretrainingTasks,
+  InContextLearning,
+  ZeroShotStudy,
+  ChatReuse,
 };
