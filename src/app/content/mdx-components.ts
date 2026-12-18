@@ -33,6 +33,9 @@ import PretrainingTasks from '../../domains/lab/features/pretraining-tasks/Pretr
 import InContextLearning from '../../domains/lab/features/in-context-learning/InContextLearning.astro';
 import ZeroShotStudy from '../../domains/lab/features/zero-shot-study/ZeroShotStudy.astro';
 import ChatReuse from '../../domains/lab/features/chat-reuse/ChatReuse.astro';
+import RopeRotation from '../../domains/lab/features/rope-rotation/RopeRotation.astro';
+import RopeDecay from '../../domains/lab/features/rope-decay/RopeDecay.astro';
+import ContextExtension from '../../domains/lab/features/context-extension/ContextExtension.astro';
 import QkvScores from '../../domains/lab/features/qkv-scores/QkvScores.astro';
 import ReluFolds from '../../domains/lab/features/relu-folds/ReluFolds.astro';
 import ResidualStack from '../../domains/lab/features/residual-stack/ResidualStack.astro';
@@ -84,4 +87,7 @@ export const mdxComponents = {
   InContextLearning,
   ZeroShotStudy,
   ChatReuse,
+  RopeRotation,
+  RopeDecay,
+  ContextExtension,
 };

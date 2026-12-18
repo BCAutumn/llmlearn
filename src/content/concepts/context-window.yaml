@@ -1,0 +1,24 @@
+name: 上下文窗口
+en: Context Window
+aliases: [上下文长度]
+summary: 模型一次最多能读进去多少个词元。LLaMA 是 2048 个，Llama 2 是 4096 个，Llama 3 最大的 405B 模型是 128K 个。
+body: |
+  用[[rotary-position-embedding]]的模型，直接读比训练时更长的文本，[[perplexity|困惑度]]会冲到 1000 以上。改一改转速，再用长文本微调，就能把窗口扩大：位置插值微调 1000 步以内，把 LLaMA 的窗口从 2048 扩到了 32768；Code Llama 把底数调到 1000000，用 16384 个词元的文本微调，在长达 100000 个词元的文本上表现稳定。
+
+  窗口变长，不等于里面的内容都用得好。Liu 等人（2023）发现，答案放在输入的开头或结尾时，模型答得最好；放在中间时，成绩明显下降。
+prerequisites: [token]
+related: [rotary-position-embedding, perplexity]
+introducedIn: 03-modern-architecture/rope-and-long-context
+sources:
+  - title: Extending Context Window of Large Language Models via Positional Interpolation
+    url: https://arxiv.org/abs/2306.15595
+    locator: §1；§2.2
+  - title: 'Code Llama: Open Foundation Models for Code'
+    url: https://arxiv.org/abs/2308.12950
+    locator: §2.4
+  - title: The Llama 3 Herd of Models
+    url: https://arxiv.org/abs/2407.21783
+    locator: §1；§3.4.2
+  - title: 'Lost in the Middle: How Language Models Use Long Contexts'
+    url: https://arxiv.org/abs/2307.03172
+    locator: 摘要

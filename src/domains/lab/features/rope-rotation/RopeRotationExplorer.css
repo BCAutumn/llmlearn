@@ -1,0 +1,89 @@
+.lab-rope {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.lab-rope__controls {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.lab-rope__body {
+  display: grid;
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.lab-rope__side {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* 词向量本身：虚线，和带上位置之后的实线箭头区分开 */
+.lab-rope__word-line {
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.lab-rope__word[data-role='q'] .lab-rope__word-line,
+.lab-rope__word[data-role='q'] .lab-rope__shift {
+  stroke: var(--ink-q);
+}
+
+.lab-rope__word[data-role='k'] .lab-rope__word-line,
+.lab-rope__word[data-role='k'] .lab-rope__shift {
+  stroke: var(--ink-k);
+}
+
+.lab-rope__word[data-role='q'] .lab-rope__word-dot,
+.lab-rope__word[data-role='q'] .lab-rope__word-name {
+  fill: var(--ink-q);
+}
+
+.lab-rope__word[data-role='k'] .lab-rope__word-dot,
+.lab-rope__word[data-role='k'] .lab-rope__word-name {
+  fill: var(--ink-k);
+}
+
+/* 加在输入上时，从词向量的尖到最终箭头的尖：这一段就是长度为 1 的位置编码 */
+.lab-rope__shift {
+  stroke-width: 1.5;
+  opacity: 0.7;
+}
+
+.lab-rope__word-name {
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.lab-rope__arc {
+  fill: none;
+  stroke: var(--color-ink-2);
+  stroke-width: 1.5;
+}
+
+.lab-rope__angle {
+  font-size: var(--text-xs);
+  fill: var(--color-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-rope__readout {
+  min-height: 5.4em;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+  .lab-rope__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lab-rope__body > svg {
+    max-width: 360px;
+    justify-self: center;
+  }
+}

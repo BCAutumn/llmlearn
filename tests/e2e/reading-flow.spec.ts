@@ -666,3 +666,109 @@ test.describe('为什么今天的大模型几乎都只用解码器', () => {
     await expect(figure.locator('.lab-chat__row')).toHaveCount(2);
   });
 });
+
+test.describe('旋转位置编码与长上下文', () => {
+  const PAGE = '/learn/03-modern-architecture/rope-and-long-context/';
+
+  test('点“旋转位置编码”打开概念卡', async ({ page }) => {
+    await page.goto(PAGE);
+    await conceptPanelReady(page);
+    await page.locator('.prose a.term', { hasText: '旋转位置编码' }).first().click();
+    const panel = page.getByRole('dialog', { name: '概念卡' });
+    await expect(panel.getByRole('heading', { name: '旋转位置编码' })).toBeVisible();
+    await expect(panel).toContainText('打分只看两个词隔了几步');
+  });
+
+  test('转查询和键：两个词一起往后挪，夹角和分数不变；加在输入上，分数拆成四项，跟着位置变', async ({
+    page,
+  }) => {
+    await page.goto(PAGE);
+    const figure = page.locator('.lab-rope');
+    const readout = figure.locator('.lab-rope__readout');
+    await expect(readout).toContainText('查询比键多转 1 弧度，夹角 20°，分数 4.69');
+    const position = figure.getByRole('slider', { name: '“狗”的位置' });
+    await (await hydrated(position)).focus();
+    await page.keyboard.press('End');
+    await expect(readout).toContainText('“狗”在第 16 位');
+    await expect(readout).toContainText('夹角 20°，分数 4.69');
+    const schemes = figure.getByRole('group', { name: '位置信息怎么放' });
+    await schemes.getByRole('button', { name: '加在输入上（2.6 节）' }).click();
+    await expect(readout).toContainText(
+      '分数 1.50 = 4.00（词·词） − 1.53（“咬”·第 16 位） − 1.51（第 17 位·“狗”） + 0.54（位置·位置）',
+    );
+    await position.focus();
+    await page.keyboard.press('Home');
+    await expect(readout).toContainText('第 0 位的位置编码');
+    await expect(readout).not.toContainText('分数 1.50');
+    await schemes.getByRole('button', { name: '转查询和键（旋转位置编码）' }).click();
+    const gap = figure.getByRole('slider', { name: '“咬”晚几步' });
+    await gap.focus();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await expect(readout).toContainText('查询比键多转 3 弧度，夹角 135°，分数 −3.54');
+    await expect(figure.locator('.lab-rope__angle')).toHaveText('135°');
+  });
+
+  test('远程衰减：底数 10000 隔 100 步剩 48%、隔 1000 步剩 16%；底数 500000 隔 1000 步还剩 49%', async ({
+    page,
+  }) => {
+    await page.goto(PAGE);
+    const figure = page.locator('.lab-decay');
+    const readout = figure.locator('.lab-decay__readout');
+    await expect(readout).toContainText('底数 10000，相隔 100 步：前 20 根指针已经转满一圈');
+    await expect(readout).toContainText('分数是相隔 0 步时的 48%');
+    const slider = figure.getByRole('slider', { name: '相隔几步' });
+    await (await hydrated(slider)).focus();
+    // 距离按 100、200、500、1000 递增
+    for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
+    await expect(readout).toContainText('分数是相隔 0 步时的 16%');
+    await expect(
+      figure.getByRole('img', { name: '64 根指针在相隔 1000 步时各自多转的角度' }),
+    ).toBeVisible();
+    const bases = figure.getByRole('group', { name: '底数' });
+    await bases.getByRole('button', { name: '底数 500000（Llama 3）' }).click();
+    await expect(readout).toContainText('底数 500000，相隔 1000 步');
+    await expect(readout).toContainText('分数是相隔 0 步时的 49%');
+    await bases.getByRole('button', { name: '底数 10000（RoFormer、LLaMA）' }).click();
+    await slider.focus();
+    await page.keyboard.press('End');
+    await expect(readout).toContainText('相隔 30000 步');
+    await expect(readout).toContainText('分数成了负数');
+  });
+
+  test('扩展上下文：不改时 23 根指针转到没见过的角度，调大底数还剩 22 根，位置插值和 YaRN 一根都没有；点表盘选指针', async ({
+    page,
+  }) => {
+    await page.goto(PAGE);
+    const figure = page.locator('.lab-ext');
+    const readout = figure.locator('.lab-ext__readout');
+    const pointer = figure.locator('.lab-ext__pointer');
+    await expect(readout).toContainText('不改，读 8192 个词元：23 根指针要转到训练时没见过的角度');
+    await expect(pointer).toContainText('第 50 根指针：转一圈要 8379 步');
+    await expect(pointer).toContainText('其中 264° 训练时没见过');
+    const methods = figure.getByRole('group', { name: '办法' });
+    await (await hydrated(methods.getByRole('button', { name: '位置插值' }))).click();
+    await expect(readout).toContainText(
+      '没有指针转到训练时没见过的角度；最快的一根指针每步只转 0.250 弧度',
+    );
+    await methods.getByRole('button', { name: '调大底数' }).click();
+    await expect(readout).toContainText('底数从 10000 调到 40890），读 8192 个词元：22 根指针');
+    await expect(pointer).toContainText('其中 29° 训练时没见过');
+    await methods.getByRole('button', { name: 'YaRN' }).click();
+    await expect(readout).toContainText(
+      'YaRN，读 8192 个词元：没有指针转到训练时没见过的角度；最快的一根指针每步仍转 1 弧度',
+    );
+    // 点最后一个表盘，选中转得最慢的第 63 根
+    await figure.locator('.lab-dials__dial').nth(63).click();
+    await expect(pointer).toContainText('第 63 根指针：转一圈要 54410 步');
+    await expect(figure.getByRole('slider', { name: '选一根指针' })).toHaveValue('63');
+    const targets = figure.getByRole('group', { name: '要读多长' });
+    await targets.getByRole('button', { name: '32768（16 倍）' }).click();
+    await expect(pointer).toContainText(
+      '转速变成原来的 0.063，读到 32768 个词元要转到 14°，都在见过的范围里',
+    );
+    await methods.getByRole('button', { name: '不改' }).click();
+    await expect(readout).toContainText('不改，读 32768 个词元：23 根指针');
+    await expect(pointer).toContainText('要转到 217°，其中 203° 训练时没见过');
+  });
+});

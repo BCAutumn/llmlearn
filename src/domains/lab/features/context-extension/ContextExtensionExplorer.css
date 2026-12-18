@@ -1,0 +1,71 @@
+.lab-ext {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.lab-ext__controls {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.lab-ext__row {
+  display: grid;
+  grid-template-columns: 5em minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.lab-ext__name {
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+}
+
+.lab-ext__body {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.lab-ext__dials {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.lab-ext__side {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.lab-ext__pointer {
+  min-height: 5.4em;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  color: var(--color-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-ext__readout {
+  min-height: 3.6em;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+  .lab-ext__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lab-ext__dials {
+    justify-items: center;
+  }
+
+  .lab-ext__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+}

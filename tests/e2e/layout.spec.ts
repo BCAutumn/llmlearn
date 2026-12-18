@@ -18,6 +18,7 @@ const PAGES = [
   '/learn/03-modern-architecture/',
   '/learn/03-modern-architecture/three-families/',
   '/learn/03-modern-architecture/why-decoder-only/',
+  '/learn/03-modern-architecture/rope-and-long-context/',
   '/concepts/',
   '/concepts/softmax/',
   '/learn/05-pretraining/',
