@@ -24,7 +24,8 @@ const PAGES = [
   '/learn/05-pretraining/',
 ];
 
-for (const width of [390, 768, 1024, 1280, 1440]) {
+// 360px 是最常见的安卓手机宽度，390px 是常见的 iPhone 宽度
+for (const width of [360, 390, 768, 1024, 1280, 1440]) {
   test(`宽度 ${width}px 时所有页面都没有横向滚动`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     for (const path of PAGES) {
@@ -36,6 +37,24 @@ for (const width of [390, 768, 1024, 1280, 1440]) {
     }
   });
 }
+
+test('表格比正文栏宽时只在自己的框里左右滑动，整页不跟着横向滚动', async ({ page }) => {
+  await page.goto('/learn/02-attention/positional-encoding/');
+  // 2.6 的位置编码表有 9 列，是目前最宽的一张表
+  const box = page.locator('.table-scroll').first();
+  const hiddenWidth = () => box.evaluate((el) => el.scrollWidth - el.clientWidth);
+  const pageOverflow = () =>
+    page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+
+  // 360px 宽时正好放得下，不用滑动
+  await page.setViewportSize({ width: 360, height: 800 });
+  expect(await hiddenWidth()).toBeLessThanOrEqual(0);
+
+  // 再窄就放不下了：表格在框里滑动，页面本身不横向滚动
+  await page.setViewportSize({ width: 320, height: 800 });
+  expect(await hiddenWidth()).toBeGreaterThan(0);
+  expect(await pageOverflow()).toBeLessThanOrEqual(0);
+});
 
 test('所有请求都发往本站，且页面没有脚本错误', async ({ page, baseURL }) => {
   const foreign: string[] = [];

@@ -8,6 +8,7 @@ import { ChoiceDemo, PlaneDemo, SliderDemo, ToggleDemo } from '../app/kit/KitDem
 import Callout from '../design-system/components/Callout.astro';
 import Figure from '../design-system/components/Figure.astro';
 import Sidenote from '../design-system/components/Sidenote.astro';
+import Table from '../design-system/components/Table.astro';
 import { LinePlot } from '../design-system/viz/LinePlot';
 import { sampleFunction } from '../design-system/viz/plot-scale';
 import { Button } from '../design-system/controls/Button';
@@ -46,6 +47,23 @@ const heat = [
 const signed = [
   [0.9, -0.4, 0],
   [-1, 0.2, 0.6],
+];
+
+// 表格样例：一列行名加十列两位小数。手机上比正文栏宽，能看到表格在框里滑动、边缘有阴影
+const tableColumns = ['x₁', 'x₂', 'x₃', 'x₄', 'x₅', 'x₆', 'x₇', 'x₈', 'x₉', 'x₁₀'];
+const tableRows = [
+  {
+    name: '甲',
+    values: ['0.12', '−0.40', '1.00', '0.98', '−0.31', '0.43', '0.90', '0.04', '−0.95', '0.27'],
+  },
+  {
+    name: '乙',
+    values: ['0.84', '0.54', '−0.42', '0.20', '0.01', '−0.77', '0.66', '1.00', '0.35', '−0.08'],
+  },
+  {
+    name: '丙',
+    values: ['−0.50', '0.07', '0.33', '−0.61', '0.88', '0.15', '−0.24', '0.71', '0.02', '0.49'],
+  },
 ];
 
 // 曲线图样例：主曲线 y = x²，对照曲线 y = x
@@ -145,6 +163,33 @@ const plotReference = sampleFunction((x) => x, 0, 2, 2);
             heat="diverging"
           />
         </Figure>
+        <div class="prose">
+          <Table>
+            <thead>
+              <tr>
+                <th>行名</th>
+                {tableColumns.map((column) => (
+                  <th>{column}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {tableRows.map((row) => (
+                <tr>
+                  <td>{row.name}</td>
+                  {row.values.map((value) => (
+                    <td>{value}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+        </div>
+        <p class="note">
+          正文表格：只用细横线；数字列右对齐、用等宽数字，文字列在 Markdown 分隔行写{' '}
+          <code>:---</code>
+          改为左对齐。表格比正文栏宽时只在框里左右滑动，被裁掉的一侧边缘有浅灰阴影（用手机看这张表）。
+        </p>
       </div>
     </section>
 

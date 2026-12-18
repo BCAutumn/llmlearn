@@ -5,6 +5,7 @@
 import Callout from '../../design-system/components/Callout.astro';
 import Figure from '../../design-system/components/Figure.astro';
 import Sidenote from '../../design-system/components/Sidenote.astro';
+import Table from '../../design-system/components/Table.astro';
 import Quiz from '../../domains/curriculum/features/quiz/Quiz.astro';
 import AttentionKinds from '../../domains/lab/features/attention-kinds/AttentionKinds.astro';
 import AttentionSteps from '../../domains/lab/features/attention-steps/AttentionSteps.astro';
@@ -47,6 +48,8 @@ import TransformerOverview from '../../domains/lab/features/transformer-overview
 import WordSpace from '../../domains/lab/features/word-space/WordSpace.astro';
 
 export const mdxComponents = {
+  // Markdown 写的表格也经过这里，换成外面带横向滑动框的版本；作者的写法不变
+  table: Table,
   Callout,
   Figure,
   Sidenote,

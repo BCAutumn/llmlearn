@@ -155,6 +155,49 @@
   }
 }
 
+/*
+ * 表格的外框（components/Table.astro，Markdown 写的表格都会套上）。多列的数字表在窄屏上
+ * 可能比正文栏宽，这时只让表格在框里左右滑动，整页不跟着横向滚动。
+ *
+ * 能滑动时，被裁掉的那一侧边缘有一道浅灰阴影，提示还有列。后两层背景是阴影，贴着框的左右边，
+ * 不随内容动；前两层是底色“盖子”，贴着表格的两端，随内容滑动（local）。滑到哪一端，
+ * 那一端的盖子就盖住阴影；表格不比框宽时，两侧都盖住。盖子用的是页面底色，
+ * 所以表格不要放进有底色的容器里。
+ * 阴影上下各让出 1px：框的上边不在整像素上、表格又能滑动时，浏览器把滑动的内容和框本身
+ * 对齐到像素的方式不同，盖子可能比阴影低一个物理像素，框顶就露出一条细线。
+ */
+.prose .table-scroll {
+  --table-shade: color-mix(in oklab, var(--color-ink) 16%, transparent);
+
+  margin: 0 0 1.05em;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background:
+    linear-gradient(to right, var(--color-bg) 50%, transparent) left / 2em 100% no-repeat local,
+    linear-gradient(to left, var(--color-bg) 50%, transparent) right / 2em 100% no-repeat local,
+    linear-gradient(to right, var(--table-shade), transparent) left center / 0.75em calc(100% - 2px)
+      no-repeat,
+    linear-gradient(to left, var(--table-shade), transparent) right center / 0.75em calc(100% - 2px)
+      no-repeat;
+}
+
+/* 段后距挪到了外框上。留在表格上的话，框会把这段空白也包进去，阴影跟着伸到表格下面 */
+.prose .table-scroll > table {
+  margin: 0;
+}
+
+/* 窄屏上列间距收紧一些：9 列两位小数的数字表，在 360px 宽的手机上也不用滑动 */
+@media (max-width: 600px) {
+  .prose .table-scroll :is(th, td) {
+    padding-right: 0.6em;
+  }
+}
+
+/* 最后一列贴齐横线的右端，和第一列贴齐左端对称；也免得表格只因为这点空白在窄屏上要滑动 */
+.prose .table-scroll :is(th, td):last-child {
+  padding-right: 0;
+}
+
 /* 公式：行间公式过宽时只在自身范围内横向滚动 */
 .prose .katex {
   font-size: 1.06em;
