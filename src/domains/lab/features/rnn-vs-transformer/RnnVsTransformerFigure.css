@@ -1,0 +1,61 @@
+.lab-rvt {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  display: block;
+  margin-inline: auto;
+}
+
+.lab-rvt__title {
+  font-size: 13px;
+  font-weight: 650;
+  fill: var(--color-ink);
+}
+
+.lab-rvt__box {
+  fill: var(--color-bg);
+  stroke: var(--color-ink-2);
+  stroke-width: 1.25;
+}
+
+.lab-rvt__box--emph {
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+}
+
+.lab-rvt__token {
+  font-size: 12px;
+  font-weight: 550;
+  fill: var(--color-ink);
+}
+
+.lab-rvt__seq {
+  stroke: var(--color-ink-2);
+  stroke-width: 1.5;
+}
+
+.lab-rvt__head {
+  fill: var(--color-ink-2);
+}
+
+.lab-rvt__divider {
+  stroke: var(--color-rule);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+
+.lab-rvt__arc {
+  fill: none;
+  stroke: var(--color-rule);
+  stroke-width: 1.2;
+}
+
+.lab-rvt__arc--emph {
+  stroke: var(--color-ink);
+  stroke-width: 1.8;
+}
+
+.lab-rvt__note {
+  font-size: 11.5px;
+  fill: var(--color-ink-2);
+}

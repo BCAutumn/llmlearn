@@ -7,6 +7,7 @@ body: |
   和此前的[[recurrent-neural-network]]相比，它不需要按顺序一个词一个词地算，能充分利用 GPU 的并行能力，而且结构可以一直“放大”下去。GPT 里的 T 就是 Transformer。
 prerequisites: [attention]
 related: [recurrent-neural-network, encoder, decoder]
+introducedIn: 02-attention/why-this-paper
 sources:
   - title: Attention Is All You Need
     url: https://arxiv.org/abs/1706.03762

@@ -46,6 +46,7 @@ import ParamBreakdown from '../../domains/lab/features/param-breakdown/ParamBrea
 import ModelSizer from '../../domains/lab/features/model-sizer/ModelSizer.astro';
 import QkvScores from '../../domains/lab/features/qkv-scores/QkvScores.astro';
 import ReluFolds from '../../domains/lab/features/relu-folds/ReluFolds.astro';
+import RnnVsTransformer from '../../domains/lab/features/rnn-vs-transformer/RnnVsTransformer.astro';
 import ResidualStack from '../../domains/lab/features/residual-stack/ResidualStack.astro';
 import ScalingSpread from '../../domains/lab/features/scaling-spread/ScalingSpread.astro';
 import SoftLookup from '../../domains/lab/features/soft-lookup/SoftLookup.astro';
@@ -78,6 +79,7 @@ export const mdxComponents = {
   EncoderLayer,
   FeedForward,
   ReluFolds,
+  RnnVsTransformer,
   ResidualStack,
   LayerNorm,
   TransformerOverview,

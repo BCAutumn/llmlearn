@@ -10,7 +10,7 @@ import './LayerNormExplorer.css';
 const isVector = (key: string): key is VectorKey => VECTORS.some((v) => v.key === key);
 // 读数不随状态变化：它只提示读者该拖哪两个滑块、该盯哪一行
 const READOUT =
-  '拖动“整体放大”和“整体平移”：输入、μ、σ 都跟着变，(x − μ) ÷ σ 那一行却一动不动，因为放大和平移被“减去平均值、除以标准差”抵消了。γ 和 β 再把这一行调成模型需要的标准差和平均值。';
+  '拖动“整体放大”和“整体平移”：输入、μ、σ 都跟着变，(x − μ) ÷ σ 那一行却一动不动，因为正倍数的放大和平移被“减去平均值、除以标准差”抵消了。在这个示意图里，标量 γ 和 β 再把这一行调成需要的标准差和平均值（真实模型中每一维各有自己的 γ 和 β）。';
 // 放大 100 倍后数会变成三位数，小数位跟着减少，手机上格子才放得下
 const digitsFor = (values: readonly number[]) => {
   const largest = Math.max(...values.map((v) => Math.abs(v)));

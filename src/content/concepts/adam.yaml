@@ -3,7 +3,7 @@ en: Adam
 aliases: [Adam 优化器]
 summary: 一种梯度下降的改进：给每个参数各算一个自适应的步长，梯度一直大的参数步子小，梯度一直小的参数步子大。
 body: |
-  Adam 对每个参数维护两个滑动平均：梯度的平均 $m$ 和梯度平方的平均 $v$，修正从 0 起步造成的偏小后，按 $w \leftarrow w - \alpha\, \hat{m}/(\sqrt{\hat{v}} + \epsilon)$ 更新。每一步的步长大致不超过 $\alpha$。
+  Adam 对每个参数维护两个滑动平均：梯度的平均 $m$（衰减系数 $\beta_1$）和梯度平方的平均 $v$（衰减系数 $\beta_2$），修正从 0 起步造成的偏小后，按 $w \leftarrow w - \alpha\, \hat{m}/(\sqrt{\hat{v}} + \epsilon)$ 更新，其中 $\alpha$ 是学习率、$\epsilon$ 是防止除以 0 的极小正数。每一步的步长大致不超过 $\alpha$。
 
   名字来自 adaptive moment estimation。Transformer 论文用它训练，取 $\beta_1 = 0.9$、$\beta_2 = 0.98$、$\epsilon = 10^{-9}$。
 prerequisites: [gradient-descent, learning-rate]
