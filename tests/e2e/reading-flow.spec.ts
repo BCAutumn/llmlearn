@@ -772,3 +772,93 @@ test.describe('旋转位置编码与长上下文', () => {
     await expect(pointer).toContainText('要转到 217°，其中 203° 训练时没见过');
   });
 });
+
+test.describe('第 3 章 3.4 节：RMSNorm、前置归一化与 SwiGLU', () => {
+  test('LayerNorm 与 RMSNorm 对照：拖动平移后只有 RMSNorm 变化', async ({ page }) => {
+    await page.goto('/learn/03-modern-architecture/rmsnorm-prenorm-and-swiglu/');
+    const presetGroup = page.getByRole('group', { name: '选一个输入向量' });
+    const figure = page.locator('figure', { has: presetGroup });
+    const readout = figure.locator('.lab-normcmp__readout');
+
+    await hydrated(presetGroup.getByRole('button', { name: '正负都有' }));
+    const shiftSlider = figure.getByRole('slider', { name: '整体平移' });
+    await shiftSlider.fill('5');
+    await expect(readout).toContainText('LayerNorm 的输出一动不动');
+    await expect(readout).toContainText('RMSNorm 没有减平均值');
+  });
+
+  test('Post-LN 与 Pre-LN 切换：显示残差主干与末层补一次归一化', async ({ page }) => {
+    await page.goto('/learn/03-modern-architecture/rmsnorm-prenorm-and-swiglu/');
+    const modeGroup = page.getByRole('group', { name: '选择归一化位置' });
+    const figure = page.locator('figure', { has: modeGroup });
+    const readout = figure.locator('.lab-normpos__readout');
+
+    await expect(readout).toContainText('Post-LN（12 层）');
+    await (await hydrated(modeGroup.getByRole('button', { name: 'Pre-LN（现代接法）' }))).click();
+    await expect(readout).toContainText('Pre-LN（12 层）');
+    await expect(readout).toContainText('额外补一次归一化');
+  });
+
+  test('SwiGLU 门控实验：滑块实时更新门控乘法读数', async ({ page }) => {
+    await page.goto('/learn/03-modern-architecture/rmsnorm-prenorm-and-swiglu/');
+    const gateSlider = page.getByRole('slider', { name: '门控输入 x·w' });
+    const figure = page.locator('figure', { has: gateSlider });
+    const readout = figure.locator('.lab-swiglu__readout');
+
+    await hydrated(gateSlider);
+    await gateSlider.fill('2');
+    await expect(readout).toContainText('门打开到');
+  });
+});
+
+test.describe('第 3 章 3.5 节：GQA 与 KV 缓存', () => {
+  test('KV 缓存显存对比：切换模型与并发数更新显存数值', async ({ page }) => {
+    await page.goto('/learn/03-modern-architecture/gqa-and-kv-cache/');
+    const models = page.getByRole('group', { name: '选一个 Llama 3 模型' });
+    const figure = page.locator('figure', { has: models });
+    const readout = figure.locator('.lab-kv__readout');
+
+    await expect(readout).toContainText('Llama 3 70B');
+    await expect(readout).toContainText('40.0 GiB');
+    await (await hydrated(models.getByRole('button', { name: 'Llama 3 405B' }))).click();
+    await expect(readout).toContainText('63.0 GiB');
+    await expect(readout).toContainText('1008 GiB');
+  });
+
+  test('GQA 分组示意：在 MHA、GQA 与 MQA 之间切换', async ({ page }) => {
+    await page.goto('/learn/03-modern-architecture/gqa-and-kv-cache/');
+    const group = page.getByRole('group', { name: '选择注意力头共享方式' });
+    const figure = page.locator('figure', { has: group });
+    const readout = figure.locator('.lab-gqa__readout');
+
+    await (await hydrated(group.getByRole('button', { name: 'MQA（1 组 KV）' }))).click();
+    await expect(readout).toContainText('全部 8 个查询头共用 1 组键和值');
+  });
+});
+
+test.describe('第 3 章 3.6 节：参数都花在哪里', () => {
+  test('真实模型参数账单：切换 1B 到 405B 精确显示总参数与占比', async ({ page }) => {
+    await page.goto('/learn/03-modern-architecture/counting-parameters/');
+    const models = page.getByRole('group', { name: '选一个真实模型' });
+    const figure = page.locator('figure', { has: models });
+    const readout = figure.locator('.lab-pbd__readout');
+
+    await expect(readout).toContainText('8,030,261,248');
+    await (await hydrated(models.getByRole('button', { name: 'Llama 3.2 1B' }))).click();
+    await expect(readout).toContainText('1,235,814,400');
+    await expect(readout).toContainText('21.3%');
+    await models.getByRole('button', { name: 'Llama 3 405B' }).click();
+    await expect(readout).toContainText('405,853,388,800');
+    await expect(readout).toContainText('81.3%');
+  });
+
+  test('模型参数估算器：切换存储精度更新显存需求', async ({ page }) => {
+    await page.goto('/learn/03-modern-architecture/counting-parameters/');
+    const precisions = page.getByRole('group', { name: '权重存储精度' });
+    const figure = page.locator('figure', { has: precisions });
+    const readout = figure.locator('.lab-sizer__readout');
+
+    await (await hydrated(precisions.getByRole('button', { name: 'INT4（0.5B）' }))).click();
+    await expect(readout).toContainText('INT4（0.5B）');
+  });
+});

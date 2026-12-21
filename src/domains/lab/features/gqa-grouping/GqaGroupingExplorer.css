@@ -1,0 +1,80 @@
+.lab-gqa {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.lab-gqa__diagram {
+  padding: var(--space-3) var(--space-2);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.lab-gqa__svg {
+  width: 100%;
+  max-width: 540px;
+  height: auto;
+  display: block;
+  margin-inline: auto;
+}
+
+.lab-gqa__wire {
+  fill: none;
+  stroke: var(--color-ink-3);
+  stroke-width: 1.4;
+}
+
+.lab-gqa__q {
+  fill: var(--color-bg);
+  stroke: var(--ink-q);
+  stroke-width: 1.6;
+}
+
+.lab-gqa__qtext {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 650;
+  fill: var(--ink-q);
+}
+
+.lab-gqa__kvbox {
+  fill: var(--color-bg);
+  stroke: var(--color-rule);
+  stroke-width: 1.25;
+}
+
+.lab-gqa__k {
+  fill: var(--color-bg);
+  stroke: var(--ink-k);
+  stroke-width: 1.5;
+}
+
+.lab-gqa__ktext {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 650;
+  fill: var(--ink-k);
+}
+
+.lab-gqa__v {
+  fill: var(--color-bg);
+  stroke: var(--ink-v);
+  stroke-width: 1.5;
+}
+
+.lab-gqa__vtext {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 650;
+  fill: var(--ink-v);
+}
+
+.lab-gqa__bars {
+  --ds-bars-value-min: 4.8em;
+}
+
+.lab-gqa__readout {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+}

@@ -1,0 +1,128 @@
+.lab-normpos {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.lab-normpos__controls {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.lab-normpos__body {
+  display: grid;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+@media (min-width: 720px) {
+  .lab-normpos__body {
+    grid-template-columns: minmax(220px, 270px) minmax(0, 1fr);
+  }
+}
+
+.lab-normpos__diagram {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-2);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.lab-normpos__svg {
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  display: block;
+}
+
+.lab-normpos__frame {
+  fill: none;
+  stroke: var(--color-rule);
+  stroke-width: 1.25;
+  stroke-dasharray: 4 4;
+}
+
+.lab-normpos__box {
+  fill: var(--color-bg);
+  stroke: var(--color-ink-2);
+  stroke-width: 1.25;
+}
+
+.lab-normpos__box--emph {
+  stroke: var(--color-ink);
+  stroke-width: 1.8;
+}
+
+.lab-normpos__box--dashed {
+  stroke-dasharray: 4 3;
+}
+
+.lab-normpos__line {
+  fill: none;
+  stroke: var(--color-ink-2);
+  stroke-width: 1.25;
+}
+
+.lab-normpos__highway {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 2.25;
+}
+
+.lab-normpos__residual {
+  fill: none;
+  stroke: var(--color-ink-2);
+  stroke-width: 1.25;
+  stroke-dasharray: 4 3;
+}
+
+.lab-normpos__plus {
+  fill: var(--color-bg);
+  stroke: var(--color-ink);
+  stroke-width: 1.25;
+}
+
+.lab-normpos__dot {
+  fill: var(--color-ink);
+}
+
+.lab-normpos__head {
+  fill: var(--color-ink-2);
+}
+
+.lab-normpos__text {
+  font-size: 12px;
+  fill: var(--color-ink);
+  font-weight: 550;
+}
+
+.lab-normpos__tag,
+.lab-normpos__note,
+.lab-normpos__io {
+  font-size: 11px;
+  fill: var(--color-ink-3);
+}
+
+.lab-normpos__chart {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.lab-normpos__metrics {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-normpos__metrics b {
+  font-weight: 650;
+  color: var(--color-ink);
+}
+
+.lab-normpos__readout {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+}

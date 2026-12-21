@@ -37,6 +37,13 @@ import ChatReuse from '../../domains/lab/features/chat-reuse/ChatReuse.astro';
 import RopeRotation from '../../domains/lab/features/rope-rotation/RopeRotation.astro';
 import RopeDecay from '../../domains/lab/features/rope-decay/RopeDecay.astro';
 import ContextExtension from '../../domains/lab/features/context-extension/ContextExtension.astro';
+import NormCompare from '../../domains/lab/features/norm-compare/NormCompare.astro';
+import NormPlacement from '../../domains/lab/features/norm-placement/NormPlacement.astro';
+import SwigluGate from '../../domains/lab/features/swiglu-gate/SwigluGate.astro';
+import GqaGrouping from '../../domains/lab/features/gqa-grouping/GqaGrouping.astro';
+import KvCacheGrowth from '../../domains/lab/features/kv-cache-growth/KvCacheGrowth.astro';
+import ParamBreakdown from '../../domains/lab/features/param-breakdown/ParamBreakdown.astro';
+import ModelSizer from '../../domains/lab/features/model-sizer/ModelSizer.astro';
 import QkvScores from '../../domains/lab/features/qkv-scores/QkvScores.astro';
 import ReluFolds from '../../domains/lab/features/relu-folds/ReluFolds.astro';
 import ResidualStack from '../../domains/lab/features/residual-stack/ResidualStack.astro';
@@ -93,4 +100,11 @@ export const mdxComponents = {
   RopeRotation,
   RopeDecay,
   ContextExtension,
+  NormCompare,
+  NormPlacement,
+  SwigluGate,
+  GqaGrouping,
+  KvCacheGrowth,
+  ParamBreakdown,
+  ModelSizer,
 };

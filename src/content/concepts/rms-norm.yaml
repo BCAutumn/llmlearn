@@ -1,0 +1,20 @@
+name: 均方根归一化
+en: Root Mean Square Layer Normalization
+aliases: [RMSNorm]
+summary: 简化版的层归一化：不算平均值、也不减平均值，只把向量除以它自己的均方根，再逐维乘以可训练的 γ。
+body: |
+  设向量 $x$ 有 $d$ 个分量，它的均方根是 $\mathrm{RMS}(x) = \sqrt{\frac{1}{d}\sum_{i=1}^{d} x_i^2}$，均方根归一化写成 $\mathrm{RMSNorm}(x) = \gamma \odot \frac{x}{\mathrm{RMS}(x)}$，其中 $\gamma$ 是可训练的[[parameter]]。
+
+  和[[layer-normalization]]相比，它省掉了算平均值 $\mu$、减去 $\mu$ 以及加偏置 $\beta$。它仍然满足缩放不变性（输入整体放大几倍，输出不变），但不再满足平移不变性（每个分量同加一个数，输出会变）。
+
+  Zhang 和 Sennrich 在 2019 年提出它，认为层归一化起关键作用的是缩放不变性而非平移不变性；实验里它取得与层归一化相当的效果，运行时间缩短 7% 到 64%。LLaMA 等现代大模型普遍采用它。
+prerequisites: [layer-normalization, vector]
+related: [pre-ln, parameter]
+introducedIn: 03-modern-architecture/rmsnorm-prenorm-and-swiglu
+sources:
+  - title: Root Mean Square Layer Normalization
+    url: https://arxiv.org/abs/1910.07467
+    locator: 摘要；§3 式 (4)；§4
+  - title: 'LLaMA: Open and Efficient Foundation Language Models'
+    url: https://arxiv.org/abs/2302.13971
+    locator: §2.2

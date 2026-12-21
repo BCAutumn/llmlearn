@@ -1,0 +1,18 @@
+name: KV 缓存
+en: KV Cache
+aliases: [键值缓存]
+summary: 解码器逐词生成时，把每一层已经算过的词元的键（K）和值（V）留在显存里，生成下一个词时直接读取而不重算。
+body: |
+  在带[[masking|因果掩码]]的[[autoregressive|自回归]]生成里，新接上的词不会改变前面任何位置的表示。因此，前面每个词元在每一层算出的[[key|键]]和[[value|值]]都可以缓存下来；生成第 $t$ 个词时，只需算当前这个新词的查询、键、值，然后用它的查询和缓存里全部键、值做注意力计算。
+
+  KV 缓存避免了每写一个词都把前文重算一遍，但它会随[[context-window|上下文长度]]、层数和同时服务的对话数线性增长。每生成一个新词都要把整个缓存从显存读进芯片，常成为逐词生成的速度瓶颈。
+prerequisites: [key, value, masking, autoregressive]
+related: [grouped-query-attention, context-window]
+introducedIn: 03-modern-architecture/gqa-and-kv-cache
+sources:
+  - title: 'Fast Transformer Decoding: One Write-Head is All You Need'
+    url: https://arxiv.org/abs/1911.02150
+    locator: 摘要；§2–3
+  - title: Efficiently Scaling Transformer Inference
+    url: https://arxiv.org/abs/2211.05102
+    locator: §2

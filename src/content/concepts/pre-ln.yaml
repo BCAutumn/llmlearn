@@ -1,0 +1,18 @@
+name: 前置归一化
+en: Pre-Layer Normalization
+aliases: [Pre-LN, Post-LN]
+summary: 把归一化挪到注意力或前馈子层的输入端，留出一条不被归一化打断的残差主干。
+body: |
+  原始 Transformer 把[[layer-normalization]]放在[[residual-connection]]相加之后：$\mathrm{Norm}(x + \mathrm{Sublayer}(x))$，叫后置归一化（Post-LN）。前置归一化把它挪到子层前面：$x + \mathrm{Sublayer}(\mathrm{Norm}(x))$，并在所有层之后额外补一次归一化。
+
+  GPT-2 采用了这种接法；Xiong 等人（2020）的理论与实验分析指出，Post-LN 在初始化时靠近输出层的梯度很大，必须配合[[learning-rate|学习率]]预热才稳得住，而 Pre-LN 的梯度随层数分布平稳得多，训练更稳定。现代大模型几乎都采用前置归一化（常配[[rms-norm]]）。
+prerequisites: [layer-normalization, residual-connection]
+related: [rms-norm, learning-rate]
+introducedIn: 03-modern-architecture/rmsnorm-prenorm-and-swiglu
+sources:
+  - title: Language Models are Unsupervised Multitask Learners
+    url: https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf
+    locator: §2.3
+  - title: On Layer Normalization in the Transformer Architecture
+    url: https://arxiv.org/abs/2002.04745
+    locator: §1；§3；定理 1；图 3

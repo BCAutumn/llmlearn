@@ -1,0 +1,18 @@
+name: 权重共享
+en: Weight Tying
+aliases: [嵌入共享, 词表权重共享]
+summary: 让输入端的词嵌入矩阵和输出端预测下一个词的投影矩阵共用同一份参数，省下一整张词表大小的参数矩阵。
+body: |
+  解码器两端各有一张形状为 $V \times d_{\text{model}}$ 的大矩阵：输入端用[[embedding|嵌入]]矩阵把词元编号查成向量，输出端用输出投影矩阵把末层向量和[[vocabulary|词表]]里每个词做[[dot-product|点积]]打分。
+
+  Press 和 Wolf（2016）提出让这两处共用同一份矩阵（输出端用它的[[transpose|转置]]）。词表大而模型小时，共享权重能省下相当可观的[[parameter|参数]]比例（例如 Llama 3.2 1B 开启了权重共享，省下约 2.63 亿参数）；而在几百亿、上千亿的大模型里，词表矩阵占比很小，常把输入和输出拆成两套独立矩阵以换取更大自由度（例如 Llama 3 8B/70B/405B）。
+prerequisites: [embedding, vocabulary, parameter]
+related: [decoder, softmax]
+introducedIn: 03-modern-architecture/counting-parameters
+sources:
+  - title: Using the Output Embedding to Improve Language Models
+    url: https://arxiv.org/abs/1608.05859
+    locator: 摘要
+  - title: The Llama 3 Herd of Models
+    url: https://arxiv.org/abs/2407.21783
+    locator: §3.2 表 3

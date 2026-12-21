@@ -1,0 +1,18 @@
+name: SwiGLU
+en: SwiGLU
+aliases: [门控线性单元, GLU]
+summary: 带“门控”的前馈网络变体：把输入分别乘两个矩阵，一路过平滑的 Swish 函数充当门，与另一路逐位相乘后再乘第三个矩阵输出。
+body: |
+  原始 Transformer 的[[feed-forward-network]]用两个矩阵夹一个 [[relu|ReLU]]。SwiGLU 改成三个矩阵 $W$、$V$、$W_2$：$\mathrm{FFN}_{\text{SwiGLU}}(x) = (\mathrm{Swish}_1(xW) \odot xV)\,W_2$，其中 $\mathrm{Swish}_1(z) = z \cdot \frac{1}{1 + e^{-z}}$，$\odot$ 是逐个分量相乘。
+
+  多了一个矩阵，为了保持参数量和计算量和原来的 $4d$ 前馈层相当，中间层宽度通常缩小为原来的约三分之二（即 $\frac{8}{3}d$，工程上常取整到 256 或 1024 的倍数）。Shazeer（2020）在同等参数与计算量下对比了多种门控变体，SwiGLU 与 GEGLU 持续优于 ReLU 与 GELU。
+prerequisites: [feed-forward-network, relu]
+related: [parameter, layer]
+introducedIn: 03-modern-architecture/rmsnorm-prenorm-and-swiglu
+sources:
+  - title: GLU Variants Improve Transformer
+    url: https://arxiv.org/abs/2002.05202
+    locator: §2 式 (6)；§3；表 1
+  - title: 'LLaMA: Open and Efficient Foundation Language Models'
+    url: https://arxiv.org/abs/2302.13971
+    locator: §2.2

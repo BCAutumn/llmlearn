@@ -1,0 +1,226 @@
+---
+title: RMSNorm、前置归一化与 SwiGLU
+lede: 2.7 节拼出一层 Transformer 时，用了层归一化、后置接法和 ReLU 前馈网络。今天的大模型把这三处几乎全换了：归一化省掉减平均值、挪到子层前面，前馈网络多加了一道“门”。这一节逐个看它们改了什么、省了什么、又多出了什么代价。
+order: 4
+status: draft
+sources:
+  - title: Root Mean Square Layer Normalization（Zhang 与 Sennrich，2019）
+    url: https://arxiv.org/abs/1910.07467
+    locator: 摘要；§3 式 (4)；§4 实验
+  - title: Language Models are Unsupervised Multitask Learners（Radford 等，2019）
+    url: https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf
+    locator: §2.3 模型修改（GPT-2 前置归一化与末层归一化）
+  - title: On Layer Normalization in the Transformer Architecture（Xiong 等，2020）
+    url: https://arxiv.org/abs/2002.04745
+    locator: §1；§3；定理 1；图 3；§4 实验
+  - title: GLU Variants Improve Transformer（Shazeer，2020）
+    url: https://arxiv.org/abs/2002.05202
+    locator: §2 式 (1)–(8)；§3；表 1；§5 结论
+  - title: 'LLaMA: Open and Efficient Foundation Language Models（Touvron 等，2023）'
+    url: https://arxiv.org/abs/2302.13971
+    locator: §2.2 前置归一化、RMSNorm 与 SwiGLU
+  - title: The Llama 3 Herd of Models（Llama Team，2024）
+    url: https://arxiv.org/abs/2407.21783
+    locator: §3.2 表 3
+---
+
+## 为什么大家把层归一化换成了 RMSNorm？
+
+2.7 节讲过原始 Transformer 用的[[layer-normalization]]。拿到一个 $d$ 维的词向量 $x$，它要做两件事：先算平均值 $\mu$ 并减掉（重新居中），再算标准差 $\sigma$ 并除掉（重新缩放），最后逐维乘以 $\gamma$、加上 $\beta$：
+
+$$
+\mathrm{LayerNorm}(x) = \gamma \odot \frac{x - \mu}{\sigma} + \beta
+$$
+
+Zhang 和 Sennrich（2019）提出了一个猜想：层归一化真正起关键作用的是“重新缩放”，而不是“重新居中”（§1、§3）。如果干脆不算平均值 $\mu$、也不减 $\mu$，连同偏置 $\beta$ 一起去掉，只把向量除以它自己的均方根，会怎样？这就是[[rms-norm]]（RMSNorm）：
+
+$$
+\mathrm{RMS}(x) = \sqrt{\frac{1}{d}\sum_{i=1}^{d} x_i^2}, \qquad \mathrm{RMSNorm}(x) = \gamma \odot \frac{x}{\mathrm{RMS}(x)}
+$$
+
+<Sidenote lead="防除零的小常数">实际实现里，根号里面通常会加一个极小的正数 $\epsilon$（例如 $10^{-5}$ 或 $10^{-6}$），防止全 0 向量导致除以 0；公式为了清爽略去了它。</Sidenote>
+
+拿 2.7 节手算过的同一个向量 $x = (1, 2, 3, 6)$ 对照着算一遍：
+
+- 2.7 节的 LayerNorm：先算 $\mu = 3$、$\sigma = \sqrt{3.5} \approx 1.87$，得到 $(-1.07,\, −0.53,\, 0,\, 1.60)$。
+- 这里的 RMSNorm：平方的平均是 $(1 + 4 + 9 + 36) / 4 = 12.5$，所以 $\mathrm{RMS}(x) = \sqrt{12.5} \approx 3.54$；直接相除，得到 $(0.28,\, 0.57,\, 0.85,\, 1.70)$。
+
+少做一次求均值和减均值，差别落在两条“不变性”上。把 $x$ 的每个分量同时乘以正数 $c$，$\mathrm{RMS}(cx) = c\,\mathrm{RMS}(x)$，分子分母里的 $c$ 照样抵消——**缩放不变性保留了下来**。但如果给每个分量同时加上一个常数，没有减 $\mu$ 的步骤，结果就会跟着变——**平移不变性被舍弃了**。
+
+<Figure
+  wide
+  title="LayerNorm 与 RMSNorm 同台对照"
+  caption="6 维示意向量，两边的 γ 都取 1、β 取 0。分别拖动“整体放大”和“整体平移”，观察两边输出矩阵下方的“相对原输出最大变化”：放大时两边都一动不动，平移时只有 LayerNorm 不动。"
+>
+  <NormCompare />
+</Figure>
+
+拖动滑块就能看清两者的边界：整体放大从 0.1 倍拉到 100 倍，两边的输出纹丝不动；拖动“整体平移”，LayerNorm 依然不动，RMSNorm 的分量则明显变化。
+
+舍弃平移不变性，效果掉了吗？Zhang 和 Sennrich 在机器翻译（WMT14 英德等任务）及其他序列模型上做了对照，RMSNorm 的质量与 LayerNorm 相当，同时省掉了均值统计与同步开销，不同网络结构上的运行时间缩短了 7% 到 64%（摘要；§4）。它还省掉了一半归一化参数（去掉了 $\beta$）。后来的 LLaMA 系列、Qwen、DeepSeek 等现代大模型，普遍用 RMSNorm 取代了 LayerNorm（LLaMA 论文 §2.2）。
+
+## 归一化放在子层前面，还是后面？
+
+2.7 节末尾埋过一个伏笔：原始 Transformer 把归一化放在残差相加的**后面**，叫后置归一化（Post-LN）；现代大模型几乎都把它挪到了子层的**前面**，叫[[pre-ln]]（Pre-LN）。把两个式子并排写出来，差别只有括号挪了个位置：
+
+$$
+\text{Post-LN：}\quad y = \mathrm{Norm}\big(x + \mathrm{Sublayer}(x)\big)
+$$
+
+$$
+\text{Pre-LN：}\quad y = x + \mathrm{Sublayer}\big(\mathrm{Norm}(x)\big)
+$$
+
+看上去只是顺序换了一下，为什么影响训练稳定性？盯住从输入通往输出的**残差主干**就能看出来。
+
+- **Post-LN 的主干每层都被截断。** 每一层把 $x$ 和子层输出相加后，整个和要一起被归一化压缩一遍。Xiong 等人（2020）在定理 1 中证明：Post-LN 初始化时，靠近输出层的参数梯度很大，且上界不随网络总层数 $N$ 变深而缩小。因此训练开头必须小心翼翼地做学习率预热——先用极小的学习率走几千步，否则顶层权重一步迈太大就会发散。
+- **Pre-LN 留出了一条一路直通的残差主干。** 每一层只对送进子层的分支做归一化，主干本身一路只做加法：$h_N = x + \sum_{l=1}^{N} \mathrm{Sublayer}_l(\mathrm{Norm}(h_{l-1}))$。同一条定理（定理 1，及图 3 的实测）指出，Pre-LN 在末层补上归一化后，顶层参数梯度的上界会随层数 $N$ 按 $1/\sqrt{N}$ 缩小，初始更新温和得多。实验里，Pre-LN 即使去掉学习率预热，在 WMT14 翻译等任务上也能稳定收敛并取得与 Post-LN 相当的成绩（§4）。
+
+<Figure
+  wide
+  title="Post-LN 与 Pre-LN：结构与顶层梯度随深度变化"
+  caption="左图对比两种接法的残差主干：Pre-LN 加粗的竖线从输入直通顶部，并在最后一层之后额外补一次归一化。右图是一个 16 维玩具残差堆叠（每层为带 ReLU 的随机迷你前馈块，24 组固定种子取平均）在不同总层数 N 下的顶层参数梯度大小：实线是当前选中的接法，虚线是另一种。拖动层数 N，看两边顶层梯度怎样随深度演化。"
+>
+  <NormPlacement />
+</Figure>
+
+把层数从 2 拖到 24：Post-LN 顶层参数梯度几乎是一条高位横线，网络再深也不会自己降下来；切到 Pre-LN，网络越深，顶层梯度越平缓地往下走，初始训练的失稳风险大幅降低。
+
+不过 Pre-LN 也有一个小尾巴：因为主干上不再逐层归一化，每层往主干里加一点东西，向量长度会随着层数慢慢变大。所以在把最终向量送去算词表分数之前，**必须在全部层之后额外补一次归一化**。GPT-2 论文 §2.3 明确记录了这两处改动：把层归一化挪到每个子层的输入端，同时在最后一块之后再加一层归一化。后来的 LLaMA 系列延续了完全相同的骨架，只是把其中的 LayerNorm 换成了 RMSNorm（LLaMA 论文 §2.2）。
+
+<Sidenote lead="大模型依然保留预热">Pre-LN 让模型不再非预热不可，但实际训练千亿参数大模型时，工程上通常仍会保留一小段学习率预热，因为大批量训练初期的梯度噪声依然很大，多加一层保险成本很低。</Sidenote>
+
+## 前馈网络为什么从 ReLU 换成了 SwiGLU？
+
+2.7 节讲过，原始 Transformer 的[[feed-forward-network]]只用两个矩阵夹一个 [[relu|ReLU]]：先乘 $W_1$ 把维度从 $d$ 扩到 $4d$，负数截成 0，再乘 $W_2$ 缩回 $d$（为方便对照，下面按现代大模型的习惯省去偏置项）：
+
+$$
+\mathrm{FFN}_{\text{ReLU}}(x) = \max(0,\; xW_1)\,W_2
+$$
+
+2020 年，Shazeer 把前馈网络改成带“门控”的结构：不再只有一条通道，而是把输入 $x$ 同时送进**两条线性通道**——一路乘矩阵 $W$，再过一个平滑的激活函数 $\mathrm{Swish}_1$ 当作“门”；另一路乘矩阵 $V$ 保留原始数值；两路逐个分量相乘（$\odot$），最后再乘 $W_2$ 缩回 $d$ 维。这就是 [[swiglu]]（Shazeer，2020，§2 式 6）：
+
+$$
+\mathrm{FFN}_{\text{SwiGLU}}(x) = \big(\mathrm{Swish}_1(xW) \odot (xV)\big)\,W_2
+$$
+
+这里的 $\mathrm{Swish}_1(z)$（工程框架里常直接叫 SiLU）定义是：
+
+$$
+\mathrm{Swish}_1(z) = z \cdot \sigma(z) = \frac{z}{1 + e^{-z}}
+$$
+
+手算几个点就能摸清它的脾气。$\sigma(z)$ 是把任意实数压到 $(0, 1)$ 之间的 S 形函数：
+
+- $z$ 很大时（比如 $z = 5$），$\sigma(5) \approx 0.993$，$\mathrm{Swish}_1(5) \approx 4.97$，几乎贴着直线 $y = z$，和 ReLU 一样；
+- $z = 0$ 时，$\sigma(0) = 0.5$，$\mathrm{Swish}_1(0) = 0$，但这里没有 ReLU 那样的尖折角，曲线是光滑弯过去的；
+- $z$ 是较小的负数时（比如 $z = −1$），$\sigma(−1) \approx 0.27$，$\mathrm{Swish}_1(−1) \approx −0.27$——它没有像 ReLU 那样把负数一刀切死成 0，而是留出一个平滑的小负谷（最低点在 $z \approx −1.28$ 附近，约 $−0.28$），$z$ 再往左才缓缓趋近于 0。
+
+更关键的变化在于**两路相乘的门控机制**。ReLU 前馈层里，第 $j$ 个中间单元只看输入沿一个方向 $w_j$ 的投影；SwiGLU 里，第 $j$ 个中间单元同时看两个方向——$x \cdot w_j$ 决定这扇门开多大、开成正还是微负，$x \cdot v_j$ 提供要放行的信号本身。两个线性变换相乘，直接引入了输入分量之间的二次交互。
+
+<Figure
+  wide
+  title="Swish 曲线、两路相乘的门控，以及 2/3 宽度"
+  caption="左图对比 Swish（实线）与 ReLU（虚线）；拖动上方两个滑块，改变门控支路 x·w 与数值支路 x·v，看右上角两路相乘的结果。右下角按 d² 为单位对比三种前馈层配置的参数量。"
+>
+  <SwigluGate />
+</Figure>
+
+### 多了一个矩阵，参数和计算量怎么对齐？
+
+SwiGLU 用了三个矩阵（$W$、$V$、$W_2$），传统前馈网络只用两个（$W_1$、$W_2$）。如果中间层宽度 $d_{ff}$ 仍然保持 $4d$，前馈层的参数量就会从 $2 \times d \times 4d = 8d^2$ 暴涨到 $3 \times d \times 4d = 12d^2$，平白多出一半。
+
+为了公平比较，Shazeer 把门控前馈层的中间宽度缩小到原来的 **三分之二**（§3）：
+
+$$
+d_{ff} = \frac{2}{3} \times 4d = \frac{8}{3}d
+$$
+
+这样三个矩阵的参数合起来正好是 $3 \times d \times \frac{8}{3}d = 8d^2$，与传统两矩阵 $4d$ 前馈层完全打平，计算量也几乎相等。实际工程中（例如 LLaMA），还会把 $\frac{8}{3}d$ 向上取整到 256 或 1024 的倍数，方便 GPU 矩阵乘法硬件对齐——比如 LLaMA 7B 的 $d = 4096$，$\frac{8}{3} \times 4096 \approx 10922.7$，向上取整到 256 的倍数正好是 11008（LLaMA 论文 §2.2）。
+
+### 同等预算下，门控变体真的更好吗？
+
+Shazeer（2020）在 T5 架构的预训练任务上，把参数量和计算量完全对齐，对比了多种激活函数和门控变体。下表摘自论文表 1（训练 524,288 步后在留出集上的对数困惑度，**越低越好**）：
+
+| 前馈层变体 | 结构特点 | 对数困惑度（越低越好） |
+| :--------- | :------- | ---------------------- |
+| ReLU（基线） | 2 矩阵，宽 3072 | 1.677 |
+| GELU | 2 矩阵，宽 3072 | 1.679 |
+| Swish | 2 矩阵，宽 3072 | 1.683 |
+| GLU | 3 矩阵，宽 2048，门用 $\sigma$ | 1.663 |
+| Bilinear | 3 矩阵，宽 2048，门无激活 | 1.648 |
+| ReGLU | 3 矩阵，宽 2048，门用 ReLU | 1.645 |
+| SwiGLU | 3 矩阵，宽 2048，门用 Swish | 1.636 |
+| GEGLU | 3 矩阵，宽 2048，门用 GELU | 1.633 |
+
+看两处反差最清楚的对比：单把 ReLU 换成 Swish（仍是两矩阵），成绩没有变好，反而从 1.677 略升到 1.683；但一旦改成三矩阵门控，**所有**门控变体都明显胜过所有两矩阵方案，其中 GEGLU（1.633）和 SwiGLU（1.636）领先最多，在下游 GLUE、SuperGLUE 和 SQuAD 微调上也保持优势。
+
+<Sidenote lead="诚实的结论">为什么门控结构在同等参数下就是更好？Shazeer 在论文 §5 坦率地写道：“我们给不出这些结构为何奏效的解释；和别的一切一样，我们把它们的成功归功于上天的恩赐。”大模型架构里，不少如今的标配都是靠扎实的对照实验筛出来的，理论解释往往滞后于实践。</Sidenote>
+
+## 合在一起：一个现代解码器层长什么样？
+
+把这一节的三处改动和 3.3 节的 RoPE 拼起来，就得到了从 LLaMA 到 Llama 3 等现代稠密大模型标准的一层解码器（设输入为 $x$）：
+
+$$
+z = x + \mathrm{Attention}_{\text{RoPE}}\big(\mathrm{RMSNorm}(x)\big)
+$$
+
+$$
+y = z + \mathrm{FFN}_{\text{SwiGLU}}\big(\mathrm{RMSNorm}(z)\big)
+$$
+
+所有层叠完之后，再对最后一层输出补一次 $\mathrm{RMSNorm}$，然后乘以输出投影矩阵得到词表打分。对照 2.7 节的 2017 年版本：
+
+| 零件 | 2017 原始 Transformer | 现代主流解码器（如 Llama 系列） | 改动解决什么问题 |
+| :--- | :-------------------- | :------------------------------ | :--------------- |
+| 归一化算法 | LayerNorm（含 $\mu$、$\sigma$、$\gamma$、$\beta$） | RMSNorm（只算 RMS 与 $\gamma$） | 省掉均值计算与 $\beta$，速度更快、效果相当 |
+| 归一化位置 | Post-LN（残差相加之后） | Pre-LN（子层之前）+ 末层补一次 | 留出直通残差主干，深层梯度更平稳 |
+| 前馈网络 | 2 矩阵 ReLU（宽 $4d$） | 3 矩阵 SwiGLU（约 $\frac{8}{3}d$，常再按工程微调） | 同等参数和算力下困惑度更低 |
+
+这一层里还有最后一个大部件没改——多头自注意力本身。下一节看它为了省显存、提生成速度，怎样从多头注意力改成分组查询注意力（GQA）。
+
+<Callout kind="simplification">
+第一张图为了看清每个分量的变化，用了 6 维示意向量，并固定 $\gamma = 1$、$\beta = 0$。第二张图用 16 维带 ReLU 的随机迷你前馈块（而非完整的注意力与前馈网络）来演示 Post-LN 与 Pre-LN 的顶层梯度随深度变化，用来直观再现 Xiong 等人（2020）定理 1 与图 3 报告的趋势，具体数值取决于网络结构与初始化。第三张图展示的是单个中间单元的门控乘法；真实模型如 Llama 3 还会把 SwiGLU 宽度在 $\frac{8}{3}d$ 基础上再乘一个大于 1 的系数（3.6 节会看到，这是为了把 GQA 省出的参数补回前馈层）。另外，本节省去了现代模型中同样常见的 QK-Norm 等细化变体。
+</Callout>
+
+<Quiz
+  id="rmsnorm-invariance"
+  question="把一个词向量的每个分量同时加上 10，分别送进 LayerNorm 和 RMSNorm（不考虑 γ、β），输出会怎样？"
+  options={[
+    '两者的输出都完全不变',
+    'LayerNorm 输出不变，RMSNorm 输出会变',
+    'RMSNorm 输出不变，LayerNorm 输出会变',
+    '两者的输出都会跟着整体加上 10',
+  ]}
+  answer={1}
+  hint="回到第一个实验：哪种归一化会先减去平均值 μ，哪种不会？"
+  explanation="LayerNorm 先计算并减去平均值 μ，给每个分量同加 10 会被直接抵消（平移不变性）；RMSNorm 省掉了算均值和减均值的步骤，直接除以均方根，因此只保留缩放不变性，不保留平移不变性。"
+/>
+
+<Quiz
+  id="preln-final-norm"
+  question="现代大模型改用 Pre-LN 后，为什么通常要在最后一层解码器之后额外补一次归一化？"
+  options={[
+    '为了把所有词元的向量变成一样的',
+    '因为残差主干上没有逐层归一化，逐层累加后末层向量的尺度会变大，送入输出层前需要拉回稳定范围',
+    '因为 Pre-LN 不能用在第一层，只能补在最后一层',
+    '为了增加输出层的参数量',
+  ]}
+  answer={1}
+  hint="想想 Pre-LN 的残差主干上发生的是什么运算：每一层都在往主干上加东西。"
+  explanation="Pre-LN 只在进入子层的分支上做归一化，残差主干本身一路只做加法，没有被逐层压回固定尺度；所有层叠完后，送入词表投影前补一次归一化（GPT-2 §2.3 首次明确加入），可以把末层向量的尺度稳住。"
+/>
+
+<Quiz
+  id="swiglu-width"
+  question="同样是 d_model 维的输入，SwiGLU 前馈层通常把中间宽度设成约 (8/3)d 而不是 4d，主要原因是？"
+  options={[
+    'Swish 函数不能处理超过 (8/3)d 维的向量',
+    'SwiGLU 有三个矩阵（比 ReLU 多一个），缩到原来的 2/3 可以让总参数量与计算量和原来的 4d 两矩阵保持一致',
+    '宽度超过 (8/3)d 时门控会恒等于 0',
+    '为了把参数量减少到原来的三分之一',
+  ]}
+  answer={1}
+  hint="分别算一算 2 × d × 4d 和 3 × d × (8/3)d 各是多少。"
+  explanation="传统 ReLU 前馈层有 W₁、W₂ 两个矩阵，参数量是 2 × d × 4d = 8d²；SwiGLU 有 W、V、W₂ 三个矩阵，把中间宽度乘以 2/3 变成 (8/3)d 后，参数量正好是 3 × d × (8/3)d = 8d²，与原来对齐。"
+/>

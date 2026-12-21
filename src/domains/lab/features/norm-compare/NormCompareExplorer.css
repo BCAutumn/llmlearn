@@ -1,0 +1,62 @@
+.lab-normcmp {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.lab-normcmp__controls {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.lab-normcmp__input {
+  overflow-x: auto;
+}
+
+.lab-normcmp__panels {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 720px) {
+  .lab-normcmp__panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.lab-normcmp__panel {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  padding: var(--space-3);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  overflow-x: auto;
+}
+
+.lab-normcmp__head {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 650;
+  color: var(--color-ink);
+}
+
+.lab-normcmp__stats,
+.lab-normcmp__diff {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-normcmp__stats b,
+.lab-normcmp__diff b {
+  font-weight: 650;
+  color: var(--color-ink);
+}
+
+.lab-normcmp__readout {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+}
