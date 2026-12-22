@@ -23,7 +23,7 @@ export function TokenizerFertilityExplorer() {
   const savedPct = ((l2Tokens - l3Tokens) / l2Tokens) * 100;
 
   return (
-    <div className="lab-tf">
+    <div className="lab-tfert">
       <ToggleGroup
         aria-label="切换分词效率视角"
         options={FERTILITY_TABS}
@@ -46,7 +46,7 @@ export function TokenizerFertilityExplorer() {
             onChange={setWindowK}
           />
 
-          <div className="lab-tf__bars">
+          <div className="lab-tfert__bars">
             <ValueBars
               aria-label="表达同一段信息时各语言消耗的相对词元倍数与等效上下文容量"
               rowHeight={34}
@@ -59,7 +59,7 @@ export function TokenizerFertilityExplorer() {
             />
           </div>
 
-          <p className="lab-tf__readout" aria-live="polite">
+          <p className="lab-tfert__readout" aria-live="polite">
             同一张 <b>{windowK}K</b> 上下文窗口，读英文能装下等效 {windowK}K
             信息量，读高切分率低资源文字（15×）实际只装得下等效{' '}
             <b>{formatNumber(windowK / 15, 1)}K</b>，按词元计费的 API 账单也要多付最多 <b>15 倍</b>
@@ -79,7 +79,7 @@ export function TokenizerFertilityExplorer() {
             onChange={setDocChars}
           />
 
-          <div className="lab-tf__bars lab-tf__bars--comp">
+          <div className="lab-tfert__bars lab-tfert__bars--comp">
             <ValueBars
               aria-label="Llama 2 与 Llama 3 对同一篇英文文档切出的词元数"
               rowHeight={34}
@@ -100,7 +100,7 @@ export function TokenizerFertilityExplorer() {
             />
           </div>
 
-          <p className="lab-tf__readout" aria-live="polite">
+          <p className="lab-tfert__readout" aria-live="polite">
             把词表从 32K 扩到 128K 后，同一篇 {docChars.toLocaleString('en-US')} 字符的英文文档从{' '}
             <b>{l2Tokens.toLocaleString('en-US')}</b> 个词元压到{' '}
             <b>{l3Tokens.toLocaleString('en-US')}</b> 个词元，少算约{' '}

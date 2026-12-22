@@ -59,24 +59,24 @@ export function computeMixEpochs(
   });
 }
 
-/** Llama 3（§3.1.3）在 50% 训练后的 8B 模型上做 40B 词元退火（30% 新高质数据 + 70% 默认配比）的提升。 */
+/** Llama 3（§3.1.3、§3.4.3）预训练末尾定向退火在数学验证集上的提升对比。 */
 export const LLAMA3_ANNEALING_GAINS = [
   {
     key: 'gsm8k-8b',
     label: '8B · GSM8K（小学数学）',
     gainPct: 24.0,
-    note: '退火后暴涨 +24.0 个百分点',
+    note: '末尾退火后暴涨 +24.0 个百分点',
   },
   {
     key: 'math-8b',
     label: '8B · MATH（竞赛数学）',
     gainPct: 6.4,
-    note: '退火后提升 +6.4 个百分点',
+    note: '末尾退火后提升 +6.4 个百分点',
   },
   {
     key: 'flagship-405b',
     label: '405B · 同类退火',
-    gainPct: 0.3,
+    gainPct: 0,
     note: '几乎无明显提升（模型本身已具备强推理与上下文学习能力）',
   },
 ] as const;

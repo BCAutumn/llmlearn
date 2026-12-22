@@ -21,7 +21,6 @@ export interface WebpageBlock {
   readonly plainText: string;
   readonly keptInWet: boolean;
   readonly keptInTrafilatura: boolean;
-  readonly charCount: number;
 }
 
 /** 教学示意网页：同一张普通科普网页在原始 HTML、WET 粗抽和 Trafilatura 抽取下的留存情况。 */
@@ -34,7 +33,6 @@ export const MOCK_WEBPAGE_BLOCKS = [
     plainText: '首页 科技 财经 登录 注册 订阅会员',
     keptInWet: true,
     keptInTrafilatura: false,
-    charCount: 16,
   },
   {
     key: 'cookie',
@@ -44,7 +42,6 @@ export const MOCK_WEBPAGE_BLOCKS = [
     plainText: '本网站使用 Cookie 以改善体验，继续浏览即表示同意隐私条款。',
     keptInWet: true,
     keptInTrafilatura: false,
-    charCount: 31,
   },
   {
     key: 'body',
@@ -56,7 +53,6 @@ export const MOCK_WEBPAGE_BLOCKS = [
       '海水为什么是咸的：雨水溶解了岩石里的钠离子和氯离子，经河流汇入海洋。海水蒸发时盐分留在海里，亿万年累积下来便形成今天的盐度。',
     keptInWet: true,
     keptInTrafilatura: true,
-    charCount: 62,
   },
   {
     key: 'sidebar',
@@ -66,7 +62,6 @@ export const MOCK_WEBPAGE_BLOCKS = [
     plainText: '猜你喜欢：点击领取限时优惠券 热门榜单 1–10 立即下载 App',
     keptInWet: true,
     keptInTrafilatura: false,
-    charCount: 29,
   },
   {
     key: 'footer',
@@ -76,7 +71,6 @@ export const MOCK_WEBPAGE_BLOCKS = [
     plainText: '© 2024 示例百科 版权所有 联系我们 免责声明 网站地图',
     keptInWet: true,
     keptInTrafilatura: false,
-    charCount: 27,
   },
 ] as const satisfies readonly WebpageBlock[];
 
@@ -94,6 +88,11 @@ export function blockKept(block: WebpageBlock, mode: ExtractMode): boolean {
   return block.keptInTrafilatura;
 }
 
+/** 统一按去除空白后的真实可见字符数统计，避免手工填写与实际文案脱节。 */
+function nonSpaceLength(text: string): number {
+  return text.replace(/\s+/g, '').length;
+}
+
 export function extractStats(mode: ExtractMode): {
   readonly keptChars: number;
   readonly mainChars: number;
@@ -103,9 +102,8 @@ export function extractStats(mode: ExtractMode): {
   let mainChars = 0;
   for (const block of MOCK_WEBPAGE_BLOCKS) {
     if (!blockKept(block, mode)) continue;
-    const len = mode === 'raw' ? block.rawText.length : block.charCount;
-    keptChars += len;
-    if (block.isMainContent) mainChars += mode === 'raw' ? block.charCount : block.charCount;
+    keptChars += nonSpaceLength(mode === 'raw' ? block.rawText : block.plainText);
+    if (block.isMainContent) mainChars += nonSpaceLength(block.plainText);
   }
   return {
     keptChars,

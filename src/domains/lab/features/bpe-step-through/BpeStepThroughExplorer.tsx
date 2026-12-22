@@ -62,7 +62,7 @@ export function BpeStepThroughExplorer() {
 
           <div className="lab-bpe__grid">
             <div className="lab-bpe__panel">
-              <div className="lab-bpe__panel-title">当前语料切分状态（词尾标记 ▁）</div>
+              <div className="lab-bpe__panel-title">当前语料切分状态（词尾标记 &lt;/w&gt;）</div>
               <ul className="lab-bpe__words">
                 {snap.words.map((item) => (
                   <li key={item.word} className="lab-bpe__word-row">
@@ -110,9 +110,9 @@ export function BpeStepThroughExplorer() {
           <p className="lab-bpe__readout" aria-live="polite">
             {snap.mergedThisStep === null ? (
               <>
-                第 0 步：从单个字符和词尾标记 <code>▁</code> 出发，共有 11 个基础符号，整份语料拆成{' '}
-                <b>{snap.totalTokens}</b> 个词元。向右拖动滑块，看最高频的 <code>e + s</code> （出现
-                9 次）如何被率先合并。
+                第 0 步：从单个字符和词尾标记 <code>&lt;/w&gt;</code> 出发，共有 11
+                个基础符号，整份语料拆成 <b>{snap.totalTokens}</b> 个词元。向右拖动滑块，看最高频的{' '}
+                <code>e + s</code> （出现 9 次）如何被率先合并。
               </>
             ) : (
               <>

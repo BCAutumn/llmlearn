@@ -944,9 +944,10 @@ test.describe('第 4 章：预训练数据', () => {
     const readout = page.locator('.lab-bpe__readout');
 
     await (await hydrated(stepSlider)).fill('3');
-    await expect(readout).toContainText('est▁');
+    await expect(readout).toContainText('est</w>');
     await page.getByRole('button', { name: '中文 UTF-8 字节拆解' }).click();
     await expect(readout).toContainText('12 个 UTF-8 基础字节');
+    await expect(page.locator('.lab-tfert')).toBeVisible();
   });
 
   test('4.7 数据污染：同义改写绕过 13-gram 去污并切换黑盒置换检验', async ({ page }) => {

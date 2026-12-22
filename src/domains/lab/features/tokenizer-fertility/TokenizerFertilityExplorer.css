@@ -1,23 +1,23 @@
-.lab-tf {
+.lab-tfert {
   display: grid;
   gap: var(--space-4);
 }
 
-.lab-tf__bars {
+.lab-tfert__bars {
   --ds-bars-value-min: 8.6em;
 }
 
-.lab-tf__bars--comp {
+.lab-tfert__bars--comp {
   --ds-bars-value-min: 11.2em;
 }
 
-.lab-tf__readout {
+.lab-tfert__readout {
   margin: 0;
   font-size: var(--text-sm);
   line-height: 1.8;
   font-variant-numeric: tabular-nums;
 }
 
-.lab-tf__readout b {
+.lab-tfert__readout b {
   font-weight: 650;
 }

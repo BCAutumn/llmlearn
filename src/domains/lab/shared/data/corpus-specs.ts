@@ -115,7 +115,7 @@ export const CORPUS_COMPOSITIONS = [
     sourceNote:
       'Soldaini 等（2024）ACL 终版表 1：网页一栏就占超过八成，书籍与维基百科合起来不到 0.4%。',
     slices: [
-      { key: 'cc', label: '网页（Common Crawl）', share: 2479 / 3059, detail: '2,479B · 81.0%' },
+      { key: 'cc', label: '网页（CC 含 C4）', share: 2479 / 3059, detail: '2,479B · 81.0%' },
       { key: 'code', label: '代码（The Stack）', share: 411 / 3059, detail: '411B · 13.4%' },
       { key: 'reddit', label: '社交讨论（Reddit）', share: 89 / 3059, detail: '89B · 2.9%' },
       { key: 'papers', label: '论文（peS2o）', share: 70 / 3059, detail: '70B · 2.3%' },
@@ -216,7 +216,7 @@ export const GPT3_MIX_TABLE = [
   { key: 'wiki', label: 'Wikipedia', tokensB: 3, weight: 0.03, paperEpochs: 3.4 },
 ] as const;
 
-/** 计算按 1 年读完 50 本（每本约 10 万词元）估算，读完指定万亿词元需要多少万年。 */
+/** 计算按 1 年读完 50 本（每本约 10 万词元）估算，读完指定万亿词元需要多少年。 */
 export function humanReadingYears(tokensT: number, tokensPerYear = 5_000_000): number {
   return (tokensT * 1e12) / tokensPerYear;
 }

@@ -82,6 +82,8 @@
 
 .lab-cont__svg {
   width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
   height: auto;
   display: block;
 }

@@ -21,9 +21,9 @@ export function isPermScenario(key: string): key is PermScenario {
   return key === 'clean' || key === 'contaminated';
 }
 
-/** 一道经典小学数学风格英文测试题（教学示意题干，19 词）。 */
+/** 一道经典小学数学风格英文测试题（教学示意题干，20 词）。 */
 export const BENCHMARK_QUESTION =
-  'Janet ducks lay 16 eggs per day. She eats three for breakfast every morning and bakes muffins for friends.';
+  'Every day the farm ducks lay 16 eggs. Janet eats three for breakfast each morning and bakes muffins for friends.';
 
 export interface LeakageVariant {
   readonly key: string;
@@ -36,14 +36,14 @@ export const LEAKAGE_VARIANTS = [
   {
     key: 'verbatim',
     label: '原题照抄',
-    text: 'Janet ducks lay 16 eggs per day. She eats three for breakfast every morning and bakes muffins for friends.',
+    text: 'Every day the farm ducks lay 16 eggs. Janet eats three for breakfast each morning and bakes muffins for friends.',
     note: '逐字照抄：哪怕用 GPT-3 §4 那样的 13-gram 严格窗口，也能精准抓到连续重合片段并拦下。',
   },
   {
     key: 'tweaked',
     label: '改人名与数字',
-    text: 'Maria hens lay 18 eggs per day. She eats four for breakfast every morning and bakes muffins for friends.',
-    note: '只改了开头人名和两个数字：用 5-gram 还能抓到后半句，可窗口一拉到 13-gram，连续重合直接归零、瞬间漏网！',
+    text: 'Every day the farm hens lay 18 eggs. Maria eats four for breakfast each morning and bakes muffins for friends.',
+    note: '只改了动物、人名和两个数字：用 5-gram 还能抓到后半句，可窗口一拉到 13-gram，连续重合直接归零、瞬间漏网！',
   },
   {
     key: 'rephrased',
@@ -83,7 +83,7 @@ export function permutationSummary(scenario: PermScenario): {
   readonly total: number;
   readonly pValue: number;
 } {
-  const canonicalScore = scenario === 'clean' ? -2.39 : -2.14;
+  const canonicalScore = scenario === 'clean' ? -2.395 : -2.14;
   const geCount = SHUFFLED_SCORES.filter((s) => s >= canonicalScore).length + 1;
   const total = SHUFFLED_SCORES.length + 1;
   return {

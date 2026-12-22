@@ -12,7 +12,7 @@ introducedIn: 04-pretraining-data/deduplication
 sources:
   - title: 'The FineWeb Datasets: Decanting the Web for the Finest Text Data at Scale'
     url: https://arxiv.org/abs/2406.17557
-    locator: §2.3
+    locator: §3.4
   - title: Deduplicating Training Data Makes Language Models Better
     url: https://arxiv.org/abs/2107.06499
     locator: §3.2

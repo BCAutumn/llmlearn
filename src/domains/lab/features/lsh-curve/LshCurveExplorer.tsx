@@ -105,8 +105,8 @@ export function LshCurveExplorer() {
             label: {
               text: `${bands}×${rows}`,
               at: {
-                x: Math.min(0.92, threshold + 0.08),
-                y: lshHitProbability(Math.min(0.92, threshold + 0.08), bands, rows),
+                x: Math.max(0.12, Math.min(0.82, threshold - 0.06)),
+                y: lshHitProbability(Math.max(0.12, Math.min(0.82, threshold - 0.06)), bands, rows),
               },
               placement: 'left',
             },

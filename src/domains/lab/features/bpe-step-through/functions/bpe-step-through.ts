@@ -11,12 +11,12 @@ export function isBpeTab(key: string): key is BpeTab {
   return key === 'merge' || key === 'utf8';
 }
 
-/** Sennrich 等（2015）经典示例语料（用 ▁ 表示词尾边界，直观且无尖括号干扰）。 */
+/** Sennrich 等（2015 §3.2）经典示例语料（保留原论文的词尾边界标记 </w>）。 */
 const CLASSIC_WORDS: readonly WeightedWord[] = [
-  { word: 'low', freq: 5, initialSymbols: ['l', 'o', 'w', '▁'] },
-  { word: 'lower', freq: 2, initialSymbols: ['l', 'o', 'w', 'e', 'r', '▁'] },
-  { word: 'newest', freq: 6, initialSymbols: ['n', 'e', 'w', 'e', 's', 't', '▁'] },
-  { word: 'widest', freq: 3, initialSymbols: ['w', 'i', 'd', 'e', 's', 't', '▁'] },
+  { word: 'low', freq: 5, initialSymbols: ['l', 'o', 'w', '</w>'] },
+  { word: 'lower', freq: 2, initialSymbols: ['l', 'o', 'w', 'e', 'r', '</w>'] },
+  { word: 'newest', freq: 6, initialSymbols: ['n', 'e', 'w', 'e', 's', 't', '</w>'] },
+  { word: 'widest', freq: 3, initialSymbols: ['w', 'i', 'd', 'e', 's', 't', '</w>'] },
 ];
 
 export const MAX_BPE_STEPS = 8;

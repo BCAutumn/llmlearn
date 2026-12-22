@@ -21,47 +21,47 @@ function PermutationStrip({ scenario }: { scenario: PermScenario }) {
   const summary = permutationSummary(scenario);
   const minX = -2.6;
   const maxX = -2.08;
-  const toX = (v: number) => 24 + ((v - minX) / (maxX - minX)) * 392;
+  const toX = (v: number) => Number((28 + ((v - minX) / (maxX - minX)) * 504).toFixed(2));
 
   return (
     <svg
       className="lab-cont__svg"
-      viewBox="0 0 440 112"
+      viewBox="0 0 560 124"
       role="img"
       aria-label={`黑盒置换检验示意：20 次打乱顺序的得分分布在 -2.55 到 -2.24 之间，当前原始发布顺序得分为 ${summary.canonicalScore}，p 值约 ${formatNumber(summary.pValue, 3)}`}
     >
-      <line className="lab-cont__axis" x1={24} x2={416} y1={62} y2={62} />
+      <line className="lab-cont__axis" x1={28} x2={532} y1={68} y2={68} />
       {[-2.5, -2.4, -2.3, -2.2, -2.1].map((tick) => (
         <g key={tick}>
-          <line className="lab-cont__tick-line" x1={toX(tick)} x2={toX(tick)} y1={62} y2={67} />
-          <text className="lab-cont__tick" x={toX(tick)} y={81} textAnchor="middle">
+          <line className="lab-cont__tick-line" x1={toX(tick)} x2={toX(tick)} y1={68} y2={74} />
+          <text className="lab-cont__tick" x={toX(tick)} y={90} textAnchor="middle">
             {formatNumber(tick, 1)}
           </text>
         </g>
       ))}
-      <text className="lab-cont__axis-label" x={416} y={102} textAnchor="end">
-        整份测试集的平均对数概率（越靠右表示模型觉得该顺序越“眼熟”）
+      <text className="lab-cont__axis-label" x={532} y={114} textAnchor="end">
+        整份测试集的平均对数概率（越靠近 0 / 越靠右，表示模型越觉得该顺序“眼熟”）
       </text>
 
       {SHUFFLED_SCORES.map((s, i) => (
-        <circle key={i} className="lab-cont__dot-muted" cx={toX(s)} cy={48 - (i % 3) * 7} r={4} />
+        <circle key={i} className="lab-cont__dot-muted" cx={toX(s)} cy={52 - (i % 3) * 8} r={4.5} />
       ))}
 
       <line
         className="lab-cont__canon-line"
         x1={toX(summary.canonicalScore)}
         x2={toX(summary.canonicalScore)}
-        y1={20}
-        y2={62}
+        y1={24}
+        y2={68}
       />
-      <circle className="lab-cont__dot-strong" cx={toX(summary.canonicalScore)} cy={26} r={5.5} />
+      <circle className="lab-cont__dot-strong" cx={toX(summary.canonicalScore)} cy={30} r={6} />
       <text
         className="lab-cont__canon-label"
-        x={Math.min(365, Math.max(75, toX(summary.canonicalScore)))}
-        y={14}
+        x={Math.min(460, Math.max(96, toX(summary.canonicalScore)))}
+        y={16}
         textAnchor="middle"
       >
-        原始发布顺序（{formatNumber(summary.canonicalScore, 2)}）
+        原始发布顺序（{formatNumber(summary.canonicalScore, 3)}）
       </text>
     </svg>
   );

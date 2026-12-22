@@ -38,7 +38,7 @@ export const LANGUAGE_PARITY_ROWS = [
   },
 ] as const satisfies readonly LanguageParityRow[];
 
-/** Llama 2（32K 词表）与 Llama 3（128K 词表）的英文压缩率对照（Llama 3 报告 §3.2.1）。 */
+/** Llama 2（32K 词表）与 Llama 3（128K 词表）的英文压缩率对照（Llama 3 报告 §3.2）。 */
 export const LLAMA_COMPRESSION_COMPARE = [
   { key: 'llama2', label: 'Llama 2（32K 词表）', charsPerToken: 3.17 },
   { key: 'llama3', label: 'Llama 3（128K 词表）', charsPerToken: 3.94 },

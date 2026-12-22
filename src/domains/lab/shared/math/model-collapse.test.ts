@@ -11,7 +11,7 @@ describe('model-collapse 有限样本重采样仿真', () => {
     expect(stats.aliveBins).toBe(11);
   });
 
-  it('40 次试验平均下：纯替代递归方差与存活分箱显著衰减，累积模式保持稳定有界', () => {
+  it('200 次试验平均下：纯替代递归方差、存活分箱与尾部存活率显著衰减，累积模式保持稳定有界', () => {
     const replaced = simulateCollapseEnsemble('replace', 30, 12);
     const accumulated = simulateCollapseEnsemble('accumulate', 30, 12);
     const lastReplace = replaced[replaced.length - 1];
@@ -21,6 +21,7 @@ describe('model-collapse 有限样本重采样仿真', () => {
       expect(lastReplace.avgVarianceRatio).toBeLessThan(0.75);
       expect(lastAccum.avgVarianceRatio).toBeGreaterThan(0.85);
       expect(lastReplace.avgAliveBins).toBeLessThan(lastAccum.avgAliveBins - 2);
+      expect(lastReplace.tailSurvivalRate).toBeLessThan(lastAccum.tailSurvivalRate);
     }
   });
 });

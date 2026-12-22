@@ -5,7 +5,7 @@ import { seededUniform } from './random';
  * 对照“纯替代递归”（Shumailov 等，2024）与“保留真实数据累积”（Gerstgrasser 等，2024）。
  *
  * 设真实世界分布落在 11 个离散分箱（x = -2.5 到 +2.5，步长 0.5，近似标准正态），
- * 两侧 |x| >= 1.5 的分箱代表小众长尾事件（合计约占 14% 概率）。
+ * 两侧 |x| >= 1.5 的分箱代表小众长尾事件（合计约占 20.2% 概率）。
  */
 
 export const COLLAPSE_BINS = [-2.5, -2.0, -1.5, -1.0, -0.5, 0, 0.5, 1.0, 1.5, 2.0, 2.5] as const;
@@ -87,6 +87,8 @@ export interface CollapseGeneration {
   readonly avgVarianceRatio: number;
   /** 多条轨迹的平均存活分箱数（最多 11）。 */
   readonly avgAliveBins: number;
+  /** 多条轨迹中仍保留至少一个尾部事件（|x| >= 1.5）的试验比例（尾部存活率）。 */
+  readonly tailSurvivalRate: number;
   /** 单条代表轨迹的尾部概率总和（|x| >= 1.5）。 */
   readonly sampleTailMass: number;
   /** 单条代表轨迹的存活分箱数。 */
@@ -121,14 +123,14 @@ function simulateSingleRun(
 }
 
 /**
- * 运行多条确定性轨迹汇总期望衰减曲线，同时保留第 0 条代表轨迹用于直方图展示。
- * 这样既避免“平均直方图掩盖个体塌缩”，又避免单条轨迹方差上下抖动误导趋势判断。
+ * 运行 200 条确定性轨迹汇总平滑的期望衰减曲线与尾部存活率，
+ * 同时挑选一条代表轨迹用于直方图展示单次演化的尖峰塌缩现象。
  */
 export function simulateCollapseEnsemble(
   regime: CollapseRegime,
   sampleSize: number,
   maxGen: number,
-  trials = 40,
+  trials = 200,
   baseSeed = 20240719,
 ): readonly CollapseGeneration[] {
   const runs: (readonly (readonly number[])[])[] = [];
@@ -136,24 +138,45 @@ export function simulateCollapseEnsemble(
     runs.push(simulateSingleRun(regime, sampleSize, maxGen, baseSeed + t * 997));
   }
 
+  // 选择末代存活分箱最接近总体平均的代表轨迹，避免极端样本干扰直方图理解
+  const lastAliveAvg =
+    runs.reduce((acc, r) => acc + distributionStats(r[maxGen] ?? TRUE_BIN_PROBS).aliveBins, 0) /
+    trials;
+  let repIdx = 0;
+  let bestDist = Number.POSITIVE_INFINITY;
+  for (let t = 0; t < runs.length; t++) {
+    const stats = distributionStats(runs[t]?.[maxGen] ?? TRUE_BIN_PROBS);
+    const dist =
+      Math.abs(stats.aliveBins - lastAliveAvg) +
+      (stats.tailMass > TRUE_DIST_STATS.tailMass ? 2 : 0);
+    if (dist < bestDist) {
+      bestDist = dist;
+      repIdx = t;
+    }
+  }
+
+  const round6 = (v: number): number => Number(v.toFixed(6));
   const out: CollapseGeneration[] = [];
   for (let g = 0; g <= maxGen; g++) {
     let sumVar = 0;
     let sumAlive = 0;
+    let tailAliveCount = 0;
     for (const run of runs) {
       const probs = run[g] ?? TRUE_BIN_PROBS;
       const stats = distributionStats(probs);
       sumVar += stats.variance;
       sumAlive += stats.aliveBins;
+      if (stats.tailMass > 1e-9) tailAliveCount++;
     }
-    const repProbs = runs[0]?.[g] ?? TRUE_BIN_PROBS;
+    const repProbs = runs[repIdx]?.[g] ?? TRUE_BIN_PROBS;
     const repStats = distributionStats(repProbs);
     out.push({
       gen: g,
       sampleProbs: repProbs,
-      avgVarianceRatio: sumVar / trials / TRUE_DIST_STATS.variance,
-      avgAliveBins: sumAlive / trials,
-      sampleTailMass: repStats.tailMass,
+      avgVarianceRatio: round6(sumVar / trials / TRUE_DIST_STATS.variance),
+      avgAliveBins: round6(sumAlive / trials),
+      tailSurvivalRate: round6(tailAliveCount / trials),
+      sampleTailMass: round6(repStats.tailMass),
       sampleAliveBins: repStats.aliveBins,
     });
   }
