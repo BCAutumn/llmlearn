@@ -1,15 +1,18 @@
 name: 分词切分率
 en: tokenizer fertility
-aliases: [切分率, fertility]
-summary: 衡量一个分词器切分某种语言有多“碎”的指标：平均每个词（或相同信息量）会被切成多少个词元，越低越省算力和费用。
+aliases: [切分率, fertility, 跨语言词元倍数]
+summary: 衡量分词器切分效率的指标：狭义切分率指平均每个词被拆成多少个词元；跨语言对比时常用“词元倍数”衡量表达同义内容相对英语多花几倍词元。
 body: |
-  如果分词器主要在英文语料上训练，常用英文单词大多合并成了单个[[token]]，切分率接近 1；而低资源非拉丁文字往往被迫拆成零碎子词甚至单个字节，切分率飙升。
+  在语言内部评估时，切分率（fertility）衡量平均每个词被拆成几个[[token]]——如果分词器主要在英文语料上训练，高频英文词大多只占 1 个词元，切分率接近 1。在跨语言公平性评估中，则常用“跨语言词元倍数（tokenization premium）”比较表达相同语义时相对基准语言（通常为英语）所需的词元数之比。
 
-  Petrov 等人（2023）证明，在主流英文主导分词器下，缅甸语、掸语等语言表达同样意思所需的词元数可达英文的 15 倍——这意味着相同内容的 API 账单贵 15 倍、有效[[context-window]]缩水到原来的十五分之一。扩大[[vocabulary]]并补足多语言合并规则（如 Llama 3 的 128K 词表）可以显著改善这一问题。
+  Petrov 等人（2023 表 1）在 FLORES-200 平行语料上测得，ChatGPT / GPT-4 使用的英文主导分词器相对英语（1.00×）的词元倍数在简体中文上为 1.91×、缅甸语为 11.70×、掸语达 15.05×。词元数放大直接推高按词元计费的成本、按比例缩减等效[[context-window]]容量并扩大 KV 缓存占用。扩大[[vocabulary]]并补足多语言合并规则可以缓解这一差距。
 prerequisites: [token, vocabulary]
 related: [byte-level-bpe, context-window]
 introducedIn: 04-pretraining-data/tokenizer-training
 sources:
   - title: Language Model Tokenizers Introduce Unfairness Between Languages（Petrov 等，2023）
     url: https://arxiv.org/abs/2305.15425
-    locator: §2–§4
+    locator: 表 1；§2–§4
+  - title: 'Dolma: an Open Corpus of Three Trillion Tokens for Language Model Pretraining Research'
+    url: https://arxiv.org/abs/2402.00159
+    locator: 分词切分率分析

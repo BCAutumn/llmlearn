@@ -1,15 +1,18 @@
 name: 质量分类器
 en: quality classifier
 aliases: [模型打分过滤]
-summary: 训练一个轻量级打分模型，像阅卷老师一样给海量网页逐篇打出质量分或教育价值分，再按阈值保留高分文档。
+summary: 训练一个轻量级打分模型，像阅卷老师一样给海量网页逐篇打出质量分或教育价值分，再按阈值筛选高分文档。
 body: |
-  相比只看标点和词长的[[heuristic-filtering]]，质量分类器能读出文章的内容和风格。常见做法有两种：一是用维基百科、高质量问答或指令数据做正例，随机网页做负例，训练极快的 fastText 分类器（如 GPT-3 与 DCLM）；二是先让大语言模型按 0 到 5 分标准给几十万篇样本打分，再把这份打分蒸馏给小分类器去扫全网（如 FineWeb-Edu）。
+  相比只看标点和词长的[[heuristic-filtering]]，质量分类器能捕捉文章的内容密度与文体风格。常见做法有两种：一是用高质量来源做正例、普通网页做负例训练轻量分类器——例如 GPT-3 附录 A 使用逻辑回归分类器，DCLM 则用跑在 CPU 上的 fastText 分类器；二是先让大语言模型按 0 到 5 分标准给几十万篇样本打分，再把这份打分蒸馏给小模型去扫全网（如 FineWeb-Edu 重点识别小学至初中阶段的教育内容）。
 
-  模型打分能大幅提升知识与推理评测表现，但也要警惕分类器的口味偏见——筛得太窄会让语料失去多样性。
+  模型打分在知识与推理评测上收益明显，但分类器只衡量“像不像设定的正例”，难以自动核查事实正误，且阈值过严会压缩文学、口语与小众领域的多样性。
 prerequisites: [pretraining, probability-distribution]
 related: [heuristic-filtering]
 introducedIn: 04-pretraining-data/quality-filtering
 sources:
+  - title: Language Models are Few-Shot Learners（Brown 等，2020）
+    url: https://arxiv.org/abs/2005.14165
+    locator: 附录 A 逻辑回归质量分类器
   - title: 'The FineWeb Datasets: Decanting the Web for the Finest Text Data at Scale'
     url: https://arxiv.org/abs/2406.17557
     locator: §4 FineWeb-Edu

@@ -1,0 +1,15 @@
+name: 序列打包
+en: sequence packing
+aliases: [文档打包, 文档拼接]
+summary: 把多篇较短的文档用结束标记首尾拼进同一条定长训练序列，避免用大量空位填充浪费算力，并常配合文档隔离注意力掩码防止跨篇串味。
+body: |
+  预训练时 GPU 按固定长度的序列批次并行计算。如果把每篇短网页单独装进一条长度为 8,192 的序列、后面全补填充符 `<pad>`，大量矩阵乘法会白白浪费在空位上。
+
+  因此工程上普遍采用序列打包：在每篇文档末尾插入结束标记 `<eos>`，把多篇短文拼成满载的定长序列。为了防止后一篇文档在自注意力里看到前一篇毫不相干的内容，Llama 3（§3.2）等现代模型会构造块对角注意力掩码，将同一序列里的不同文档彼此隔离——这在标准短上下文阶段影响有限，但在超长上下文继续预训练时十分关键。
+prerequisites: [masking, token, context-window]
+related: [pretraining, attention]
+introducedIn: 04-pretraining-data/packing-and-training-samples
+sources:
+  - title: The Llama 3 Herd of Models（Llama Team，2024）
+    url: https://arxiv.org/abs/2407.21783
+    locator: §3.2 序列打包与跨文档注意力掩码

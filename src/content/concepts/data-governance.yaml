@@ -1,0 +1,18 @@
+name: 数据治理与溯源
+en: data governance & provenance
+aliases: [数据治理, 数据溯源]
+summary: 在大规模语料收集与使用中，系统记录数据来源、授权许可、采集时间、版本迭代与隐私退出机制，确保语料可核查、可审计且合规。
+body: |
+  公开网页能被爬虫下载，并不自动等同于拥有无限制的商业训练授权；模型权重开源，也不等于其预训练语料公开可审。读一份大模型技术报告时，数据治理信息决定了结论的可信度与可复现性。
+
+  常见的数据治理维度包括：来源与许可证区分、采集时间窗口（决定模型知识截止日期与新评测防污染边界）、版本血缘记录（区分原始网页与多轮派生语料）、以及个人隐私脱敏与权利人退出删除机制。
+prerequisites: [pretraining, common-crawl]
+related: [data-contamination]
+introducedIn: 04-pretraining-data/governance-and-multilingual
+sources:
+  - title: 'Dolma: an Open Corpus of Three Trillion Tokens for Language Model Pretraining Research（Soldaini 等，2024）'
+    url: https://arxiv.org/abs/2402.00159
+    locator: §2 数据治理、许可与文档记录
+  - title: 'Documenting Large Webtext Corpora: A Case Study on the Colossal Clean Crawled Corpus（Dodge 等，2021）'
+    url: https://arxiv.org/abs/2104.08758
+    locator: §2–§3 语料溯源与审计

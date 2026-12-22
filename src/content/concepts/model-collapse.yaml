@@ -1,11 +1,11 @@
 name: 模型坍缩
 en: model collapse
 aliases: [递归退化]
-summary: 当生成式模型一代代反复只用前代 AI 产出的合成数据替代真实数据来训练时，输出分布先丢失小众长尾、最终塌缩成单调重复废话的退化过程。
+summary: 当生成式模型一代代反复用前代 AI 产出的合成数据替代真实数据来训练时，输出分布先丢失低频长尾、后期逐渐向少数高频模式退化的现象。
 body: |
-  Shumailov 等人（2024，*Nature*）把坍缩分成两段：早期坍缩表现为低概率的长尾知识、生僻表达和少数群体视角悄然消失，表面依然通顺但[[variance]]变窄；晚期坍缩则是误差跨代滚雪球，模型把整个[[probability-distribution]]塌缩到几个高频模式上，陷入毫无意义的循环复读。
+  Shumailov 等人（2024，*Nature*）把纯递归替代下的退化分为两个阶段：早期坍缩表现为低概率长尾知识与小众表达悄然消失，输出仍较通顺但[[variance]]收窄；晚期坍缩则是误差跨代积累，[[probability-distribution]]塌缩到少数高频模式并出现循环重复。该论文同时也考察了每代保留部分原始真实数据（如 10%）对退化的缓解作用。
 
-  不过坍缩并非不可避免：Gerstgrasser 等人（2024）证明，导致崩溃的关键前提是“用新合成数据完全覆盖旧数据”；只要持续保留原始真实数据并与[[synthetic-data]]累积混合，测试误差就能保持有界。
+  Gerstgrasser 等人（2024）进一步指出，将新旧数据“累积混合”而非完全“覆盖替代”是关键差异：在线性回归等特定理论模型下，累积真实与合成数据能使测试误差保持有限上界，且在 Transformer 与扩散模型实验中观察到显著缓解。但这一理论结论依赖特定模型假设，实际训练效果仍取决于合成数据质量、过滤方式与真实数据的采样权重。
 prerequisites: [synthetic-data, probability-distribution, variance]
 related: [pretraining, overfitting]
 introducedIn: 04-pretraining-data/synthetic-data
