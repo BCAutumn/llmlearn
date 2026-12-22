@@ -1,0 +1,15 @@
+name: 数据并行
+en: data parallelism (DP)
+aliases: [数据并行, DDP]
+summary: 每张 GPU 各自保存一份完整模型，同时处理不同批次的训练样本，反向传播结束后通过 All-Reduce 平均梯度，使全部显卡保持参数同步。
+body: |
+  数据并行是最直观的多卡加速方式：如果有 8 张显卡，就把一个大批次均分成 8 份，每张卡独立跑前向与反向，算出本地梯度，再执行一次[[all-reduce|All-Reduce]]求平均，最后用完全相同的平均梯度各自更新一份权重。
+
+  传统数据并行的核心局限是**显存冗余**：无论卡数扩大到多少，每张卡都必须完整存下全部 16 字节/参数的静态状态（BF16 权重、梯度和 AdamW 的 FP32 [[optimizer-states]]）。只要单个模型的静态状态超过单张卡显存（如 Llama 3 8B 约 120 GiB 超出 80 GiB H100），纯数据并行就无法启动，必须借助[[zero-sharding]]或模型并行切分。
+prerequisites: [gradient-descent, optimizer-states, all-reduce]
+related: [zero-sharding, tensor-parallelism, pipeline-parallelism]
+introducedIn: 05-pretraining/distributed-training
+sources:
+  - title: 'ZeRO: Memory Optimizations Toward Training Trillion Parameter Models（Rajbhandari 等，2020）'
+    url: https://arxiv.org/abs/1910.02054
+    locator: §3 基线数据并行的显存冗余问题

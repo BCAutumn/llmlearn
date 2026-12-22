@@ -1012,3 +1012,87 @@ test.describe('第 4 章：预训练数据', () => {
     await expect(page.locator('.lab-spm__meta')).toContainText('50%');
   });
 });
+
+test.describe('第 5 章：预训练（5.1–5.5）', () => {
+  test('5.1 预测即压缩：切换语境与预测器档位观察交叉熵与比特变化', async ({ page }) => {
+    await page.goto('/learn/05-pretraining/next-token-prediction/');
+    const tiers = page.getByRole('group', { name: '切换预测器能力档位' });
+    const readout = page.locator('.lab-cpred__readout');
+
+    await expect(page.locator('.lab-cpred__metrics')).toContainText('2.00 比特');
+    await (await hydrated(tiers.getByRole('button', { name: '1. 均匀乱猜（未训练）' }))).click();
+    await expect(page.locator('.lab-cpred__metrics')).toContainText('15.00 比特');
+    await page.getByRole('button', { name: '算术与规则' }).click();
+    await tiers.getByRole('button', { name: '3. 理解语境与规律' }).click();
+    await expect(readout).toContainText('进位计算规律');
+  });
+
+  test('5.2 规模定律：拖动 IsoFLOP 参数量并切换过训练视角', async ({ page }) => {
+    await page.goto('/learn/05-pretraining/scaling-laws/');
+    const readout = page.locator('.lab-scl__readout');
+
+    await expect(readout).toContainText('模型过大、数据欠训练');
+    const slider = page.getByRole('slider', { name: '模型参数量 N' });
+    await (await hydrated(slider)).fill('10.86');
+    await expect(readout).toContainText('谷底');
+    await page.getByRole('button', { name: '2. 为什么现代模型“过训练”？' }).click();
+    await expect(readout).toContainText('1,868');
+  });
+
+  test('5.3 算力账单：切换序列长度到 128K 观察注意力算力占比反超', async ({ page }) => {
+    await page.goto('/learn/05-pretraining/compute-and-flops/');
+    const readout = page.locator('.lab-cbc__readout');
+
+    await expect(page.locator('.lab-cbc__kpis')).toContainText('10^25');
+    await (await hydrated(page.getByRole('button', { name: '序列 128K' }))).click();
+    await expect(readout).toContainText('131,072');
+  });
+
+  test('5.4 训练显存墙：切换推理与训练及激活重计算模式验证显存变化', async ({ page }) => {
+    await page.goto('/learn/05-pretraining/training-memory-wall/');
+    const summary = page.locator('.lab-tmem__summary');
+    const workload = page.getByRole('group', { name: '切换推理或训练负载' });
+
+    await expect(summary).toContainText('超出单张 80 GiB H100');
+    await (
+      await hydrated(workload.getByRole('button', { name: '纯推理（仅 BF16 权重）', exact: true }))
+    ).click();
+    await expect(summary).toContainText('可装入单张 80 GiB H100');
+    await workload.getByRole('button', { name: '混合精度 AdamW 训练', exact: true }).click();
+    await page.getByRole('button', { name: 'Llama 3.2 1B', exact: true }).click();
+    await page.getByRole('button', { name: '全层激活检查点（+33% 算力）', exact: true }).click();
+    await expect(summary).toContainText('可装入单张 80 GiB H100');
+  });
+
+  test('5.5 分布式训练：切换 ZeRO/4D 预设、张量并行手算与流水线调度气泡对比', async ({ page }) => {
+    await page.goto('/learn/05-pretraining/distributed-training/');
+    const parReadout = page.locator('.lab-par__readout');
+    const presets = page.getByRole('group', { name: '选择经典集群配置' });
+
+    await expect(parReadout).toContainText('119.7 GiB');
+    await (
+      await hydrated(presets.getByRole('button', { name: '8 卡跑 8B（ZeRO-3）', exact: true }))
+    ).click();
+    await expect(parReadout).toContainText('15.0 GiB');
+    await presets
+      .getByRole('button', { name: 'Llama 3 405B · 128K（16,384 卡）', exact: true })
+      .click();
+    await expect(page.locator('.lab-par__kpis')).toContainText('16,384');
+
+    const tabs = page.getByRole('group', { name: '切换分布式并行视图' });
+    await tabs.getByRole('button', { name: '2. 张量并行分块手算', exact: true }).click();
+    await page.getByRole('button', { name: '4. 单次 All-Reduce', exact: true }).click();
+    await expect(parReadout).toContainText('[5, 4]');
+
+    const pipeModes = page.getByRole('group', { name: '选择流水线并行调度策略' });
+    const pipeKpis = page.locator('.lab-pipe__kpis');
+    await expect(pipeKpis).toContainText('27.3%');
+    await expect(pipeKpis).toContainText('8 个微批');
+    await (
+      await hydrated(pipeModes.getByRole('button', { name: '3. 1F1B（一前一后）', exact: true }))
+    ).click();
+    await expect(pipeKpis).toContainText('4 个微批');
+    await pipeModes.getByRole('button', { name: '4. 交错 1F1B（v=2）', exact: true }).click();
+    await expect(pipeKpis).toContainText('15.8%');
+  });
+});

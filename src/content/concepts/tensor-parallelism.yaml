@@ -1,0 +1,15 @@
+name: 张量并行
+en: tensor parallelism (TP)
+aliases: [张量并行, 层内模型并行]
+summary: 把单层 Transformer 内部的权重矩阵按列和按行切分到多张 GPU 上协同做分块矩阵乘法，分摊巨型矩阵的显存与计算时间。
+body: |
+  当单个注意力层或前馈层的矩阵本身过于庞大时，可以把同一层切开让多张卡一起算。Megatron-LM（Shoeybi 等，2019）利用分块[[matrix-multiplication]]给出了极省通信的切法：前馈层的第一个矩阵按**列**切开，各卡算完后可直接独立做逐元素激活（GeLU / SiLU）而无需通信；第二个矩阵按**行**切开，各卡算出部分和后再用**一次**[[all-reduce|All-Reduce]]相加即得精确结果。自注意力层则按注意力头切分 $Q, K, V$，输出投影按行切分并做一次 All-Reduce。
+
+  每层前向需 2 次、反向需 2 次阻塞式 All-Reduce，通信位于关键路径上，因此张量并行极度依赖高速互联，通常被严格限制在同一台服务器的 NVLink 域内（如单机 8 张 H100，$TP \le 8$）。
+prerequisites: [matrix-multiplication, self-attention, feed-forward-network, all-reduce]
+related: [pipeline-parallelism, zero-sharding, mfu]
+introducedIn: 05-pretraining/distributed-training
+sources:
+  - title: 'Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism（Shoeybi 等，2019）'
+    url: https://arxiv.org/abs/1909.08053
+    locator: §3 前馈层与自注意力层的列并行与行并行设计

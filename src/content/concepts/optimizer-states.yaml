@@ -1,0 +1,15 @@
+name: 优化器状态
+en: optimizer states
+aliases: [Adam 状态, 优化器显存]
+summary: 训练时优化器（如 AdamW）为每个参数额外保存的历史统计量与高精度主权重副本，常常占据整个训练显存的最大头。
+body: |
+  在混合精度训练中，前向和反向传播使用 2 字节的 BF16 权重以提速，但单步更新幅度极小，若直接在 2 字节精度上累加容易下溢归零。因此标准 Adam / AdamW 会为每个[[parameter]]维护三份 4 字节（FP32）数据：高精度主权重副本（4 字节）、一阶动量 $m$（4 字节）和二阶动量 $v$（4 字节），合计 **12 字节/参数**。
+
+  加上 2 字节工作权重和 2 字节梯度，仅静态训练状态就达 **16 字节/参数**（Rajbhandari 等，2020），是纯推理 BF16 权重显存的 8 倍。例如 80 亿参数模型仅静态训练状态就需要约 120 GiB，已超出单张 80 GiB GPU 的容量。
+prerequisites: [adam, parameter]
+related: [activation-checkpointing, gradient-accumulation]
+introducedIn: 05-pretraining/training-memory-wall
+sources:
+  - title: 'ZeRO: Memory Optimizations Toward Training Trillion Parameter Models（Rajbhandari 等，2020）'
+    url: https://arxiv.org/abs/1910.02054
+    locator: §3 混合精度 Adam 16 字节/参数显存分析

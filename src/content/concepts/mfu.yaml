@@ -1,0 +1,18 @@
+name: 模型算力利用率
+en: Model FLOPs Utilization (MFU)
+aliases: [MFU, 有效算力利用率]
+summary: 衡量真实训练集群跑出了硬件理论峰值算力的几成：用模型实际完成的有效浮点运算速度，除以全部 GPU 的标称峰值算力。
+body: |
+  单张 NVIDIA H100 SXM 在稠密 BF16 下的理论峰值约 989 TFLOP/s，但真实大模型训练还要花时间在显存搬运、跨卡通信、数据加载与同步等待上，不可能跑满 100%。
+
+  PaLM 论文（Chowdhery 等，2022 附录 B）正式定义了 MFU：分子只计入完成模型前向和反向传播所必需的理论有效 [[flops]]（不把激活重计算等额外开销算作功劳），分母是硬件理论峰值，从而让不同框架和集群之间能公平比较效率。在大规模万卡集群上，40% 左右已属优秀（例如 Llama 3 405B 在 16,384 张 H100 上实测 MFU 为 38%–43%）。
+prerequisites: [flops]
+related: [pretraining, activation-checkpointing]
+introducedIn: 05-pretraining/compute-and-flops
+sources:
+  - title: 'PaLM: Scaling Language Modeling with Pathways（Chowdhery 等，2022）'
+    url: https://arxiv.org/abs/2204.02311
+    locator: 附录 B（MFU 定义与 46.2% 实测）
+  - title: The Llama 3 Herd of Models（Llama Team，2024）
+    url: https://arxiv.org/abs/2407.21783
+    locator: §3.3 表 4（16,384 H100 实测 MFU 38%–43%）

@@ -1,0 +1,18 @@
+name: 激活重计算
+en: activation checkpointing
+aliases: [梯度检查点, gradient checkpointing, activation recomputation]
+summary: 前向传播时故意不保存所有中间层的计算结果，等反向传播算梯度用到它们时再临时重算一遍，用额外计算时间换取大幅显存节省。
+body: |
+  反向传播更新权重矩阵时，需要用到前向传播时每一层算出的中间激活值 $X$。当层数深、批次大、序列长时，这些激活值会迅速吃光显存（Korthikanti 等，2023 给出标准 Transformer 每层约需 $S B d(34 + 5 n_q S / d)$ 字节）。
+
+  激活重计算（Chen 等，2016）用时间换空间：全层检查点只存每层入口激活，把激活显存压低一个数量级，代价是反向时约多做一次前向计算（总算力增约 33%）；而选择性重计算（Korthikanti 等，2023）只丢弃占显存大但重算便宜的注意力中间矩阵，以极小算力开销消除随序列长度平方增长的显存瓶颈。
+prerequisites: [gradient-descent, attention]
+related: [optimizer-states, gradient-accumulation, mfu]
+introducedIn: 05-pretraining/training-memory-wall
+sources:
+  - title: Training Deep Nets with Sublinear Memory Cost（Chen 等，2016）
+    url: https://arxiv.org/abs/1604.06174
+    locator: 摘要；§2–§3
+  - title: Reducing Activation Recomputation in Large Transformer Models（Korthikanti 等，2023）
+    url: https://arxiv.org/abs/2205.05198
+    locator: §4.1 激活显存公式与选择性重计算

@@ -1,0 +1,18 @@
+name: 规模定律
+en: scaling laws
+aliases: [缩放定律, 尺度定律]
+summary: 描述大语言模型的验证交叉熵损失如何随模型参数量、训练词元数和总算力呈光滑幂律下降的经验规律。
+body: |
+  在双对数坐标下，验证集[[cross-entropy|交叉熵]]损失的下降曲线在跨越多个数量级时近似呈一条直线——这意味着团队可以在较小模型上做实验，再外推预测大模型需要多少算力、预期能达到多低损失。
+
+  Kaplan 等人（2020）系统建立了这一框架；Hoffmann 等人（2022，Chinchilla）修正了学习率调度设置，发现固定训练算力时模型参数量与训练词元数应大致等比例扩展。需要留意，规模定律预测的是连续的验证损失，并不保证所有离散评测题的准确率都同步平滑上升，且依赖数据质量稳定与未过度重复等前提。
+prerequisites: [pretraining, cross-entropy, parameter]
+related: [chinchilla-optimal, flops]
+introducedIn: 05-pretraining/scaling-laws
+sources:
+  - title: Scaling Laws for Neural Language Models（Kaplan 等，2020）
+    url: https://arxiv.org/abs/2001.08361
+    locator: 摘要；§1–§5
+  - title: Training Compute-Optimal Large Language Models（Hoffmann 等，2022）
+    url: https://arxiv.org/abs/2203.15556
+    locator: 摘要；§3 表 2

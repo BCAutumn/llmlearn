@@ -1,0 +1,129 @@
+.lab-pipe {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.lab-pipe__controls {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.lab-pipe__sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-2) var(--space-4);
+}
+
+.lab-pipe__kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+  gap: var(--space-2);
+}
+
+.lab-pipe__kpi {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-m);
+  background: var(--color-bg);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-pipe__kpi-label {
+  font-size: 11px;
+  color: var(--color-ink-3);
+}
+
+.lab-pipe__kpi-val {
+  font-size: var(--text-sm);
+  font-family: var(--font-mono);
+  font-weight: 650;
+  color: var(--color-ink);
+}
+
+.lab-pipe__chart-wrap {
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-m);
+  background: var(--color-bg);
+  padding: var(--space-2) var(--space-2) var(--space-1);
+}
+
+.lab-pipe__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.lab-pipe__row-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--color-ink-2);
+}
+
+.lab-pipe__axis-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--color-ink-3);
+}
+
+.lab-pipe__block-text {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 650;
+  fill: var(--color-ink);
+  pointer-events: none;
+}
+
+.lab-pipe__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+}
+
+.lab-pipe__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lab-pipe__swatch {
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.lab-pipe__swatch--f {
+  background: color-mix(in srgb, var(--ink-q) 22%, transparent);
+  border: 1.5px solid var(--ink-q);
+}
+
+.lab-pipe__swatch--b {
+  background: color-mix(in srgb, var(--ink-v) 22%, transparent);
+  border: 1.5px solid var(--ink-v);
+}
+
+.lab-pipe__swatch--bubble {
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 3px,
+    var(--color-rule) 3px,
+    var(--color-rule) 4.5px
+  );
+  border: 1px solid var(--color-rule);
+}
+
+.lab-pipe__readout {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-pipe__readout b {
+  font-weight: 650;
+}

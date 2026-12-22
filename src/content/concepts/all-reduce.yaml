@@ -1,0 +1,17 @@
+name: 集合通信与 All-Reduce
+en: collective communication / All-Reduce
+aliases: [All-Reduce, 归约广播, 集合通信]
+summary: 多张 GPU 协同交换数据的标准通信原语；其中 All-Reduce 把每张卡上的本地张量汇总（如求和或求平均），再把相同的最终结果发回给所有参与卡。
+body: |
+  分布式训练里，多张显卡不能各自为战，必须定期碰头对账。最常见的三种集合通信原语是：
+
+  - **All-Reduce（全归约）**：每张卡各自交出一份同形状的向量或矩阵（例如本地梯度或部分和），系统把它们全部相加（或求平均），最终**每一张卡都拿到同一份完整总和**。在环形实现中，它可拆成一步 **Reduce-Scatter**（各卡只归约并收走自己的 $1/N$ 分片）加一步 **All-Gather**（各卡把分片广播拼回完整结果），总通信量约为 $2\Psi$。
+  - **All-Gather（全收集）**：每张卡手里只有完整参数的一片，互相交换后，所有卡都临时拼出完整张量（ZeRO-3 / FSDP 前向和反向的核心操作）。
+  - **Reduce-Scatter（归约散射）**：把各卡算出的完整梯度按块求和，但每张卡只保留属于自己负责的那一片。
+prerequisites: [matrix, gradient-descent]
+related: [data-parallelism, zero-sharding, tensor-parallelism]
+introducedIn: 05-pretraining/distributed-training
+sources:
+  - title: 'ZeRO: Memory Optimizations Toward Training Trillion Parameter Models（Rajbhandari 等，2020）'
+    url: https://arxiv.org/abs/1910.02054
+    locator: §5.2 集合通信量分析（2Ψ 与 3Ψ）

@@ -107,6 +107,12 @@
 | `<ModelCollapseSim />`                                                              | 交互实验：200 次统计均值曲线 + 可切随机种子的同起点单次分布对照                               |
 | `<DataAblationLab />`                                                               | 交互实验：固定预算数据消融多维权衡，以及混入双倍预算对照 E 制造的假结论陷阱                   |
 | `<SequencePackingMask />`                                                           | 交互实验：单篇补齐、直接拼接与 Llama 3 跨文档隔离掩码的可见性矩阵、损失位置与利用率           |
+| `<CompressionPredictor />`                                                          | 交互实验：三档预测器在四类语境下的候选概率、交叉熵（nats）、压缩比特（bits）与困惑度          |
+| `<ScalingLawExplorer />`                                                            | 交互实验：Chinchilla（Besiroglu 复现拟合）IsoFLOP U 型曲线及现代推理导向过训练演变            |
+| `<ComputeBudgetCalc />`                                                             | 交互实验：6ND 与长上下文注意力 12LSd·D 算力拆解，按 H100 卡数与 MFU 核算训练天数              |
+| `<TrainingMemoryBreakdown />`                                                       | 交互实验：推理权重 vs. 混合精度 AdamW 四笔显存账单（16 字节/参数 + 激活重计算）               |
+| `<ParallelismExplorer />`                                                           | 交互实验：ZeRO-1/2/3 与 4D 并行单卡静态显存拆解（含 Llama 3 16,384 卡预设）及张量并行分块手算 |
+| `<PipelineBubbleSim />`                                                             | 交互实验：朴素串行、GPipe、1F1B 与交错 1F1B 流水线并行甘特图，直观对比气泡率与峰值激活        |
 
 新的交互实验放在 `src/domains/lab/features/<实验名>/`，在登记表里加一行，并在本表补充说明。
 

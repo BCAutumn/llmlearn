@@ -1,0 +1,52 @@
+.lab-cbc {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.lab-cbc__controls {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.lab-cbc__kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: var(--space-2);
+}
+
+.lab-cbc__kpi {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-m);
+  background: var(--color-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-cbc__kpi-label {
+  font-size: 11px;
+  color: var(--color-ink-3);
+}
+
+.lab-cbc__kpi-val {
+  font-size: var(--text-sm);
+  font-family: var(--font-mono);
+  font-weight: 650;
+  color: var(--color-ink);
+}
+
+.lab-cbc__bars {
+  --ds-bars-value-min: 9.2em;
+}
+
+.lab-cbc__readout {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-cbc__readout b {
+  font-weight: 650;
+}

@@ -1,0 +1,59 @@
+.lab-tmem {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.lab-tmem__controls {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.lab-tmem__row {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.lab-tmem__summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-m);
+  background: var(--color-surface);
+  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-tmem__summary b {
+  color: var(--color-ink);
+  font-weight: 650;
+  font-family: var(--font-mono);
+}
+
+.lab-tmem__verdict {
+  font-weight: 650;
+  color: var(--color-ink);
+}
+
+.lab-tmem__verdict--oom {
+  color: var(--div-pos);
+}
+
+.lab-tmem__bars {
+  --ds-bars-value-min: 6.2em;
+}
+
+.lab-tmem__readout {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-tmem__readout b {
+  font-weight: 650;
+}

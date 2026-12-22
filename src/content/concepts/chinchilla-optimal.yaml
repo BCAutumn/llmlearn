@@ -1,0 +1,18 @@
+name: Chinchilla 算力最优配比
+en: Chinchilla compute-optimal scaling
+aliases: [Chinchilla 配比, 算力最优训练]
+summary: 在单次预训练总算力固定时，使验证损失最低的模型参数量与训练词元数分配方案：两者大致按 1:1 同比例扩展，经验比例约每 1 个参数配 20 个词元。
+body: |
+  Hoffmann 等人（2022）用三种方法拟合[[scaling-laws]]，得出在训练算力 $C \approx 6ND$ 固定时，最优参数量 $N_{\text{opt}}$ 与最优词元数 $D_{\text{opt}}$ 大致都与 $C^{0.5}$ 成正比。据此训练的 Chinchilla（70B 参数 × 1.4T 词元）用与 Gopher（280B × 300B）相当的算力，在多项基准上大幅领先。
+
+  需要注意，Chinchilla 配比优化的是**单次预训练花最少算力**；现代面向海量用户部署的模型（如 Llama 3 8B 训练 15T 词元，近 1,868 词元/参数）常刻意“过训练”更小的模型，以换取漫长推理期的低显存和低调用成本（Sardana 等，2024）。
+prerequisites: [scaling-laws, flops]
+related: [pretraining, epoch]
+introducedIn: 05-pretraining/scaling-laws
+sources:
+  - title: Training Compute-Optimal Large Language Models（Hoffmann 等，2022）
+    url: https://arxiv.org/abs/2203.15556
+    locator: §3–§4；Chinchilla 70B vs. Gopher 280B
+  - title: 'Beyond Chinchilla-Optimal: Accounting for Inference in Language Model Scaling Laws（Sardana 等，2024）'
+    url: https://arxiv.org/abs/2401.00448
+    locator: 摘要；§2–§3

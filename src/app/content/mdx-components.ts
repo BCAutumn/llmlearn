@@ -57,6 +57,12 @@ import ModelCollapseSim from '../../domains/lab/features/model-collapse-sim/Mode
 import MinHashDemo from '../../domains/lab/features/minhash-demo/MinHashDemo.astro';
 import DataAblationLab from '../../domains/lab/features/data-ablation-lab/DataAblationLab.astro';
 import SequencePackingMask from '../../domains/lab/features/sequence-packing-mask/SequencePackingMask.astro';
+import CompressionPredictor from '../../domains/lab/features/compression-predictor/CompressionPredictor.astro';
+import ScalingLawExplorer from '../../domains/lab/features/scaling-law-explorer/ScalingLawExplorer.astro';
+import ComputeBudgetCalc from '../../domains/lab/features/compute-budget-calc/ComputeBudgetCalc.astro';
+import TrainingMemoryBreakdown from '../../domains/lab/features/training-memory-breakdown/TrainingMemoryBreakdown.astro';
+import ParallelismExplorer from '../../domains/lab/features/parallelism-explorer/ParallelismExplorer.astro';
+import PipelineBubbleSim from '../../domains/lab/features/pipeline-bubble-sim/PipelineBubbleSim.astro';
 import QkvScores from '../../domains/lab/features/qkv-scores/QkvScores.astro';
 import ReluFolds from '../../domains/lab/features/relu-folds/ReluFolds.astro';
 import RnnVsTransformer from '../../domains/lab/features/rnn-vs-transformer/RnnVsTransformer.astro';
@@ -135,4 +141,10 @@ export const mdxComponents = {
   MinHashDemo,
   DataAblationLab,
   SequencePackingMask,
+  CompressionPredictor,
+  ScalingLawExplorer,
+  ComputeBudgetCalc,
+  TrainingMemoryBreakdown,
+  ParallelismExplorer,
+  PipelineBubbleSim,
 };

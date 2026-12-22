@@ -1,0 +1,15 @@
+name: 梯度累积
+en: gradient accumulation
+aliases: [微批累积]
+summary: 当显存装不下一整大步训练所需的全部序列时，把它拆成多次小微批次串行跑前向与反向、把梯度相加后再统一更新一次权重，以等效大批量效果节省激活显存。
+body: |
+  大规模[[pretraining]]往往需要数百万词元的大全局批次来稳定[[gradient-descent]]方向，但单张 GPU 一次装下大微批会让前向激活显存瞬间爆表。
+
+  梯度累积利用求导的线性性质：把一个大逻辑批次拆成 $K$ 个小微批次，依次执行前向和反向传播并把算出的梯度持续累加到同一块梯度缓存中，跑完 $K$ 次后再除以 $K$ 并执行一次优化器参数更新。它在数学上与一次性跑大微批等价（忽略批归一化等跨样本层，现代大模型使用的是逐词元 RMSNorm/LayerNorm，因此严格等价），把峰值激活显存降为原来的 $1/K$。
+prerequisites: [gradient-descent, optimizer-states]
+related: [activation-checkpointing, pretraining]
+introducedIn: 05-pretraining/training-memory-wall
+sources:
+  - title: 'ZeRO: Memory Optimizations Toward Training Trillion Parameter Models（Rajbhandari 等，2020）'
+    url: https://arxiv.org/abs/1910.02054
+    locator: §3 激活显存与微批拆分背景

@@ -37,6 +37,11 @@ const PAGES = [
   '/concepts/',
   '/concepts/softmax/',
   '/learn/05-pretraining/',
+  '/learn/05-pretraining/next-token-prediction/',
+  '/learn/05-pretraining/scaling-laws/',
+  '/learn/05-pretraining/compute-and-flops/',
+  '/learn/05-pretraining/training-memory-wall/',
+  '/learn/05-pretraining/distributed-training/',
 ];
 
 // 360px 是最常见的安卓手机宽度，390px 是常见的 iPhone 宽度
