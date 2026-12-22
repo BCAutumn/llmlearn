@@ -63,7 +63,7 @@ function BlockDiagram({ mode }: { mode: NormMode }) {
           {/* 单层外框 */}
           <rect className="lab-normpos__frame" x={20} y={54} width={240} height={158} rx={7} />
           <text className="lab-normpos__tag" x={252} y={70} textAnchor="end">
-            × N 层
+            × L 层
           </text>
 
           {/* 残差主干一路直通（加粗） */}
@@ -133,7 +133,7 @@ function BlockDiagram({ mode }: { mode: NormMode }) {
           {/* 单层外框 */}
           <rect className="lab-normpos__frame" x={20} y={42} width={240} height={170} rx={7} />
           <text className="lab-normpos__tag" x={252} y={58} textAnchor="end">
-            × N 层
+            × L 层
           </text>
 
           {/* 顶部的 Norm 截断主干 */}
@@ -231,7 +231,7 @@ export function NormPlacementExplorer() {
           }}
         />
         <Slider
-          label="网络层数 N"
+          label="网络层数 L"
           labelWidth="5.5em"
           min={MIN_DEPTH}
           max={MAX_DEPTH}
@@ -248,10 +248,10 @@ export function NormPlacementExplorer() {
         </div>
         <div className="lab-normpos__chart">
           <LinePlot
-            aria-label="Post-LN 与 Pre-LN 顶层参数梯度大小随网络深度 N 的变化"
+            aria-label="Post-LN 与 Pre-LN 顶层参数梯度大小随网络深度 L 的变化"
             height={230}
             marginLeft={42}
-            x={{ domain: [MIN_DEPTH, MAX_DEPTH], ticks: [2, 8, 16, 24], label: '总层数 N' }}
+            x={{ domain: [MIN_DEPTH, MAX_DEPTH], ticks: [2, 8, 16, 24], label: '总层数 L' }}
             y={{
               domain: [0, yMax],
               ticks: yTicks,
@@ -297,7 +297,7 @@ export function NormPlacementExplorer() {
             ]}
           />
           <p className="lab-normpos__metrics">
-            N = {depth} 层顶层梯度：Post-LN <b>{formatNumber(current.postTopGrad, 2)}</b>，Pre-LN{' '}
+            L = {depth} 层顶层梯度：Post-LN <b>{formatNumber(current.postTopGrad, 2)}</b>，Pre-LN{' '}
             <b>{formatNumber(current.preTopGrad, 2)}</b>
           </p>
         </div>

@@ -86,6 +86,11 @@ const MARGIN_BOTTOM = 46;
 const MIN_WIDTH = 240;
 const MARKER_RADIUS = { strong: 5.5, muted: 4 } as const;
 
+/** 统一把 SVG 数值坐标舍入到 2 位小数，消除跨 JS 引擎超越函数 1 ULP 差异导致的 React hydration 警告。 */
+function roundSvg(value: number): number {
+  return Number(value.toFixed(2));
+}
+
 /** 刻度需要几位小数：取能把所有刻度都写准的最少位数，最多 4 位。 */
 function tickDigits(ticks: readonly number[]): number {
   for (let digits = 0; digits < 4; digits++) {
@@ -160,8 +165,8 @@ export function LinePlot({
       <text
         key={key}
         className={`ds-lineplot__label${muted ? ' ds-lineplot__label--muted' : ''}`}
-        x={anchor.x + offset.dx}
-        y={anchor.y + offset.dy}
+        x={roundSvg(anchor.x + offset.dx)}
+        y={roundSvg(anchor.y + offset.dy)}
         textAnchor={offset.anchor}
       >
         {text}
@@ -228,34 +233,39 @@ export function LinePlot({
           </clipPath>
         </defs>
 
-        {y.ticks.map((tick) => (
-          <g key={`y${tick}`}>
-            <line
-              className="ds-lineplot__grid"
-              x1={box.left}
-              x2={box.left + box.width}
-              y1={sy(tick)}
-              y2={sy(tick)}
-            />
-            <text className="ds-lineplot__tick" x={box.left - 8} y={sy(tick) + 5} textAnchor="end">
-              {formatY(tick)}
-            </text>
-          </g>
-        ))}
-        {x.ticks.map((tick) => (
-          <g key={`x${tick}`}>
-            <line
-              className="ds-lineplot__axis"
-              x1={sx(tick)}
-              x2={sx(tick)}
-              y1={bottom}
-              y2={bottom + 5}
-            />
-            <text className="ds-lineplot__tick" x={sx(tick)} y={bottom + 21} textAnchor="middle">
-              {formatX(tick)}
-            </text>
-          </g>
-        ))}
+        {y.ticks.map((tick) => {
+          const yPos = roundSvg(sy(tick));
+          return (
+            <g key={`y${tick}`}>
+              <line
+                className="ds-lineplot__grid"
+                x1={box.left}
+                x2={box.left + box.width}
+                y1={yPos}
+                y2={yPos}
+              />
+              <text
+                className="ds-lineplot__tick"
+                x={box.left - 8}
+                y={roundSvg(yPos + 5)}
+                textAnchor="end"
+              >
+                {formatY(tick)}
+              </text>
+            </g>
+          );
+        })}
+        {x.ticks.map((tick) => {
+          const xPos = roundSvg(sx(tick));
+          return (
+            <g key={`x${tick}`}>
+              <line className="ds-lineplot__axis" x1={xPos} x2={xPos} y1={bottom} y2={bottom + 5} />
+              <text className="ds-lineplot__tick" x={xPos} y={bottom + 21} textAnchor="middle">
+                {formatX(tick)}
+              </text>
+            </g>
+          );
+        })}
         <line
           className="ds-lineplot__axis"
           x1={box.left}
@@ -310,8 +320,8 @@ export function LinePlot({
               <circle
                 key={m.key}
                 className={`ds-lineplot__marker${muted ? ' ds-lineplot__marker--muted' : ''}`}
-                cx={p.x}
-                cy={p.y}
+                cx={roundSvg(p.x)}
+                cy={roundSvg(p.y)}
                 r={muted ? MARKER_RADIUS.muted : MARKER_RADIUS.strong}
               />
             );

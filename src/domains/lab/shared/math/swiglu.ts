@@ -44,7 +44,7 @@ export function swigluSteps(x: Vector, params: SwigluParams): SwigluSteps {
 
 /**
  * LLaMA 系列的 SwiGLU 中间层宽度计算：
- * 先按 4d 的 2/3（即 8d/3）基准，再乘可选倍率（Llama 3 为 1.3），最后向上取整到 multipleOf 的倍数。
+ * 先按 4d 的 2/3（即 8d/3）基准，再乘可选倍率（Llama 3 8B/70B 为 1.3，405B 为 1.2），最后向上取整到 multipleOf 的倍数。
  */
 export function roundUpToMultiple(value: number, multipleOf: number): number {
   return multipleOf * Math.ceil(value / multipleOf);

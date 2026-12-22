@@ -16,3 +16,6 @@ sources:
   - title: The Llama 3 Herd of Models
     url: https://arxiv.org/abs/2407.21783
     locator: §3.2 表 3
+  - title: Meta Llama 3.2 1B / Llama 3 8B 官方模型配置（config.json）
+    url: https://huggingface.co/meta-llama/Llama-3.2-1B/blob/main/config.json
+    locator: tie_word_embeddings=true（1B）对比 false（8B/70B/405B）

@@ -63,8 +63,9 @@ export function KvCacheGrowthExplorer() {
 
       <p className="lab-kv__formula">
         每词元 GQA-8 缓存 = 2 × {model.layers} 层 × {model.kvHeads} 组 KV × {model.headDim} 维 × 2
-        字节 = <b>{formatNumber(res.gqaKiBPerToken, 0)} KiB</b>
-        （若用 MHA 的 {model.queryHeads} 组则为 <b>{formatNumber(res.mhaKiBPerToken, 0)} KiB</b>）
+        字节 = {(res.gqaKiBPerToken * 1024).toLocaleString('en-US')} 字节（
+        <b>{formatNumber(res.gqaKiBPerToken, 0)} KiB</b>；若用 MHA 的 {model.queryHeads} 组则为{' '}
+        <b>{formatNumber(res.mhaKiBPerToken, 0)} KiB</b>）
       </p>
 
       <div className="lab-kv__bars">

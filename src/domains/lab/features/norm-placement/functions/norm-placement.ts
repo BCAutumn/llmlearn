@@ -128,12 +128,15 @@ function computeDepthCurve(): readonly DepthPoint[] {
     }
   }
 
+  // 定点数舍入到 6 位小数，确保 Node SSR 与各浏览器引擎拿到比特级一致的曲线数值
+  const round6 = (v: number): number => Number(v.toFixed(6));
+
   return DEPTH_STEPS.map((depth) => ({
     depth,
-    postTopGrad: (postGradSum.get(depth) ?? 0) / TRIALS,
-    preTopGrad: (preGradSum.get(depth) ?? 0) / TRIALS,
-    postResidualNorm: (postResSum.get(depth) ?? 0) / TRIALS,
-    preResidualNorm: (preResSum.get(depth) ?? 0) / TRIALS,
+    postTopGrad: round6((postGradSum.get(depth) ?? 0) / TRIALS),
+    preTopGrad: round6((preGradSum.get(depth) ?? 0) / TRIALS),
+    postResidualNorm: round6((postResSum.get(depth) ?? 0) / TRIALS),
+    preResidualNorm: round6((preResSum.get(depth) ?? 0) / TRIALS),
   }));
 }
 

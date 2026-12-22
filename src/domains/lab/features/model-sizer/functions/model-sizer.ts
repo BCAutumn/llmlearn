@@ -33,10 +33,10 @@ export const TIE_OPTIONS = [
 ] as const;
 
 export const PRECISIONS = [
-  { key: 'fp32', label: 'FP32（4B）', bytes: 4 },
-  { key: 'bf16', label: 'BF16（2B）', bytes: 2 },
-  { key: 'int8', label: 'INT8（1B）', bytes: 1 },
-  { key: 'int4', label: 'INT4（0.5B）', bytes: 0.5 },
+  { key: 'fp32', label: 'FP32（4 字节）', bytes: 4 },
+  { key: 'bf16', label: 'BF16（2 字节）', bytes: 2 },
+  { key: 'int8', label: 'INT8（1 字节）', bytes: 1 },
+  { key: 'int4', label: 'INT4（0.5 字节）', bytes: 0.5 },
 ] as const satisfies readonly PrecisionOption[];
 
 export const isArchStyle = (key: string): key is ArchStyle =>

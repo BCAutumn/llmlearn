@@ -7,14 +7,14 @@ body: |
 
   和[[layer-normalization]]相比，它省掉了算平均值 $\mu$、减去 $\mu$ 以及加偏置 $\beta$。它仍然满足缩放不变性（输入整体放大几倍，输出不变），但不再满足平移不变性（每个分量同加一个数，输出会变）。
 
-  Zhang 和 Sennrich 在 2019 年提出它，认为层归一化起关键作用的是缩放不变性而非平移不变性；实验里它取得与层归一化相当的效果，运行时间缩短 7% 到 64%。LLaMA 等现代大模型普遍采用它。
+  Zhang 和 Sennrich 在 2019 年提出它，认为层归一化起关键作用的是缩放不变性而非平移不变性；实验里它取得与层归一化相当的效果，在不同网络结构上运行时间缩短 7% 到 64%（在 Transformer 上约为 7%–9%）。LLaMA 等现代大模型普遍采用它。
 prerequisites: [layer-normalization, vector]
 related: [pre-ln, parameter]
 introducedIn: 03-modern-architecture/rmsnorm-prenorm-and-swiglu
 sources:
   - title: Root Mean Square Layer Normalization
     url: https://arxiv.org/abs/1910.07467
-    locator: 摘要；§3 式 (4)；§4
+    locator: 摘要；§4 式 (4)；§5
   - title: 'LLaMA: Open and Efficient Foundation Language Models'
     url: https://arxiv.org/abs/2302.13971
     locator: §2.2

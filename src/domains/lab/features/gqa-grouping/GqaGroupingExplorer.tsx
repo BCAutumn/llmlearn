@@ -13,11 +13,11 @@ import {
 } from './functions/gqa-grouping';
 import './GqaGroupingExplorer.css';
 
-const SVG_W = 520;
+const SVG_W = 584;
 const SVG_H = 188;
 const Q_Y = 34;
 const KV_Y = 140;
-const PAD_X = 36;
+const PAD_X = 28;
 
 function centerX(index: number, count: number): number {
   const usable = SVG_W - PAD_X * 2;
@@ -87,10 +87,15 @@ export function GqaGroupingExplorer() {
             );
           })}
 
-          {/* 下排：n_kv 组 K/V（字母标签与颜色同时区分，满足色盲可读性） */}
+          {/* 下排：n_kv 组 K/V（8 组 MHA 时收窄单组框宽至 58px < 步距 66px，避免相邻框碰撞） */}
           {kvIndices.map((gi) => {
             const kx = centerX(gi, option.kvHeads);
-            const groupW = 68;
+            const compact = option.kvHeads === 8;
+            const groupW = compact ? 58 : 68;
+            const kvW = compact ? 24 : 27;
+            const gap = compact ? 2 : 4;
+            const kX = kx - gap / 2 - kvW;
+            const vX = kx + gap / 2;
             return (
               <g key={gi}>
                 <rect
@@ -101,26 +106,12 @@ export function GqaGroupingExplorer() {
                   height={38}
                   rx={6}
                 />
-                <rect
-                  className="lab-gqa__k"
-                  x={kx - 29}
-                  y={KV_Y - 13}
-                  width={27}
-                  height={26}
-                  rx={4}
-                />
-                <text className="lab-gqa__ktext" x={kx - 15.5} y={KV_Y + 4} textAnchor="middle">
+                <rect className="lab-gqa__k" x={kX} y={KV_Y - 13} width={kvW} height={26} rx={4} />
+                <text className="lab-gqa__ktext" x={kX + kvW / 2} y={KV_Y + 4} textAnchor="middle">
                   {`K${subscript(gi + 1)}`}
                 </text>
-                <rect
-                  className="lab-gqa__v"
-                  x={kx + 2}
-                  y={KV_Y - 13}
-                  width={27}
-                  height={26}
-                  rx={4}
-                />
-                <text className="lab-gqa__vtext" x={kx + 15.5} y={KV_Y + 4} textAnchor="middle">
+                <rect className="lab-gqa__v" x={vX} y={KV_Y - 13} width={kvW} height={26} rx={4} />
+                <text className="lab-gqa__vtext" x={vX + kvW / 2} y={KV_Y + 4} textAnchor="middle">
                   {`V${subscript(gi + 1)}`}
                 </text>
               </g>

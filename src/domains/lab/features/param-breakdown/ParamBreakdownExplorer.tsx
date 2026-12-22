@@ -87,7 +87,7 @@ export function ParamBreakdownExplorer() {
             },
             {
               key: 'embed',
-              label: '词表矩阵',
+              label: spec.learnedPosMaxLen > 0 ? '词表与位置' : '词表矩阵',
               ratio: embRatio,
               valueText: `${formatParamsZh(parts.embedding)} · ${formatPercent(embRatio, 1)}`,
             },

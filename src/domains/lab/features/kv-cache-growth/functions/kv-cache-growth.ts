@@ -123,8 +123,8 @@ export function describeKvCache(
   const ctxLabel = formatContextLabel(ctxExp);
   const batchPart = batchSize === 1 ? '单条对话' : `${batchSize} 条并发对话`;
   const compareWeight =
-    res.gqaGiB > res.weightsGiB
-      ? '即便用了 GQA-8，缓存也已经超过模型权重本身。'
+    res.gqaGiB >= res.weightsGiB * 0.999
+      ? '即便用了 GQA-8，缓存也已经追平或超过模型权重本身。'
       : res.mhaGiB > res.weightsGiB
         ? '若用回 MHA，缓存就会反超模型权重本身；GQA-8 把它压回了权重以内。'
         : '此时缓存还小于模型权重；试着拉长上下文或增加并发数，看缓存何时反超权重。';

@@ -825,13 +825,27 @@ test.describe('第 3 章 3.5 节：GQA 与 KV 缓存', () => {
     await expect(readout).toContainText('1008 GiB');
   });
 
-  test('GQA 分组示意：在 MHA、GQA 与 MQA 之间切换', async ({ page }) => {
+  test('GQA 分组示意：在 MHA、GQA 与 MQA 之间切换，且 MHA 8 组 KV 框互不重叠', async ({ page }) => {
     await page.goto('/learn/03-modern-architecture/gqa-and-kv-cache/');
     const group = page.getByRole('group', { name: '选择注意力头共享方式' });
     const figure = page.locator('figure', { has: group });
     const readout = figure.locator('.lab-gqa__readout');
 
-    await (await hydrated(group.getByRole('button', { name: 'MQA（1 组 KV）' }))).click();
+    await (await hydrated(group.getByRole('button', { name: 'MHA（8 组 KV）' }))).click();
+    const boxes = await figure.locator('.lab-gqa__kvbox').evaluateAll((els) =>
+      els.map((el) => {
+        const rect = el.getBoundingClientRect();
+        return { left: rect.left, right: rect.right };
+      }),
+    );
+    expect(boxes).toHaveLength(8);
+    for (let i = 1; i < boxes.length; i++) {
+      const prev = boxes[i - 1];
+      const curr = boxes[i];
+      expect(prev !== undefined && curr !== undefined && curr.left > prev.right).toBe(true);
+    }
+
+    await group.getByRole('button', { name: 'MQA（1 组 KV）' }).click();
     await expect(readout).toContainText('全部 8 个查询头共用 1 组键和值');
   });
 });
@@ -858,8 +872,8 @@ test.describe('第 3 章 3.6 节：参数都花在哪里', () => {
     const figure = page.locator('figure', { has: precisions });
     const readout = figure.locator('.lab-sizer__readout');
 
-    await (await hydrated(precisions.getByRole('button', { name: 'INT4（0.5B）' }))).click();
-    await expect(readout).toContainText('INT4（0.5B）');
+    await (await hydrated(precisions.getByRole('button', { name: 'INT4（0.5 字节）' }))).click();
+    await expect(readout).toContainText('INT4（0.5 字节）');
   });
 });
 

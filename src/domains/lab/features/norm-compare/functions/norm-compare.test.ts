@@ -18,6 +18,13 @@ describe('LayerNorm 与 RMSNorm 对照', () => {
     expect(describeNormComparison(1, 5, res)).toContain('没有减平均值');
   });
 
+  it('全正向量向左平移到原点附近时，RMSNorm 输出跨度拉大且文案与事实一致', () => {
+    const positive = NORM_PRESETS[1].values;
+    const res = compareNorms(positive, 1, -3.5);
+    expect(res.rmsSpan).toBeGreaterThan(res.rmsBaseSpan * 2);
+    expect(describeNormComparison(1, -3.5, res)).toContain('拉大');
+  });
+
   it('预设向量均非空且长度一致', () => {
     for (const preset of NORM_PRESETS) {
       expect(preset.values.length).toBe(6);
