@@ -81,7 +81,7 @@ export type CollapseRegime = 'replace' | 'accumulate';
 
 export interface CollapseGeneration {
   readonly gen: number;
-  /** 单条代表轨迹在当前代的分箱概率（用于直方图观察长尾消失与尖峰塌缩）。 */
+  /** 读者所选实验编号对应的单次轨迹分箱概率（两种策略共享同一份第 0 代真实初始样本）。 */
   readonly sampleProbs: readonly number[];
   /** 多条独立随机轨迹的平均相对方差（E[Var_g] / Var_true），光滑展现期望衰减趋势。 */
   readonly avgVarianceRatio: number;
@@ -89,9 +89,9 @@ export interface CollapseGeneration {
   readonly avgAliveBins: number;
   /** 多条轨迹中仍保留至少一个尾部事件（|x| >= 1.5）的试验比例（尾部存活率）。 */
   readonly tailSurvivalRate: number;
-  /** 单条代表轨迹的尾部概率总和（|x| >= 1.5）。 */
+  /** 当前展示轨迹的尾部概率总和（|x| >= 1.5）。 */
   readonly sampleTailMass: number;
-  /** 单条代表轨迹的存活分箱数。 */
+  /** 当前展示轨迹的存活分箱数。 */
   readonly sampleAliveBins: number;
 }
 
@@ -102,6 +102,7 @@ function simulateSingleRun(
   seed: number,
 ): readonly (readonly number[])[] {
   const rand = seededUniform(seed);
+  // 两种策略在同一个 seed 下先抽取完全相同的第 0 代真实样本，保证严格同起点对照
   const realCounts = drawCounts(TRUE_BIN_PROBS, sampleSize, rand);
   const pooledCounts = [...realCounts];
   let currentProbs = normalizeCounts(realCounts);
@@ -123,8 +124,9 @@ function simulateSingleRun(
 }
 
 /**
- * 运行 200 条确定性轨迹汇总平滑的期望衰减曲线与尾部存活率，
- * 同时挑选一条代表轨迹用于直方图展示单次演化的尖峰塌缩现象。
+ * 运行 200 条确定性轨迹汇总平滑的期望衰减曲线与尾部存活率；
+ * 同时按调用方指定的无偏编号 trialIndex 返回单条轨迹，不做任何偏向“尾部归零”的事后挑选，
+ * 且保证 replace 与 accumulate 在同一 trialIndex 上共享完全相同的第 0 代真实样本。
  */
 export function simulateCollapseEnsemble(
   regime: CollapseRegime,
@@ -132,31 +134,17 @@ export function simulateCollapseEnsemble(
   maxGen: number,
   trials = 200,
   baseSeed = 20240719,
+  trialIndex = 0,
 ): readonly CollapseGeneration[] {
   const runs: (readonly (readonly number[])[])[] = [];
   for (let t = 0; t < trials; t++) {
     runs.push(simulateSingleRun(regime, sampleSize, maxGen, baseSeed + t * 997));
   }
 
-  // 选择末代存活分箱最接近总体平均的代表轨迹，避免极端样本干扰直方图理解
-  const lastAliveAvg =
-    runs.reduce((acc, r) => acc + distributionStats(r[maxGen] ?? TRUE_BIN_PROBS).aliveBins, 0) /
-    trials;
-  let repIdx = 0;
-  let bestDist = Number.POSITIVE_INFINITY;
-  for (let t = 0; t < runs.length; t++) {
-    const stats = distributionStats(runs[t]?.[maxGen] ?? TRUE_BIN_PROBS);
-    const dist =
-      Math.abs(stats.aliveBins - lastAliveAvg) +
-      (stats.tailMass > TRUE_DIST_STATS.tailMass ? 2 : 0);
-    if (dist < bestDist) {
-      bestDist = dist;
-      repIdx = t;
-    }
-  }
-
+  const safeIdx = Math.max(0, Math.min(runs.length - 1, Math.floor(trialIndex)));
   const round6 = (v: number): number => Number(v.toFixed(6));
   const out: CollapseGeneration[] = [];
+
   for (let g = 0; g <= maxGen; g++) {
     let sumVar = 0;
     let sumAlive = 0;
@@ -168,16 +156,16 @@ export function simulateCollapseEnsemble(
       sumAlive += stats.aliveBins;
       if (stats.tailMass > 1e-9) tailAliveCount++;
     }
-    const repProbs = runs[repIdx]?.[g] ?? TRUE_BIN_PROBS;
-    const repStats = distributionStats(repProbs);
+    const sampleProbs = runs[safeIdx]?.[g] ?? TRUE_BIN_PROBS;
+    const sampleStats = distributionStats(sampleProbs);
     out.push({
       gen: g,
-      sampleProbs: repProbs,
+      sampleProbs,
       avgVarianceRatio: round6(sumVar / trials / TRUE_DIST_STATS.variance),
       avgAliveBins: round6(sumAlive / trials),
       tailSurvivalRate: round6(tailAliveCount / trials),
-      sampleTailMass: round6(repStats.tailMass),
-      sampleAliveBins: repStats.aliveBins,
+      sampleTailMass: round6(sampleStats.tailMass),
+      sampleAliveBins: sampleStats.aliveBins,
     });
   }
   return out;

@@ -878,79 +878,93 @@ test.describe('第 3 章 3.6 节：参数都花在哪里', () => {
 });
 
 test.describe('第 4 章：预训练数据', () => {
-  test('4.1 规模演变与语料构成：切换对数标尺与真实语料拆解', async ({ page }) => {
+  test('4.1 规模演变与语料构成：区分训练消费量与语料库存并切换对数标尺', async ({ page }) => {
     await page.goto('/learn/04-pretraining-data/data-sources/');
     const tabs = page.getByRole('group', { name: '选择查看视图' });
     const readout = page.locator('.lab-dst__readout');
 
     await expect(readout).toContainText('60 倍');
-    await (await hydrated(tabs.getByRole('button', { name: '真实语料构成拆解' }))).click();
+    await (
+      await hydrated(page.getByRole('button', { name: '对数标尺（对照有效存量估算）' }))
+    ).click();
+    await expect(readout).toContainText('320T');
+    await tabs.getByRole('button', { name: '真实语料构成拆解' }).click();
     await expect(readout).toContainText('Soldaini');
     await page.getByRole('button', { name: 'Llama 3（按能力域）' }).click();
     await expect(readout).toContainText('42%');
   });
 
-  test('4.2 网页清洗：切换 Trafilatura 与黑名单误杀审计', async ({ page }) => {
+  test('4.2 网页清洗：演练隐私脱敏、复杂排版抽取失误与黑名单审计', async ({ page }) => {
     await page.goto('/learn/04-pretraining-data/cleaning-and-filtering/');
-    const extractModes = page.getByRole('group', { name: '切换抽取方式' });
+    const modes = page.getByRole('group', { name: '切换清洗步骤' });
     const readout = page.locator('.lab-wcf__readout');
 
-    await (
-      await hydrated(extractModes.getByRole('button', { name: '正文抽取（Trafilatura）' }))
-    ).click();
-    await expect(readout).toContainText('100%');
-    await page.getByRole('button', { name: '黑名单误杀审计' }).click();
+    await (await hydrated(modes.getByRole('button', { name: '4. + 隐私脱敏' }))).click();
+    await expect(readout).toContainText('<EMAIL>');
+    await page.getByRole('button', { name: '复杂排版页（抽取失误例）' }).click();
+    await page.getByRole('button', { name: '3. 正文抽取（Trafilatura）' }).click();
+    await expect(readout).toContainText('误删');
+    await page.getByRole('button', { name: '黑名单删除审计' }).click();
     await expect(readout).toContainText('42.0%');
   });
 
-  test('4.3 去重：杰卡德切块手算例与 LSH S 曲线参数切换', async ({ page }) => {
+  test('4.3 去重：杰卡德联动 LSH 漏检、MinHash 收敛实验与 LSH 经验阈值', async ({ page }) => {
     await page.goto('/learn/04-pretraining-data/deduplication/');
     const formula = page.locator('.lab-jac__formula');
     await expect(formula).toContainText('2 / 6 = 0.33');
 
+    const minhashTabs = page.getByRole('group', { name: '切换 MinHash 演示模式' });
+    await (
+      await hydrated(minhashTabs.getByRole('button', { name: '2. 多次随机排列收敛' }))
+    ).click();
+    await expect(page.locator('.lab-mhd__readout')).toContainText('次随机排列');
+
     const lshPresets = page.getByRole('group', { name: '选择 LSH 参数预设' });
     const lshReadout = page.locator('.lab-lsh__readout');
-    await expect(lshReadout).toContainText('14 条带 × 8 行');
-    await (
-      await hydrated(lshPresets.getByRole('button', { name: '更宽松（20 带 × 5 行）' }))
-    ).click();
+    await expect(lshReadout).toContainText('经验阈值');
+    await lshPresets.getByRole('button', { name: '更宽松（20 带 × 5 行）' }).click();
     await expect(lshReadout).toContainText('20 条带 × 5 行');
   });
 
-  test('4.4 质量过滤：切换 Gopher 与教育分类器门槛观察误杀与漏网变化', async ({ page }) => {
+  test('4.4 质量过滤：10 条重叠样本展示精确率、召回率与误杀漏网', async ({ page }) => {
     await page.goto('/learn/04-pretraining-data/quality-filtering/');
     const strategies = page.getByRole('group', { name: '选择质量过滤方式' });
     const readout = page.locator('.lab-qfp__readout');
 
     await expect(readout).toContainText('误杀 2 篇');
     await (await hydrated(strategies.getByRole('button', { name: '教育分类器打分' }))).click();
-    await expect(readout).toContainText('漏进噪声 0 篇');
+    await expect(readout).toContainText('精确率');
+    await expect(readout).toContainText('事实错误的教材腔页');
   });
 
-  test('4.5 配比与退火：调高维基百科权重触发 4 轮红线并查看 Llama 3 退火涨幅', async ({ page }) => {
-    await page.goto('/learn/04-pretraining-data/data-mixing-and-curriculum/');
-    const wikiSlider = page.getByRole('slider', { name: '维基百科权重' });
-    const readout = page.locator('.lab-mae__readout');
-
-    await (await hydrated(wikiSlider)).fill('8');
-    await expect(readout).toContainText('超过 4 轮警戒线');
-    await page.getByRole('button', { name: 'Llama 3 退火效果对照' }).click();
-    await expect(readout).toContainText('+24.0%');
-  });
-
-  test('4.6 分词器训练：拖动 BPE 步数合并 es 并切换到中文 UTF-8 字节拆解', async ({ page }) => {
+  test('4.5 分词器训练：BPE 合并、切分新词 lowest 与 Petrov 表 1 实测倍数', async ({ page }) => {
     await page.goto('/learn/04-pretraining-data/tokenizer-training/');
     const stepSlider = page.getByRole('slider', { name: '合并步数 k' });
     const readout = page.locator('.lab-bpe__readout');
 
     await (await hydrated(stepSlider)).fill('3');
     await expect(readout).toContainText('est</w>');
-    await page.getByRole('button', { name: '中文 UTF-8 字节拆解' }).click();
+    await page.getByRole('button', { name: '2. 使用：切分新词与中文对照' }).click();
+    await expect(readout).toContainText('lowest');
+    await page.getByRole('button', { name: '3. 字节级：UTF-8 拆解' }).click();
     await expect(readout).toContainText('12 个 UTF-8 基础字节');
-    await expect(page.locator('.lab-tfert')).toBeVisible();
+    await expect(page.locator('.lab-tfert__readout')).toContainText('15.05');
   });
 
-  test('4.7 数据污染：同义改写绕过 13-gram 去污并切换黑盒置换检验', async ({ page }) => {
+  test('4.6 配比与重复训练：边际递减参考区间、全章小账单与 Llama 3 退火', async ({ page }) => {
+    await page.goto('/learn/04-pretraining-data/data-mixing-and-curriculum/');
+    const wikiSlider = page.getByRole('slider', { name: '维基百科权重' });
+    const readout = page.locator('.lab-mae__readout');
+
+    await (await hydrated(wikiSlider)).fill('8');
+    await expect(readout).toContainText('4–16 轮');
+    await page.getByRole('button', { name: '全章小账单（2,000 万词元）' }).click();
+    await expect(readout).toContainText('1,000 万词元');
+    await page.getByRole('button', { name: 'Llama 3 退火效果对照' }).click();
+    await expect(readout).toContainText('+24.0%');
+  });
+
+  test('4.7 数据污染：同义改写盲区与置换检验假阳性/漏检情景', async ({ page }) => {
     await page.goto('/learn/04-pretraining-data/data-contamination/');
     const variants = page.getByRole('group', { name: '选择训练集泄露形态' });
     const verdict = page.locator('.lab-cont__verdict');
@@ -958,20 +972,43 @@ test.describe('第 4 章：预训练数据', () => {
     await expect(verdict).toContainText('被 n-gram 去污拦下');
     await (await hydrated(variants.getByRole('button', { name: '换种说法改写' }))).click();
     await expect(verdict).toContainText('漏网');
-    await page.getByRole('button', { name: '黑盒置换检验（Oren 2024）' }).click();
-    await page.getByRole('button', { name: '已污染模型（记住原序）' }).click();
-    await expect(page.locator('.lab-cont__readout')).toContainText('排第 1 名');
+    await page.getByRole('button', { name: '黑盒基础置换检验（Oren 2024）' }).click();
+    await page.getByRole('button', { name: '假阳性：按题型排序' }).click();
+    await expect(page.locator('.lab-cont__readout')).toContainText('假阳性警示');
   });
 
-  test('4.8 合成数据与模型坍缩：切换纯替代递归与保留真实数据累积', async ({ page }) => {
+  test('4.8 合成数据与模型坍缩：同起点多组对照与累积缓解策略', async ({ page }) => {
     await page.goto('/learn/04-pretraining-data/synthetic-data/');
     const regimes = page.getByRole('group', { name: '选择合成数据迭代策略' });
     const readout = page.locator('.lab-mcs__readout');
 
-    await expect(readout).toContainText('不可逆的棘轮效应');
-    await (
-      await hydrated(regimes.getByRole('button', { name: '保留真实数据累积（Gerstgrasser 2024）' }))
-    ).click();
+    await expect(readout).toContainText('200 次独立试验统计');
+    await (await hydrated(page.getByRole('button', { name: '对照样本 #3' }))).click();
+    await expect(readout).toContainText('对照样本 #3');
+    await regimes.getByRole('button', { name: '保留真实数据累积（Gerstgrasser 2024）' }).click();
     await expect(readout).toContainText('锚定作用');
+  });
+
+  test('4.10 数据效果验证：切换目标场景并开启双倍预算不公平对照', async ({ page }) => {
+    await page.goto('/learn/04-pretraining-data/evaluating-data-impact/');
+    const goals = page.getByRole('group', { name: '选择目标应用场景' });
+    const readout = page.locator('.lab-dab__readout');
+
+    await (await hydrated(goals.getByRole('button', { name: '中文日常与客服对话' }))).click();
+    await expect(readout).toContainText('69%');
+    await page.getByRole('button', { name: '混入双倍预算对照 E（200 亿词元）' }).click();
+    await expect(readout).toContainText('方案 E');
+  });
+
+  test('4.11 序列打包与文档隔离掩码：切换掩码方案并验证跨文档隔离', async ({ page }) => {
+    await page.goto('/learn/04-pretraining-data/packing-and-training-samples/');
+    const modes = page.getByRole('group', { name: '选择文档打包与掩码方案' });
+    const readout = page.locator('.lab-spm__readout');
+
+    await expect(readout).toContainText('看得见 今天');
+    await (await hydrated(modes.getByRole('button', { name: '直接拼接 + 普通因果掩码' }))).click();
+    await expect(readout).toContainText('我、喜欢、苹果、<eos>、今天');
+    await modes.getByRole('button', { name: '单独补齐 <pad>（不拼接）' }).click();
+    await expect(page.locator('.lab-spm__meta')).toContainText('50%');
   });
 });

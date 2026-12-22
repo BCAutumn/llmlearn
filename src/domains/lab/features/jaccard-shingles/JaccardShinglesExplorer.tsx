@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { Slider } from '../../../../design-system/controls/Slider';
 import { ToggleGroup } from '../../../../design-system/controls/ToggleGroup';
 import { formatNumber, formatPercent } from '../../../../design-system/viz/format';
-import { compareTextJaccard } from '../../shared/math/minhash-lsh';
+import { compareTextJaccard, lshHitProbability } from '../../shared/math/minhash-lsh';
 import { DOC_PAIR_PRESETS, presetByKey } from './functions/jaccard-shingles';
 import './JaccardShinglesExplorer.css';
 
-/** n-gram 切块与杰卡德相似度实时演示。 */
+/** n-gram 切块、杰卡德相似度与默认 LSH 命中概率联动演示。 */
 export function JaccardShinglesExplorer() {
   const [presetKey, setPresetKey] = useState<string>(DOC_PAIR_PRESETS[0].key);
   const [n, setN] = useState(2);
@@ -14,6 +14,7 @@ export function JaccardShinglesExplorer() {
   const preset = presetByKey(presetKey);
   const res = compareTextJaccard(preset.textA, preset.textB, n);
   const sharedSet = new Set(res.shared);
+  const pDefaultLsh = lshHitProbability(res.similarity, 14, 8);
 
   return (
     <div className="lab-jac">
@@ -82,9 +83,12 @@ export function JaccardShinglesExplorer() {
             {formatPercent(res.similarity, 0)}）
           </b>
         </span>
+        <span>
+          14×8 LSH 命中率：<b>{formatPercent(pDefaultLsh, 1)}</b>
+        </span>
       </div>
 
-      <p className="lab-jac__readout">{preset.note}</p>
+      <p className="lab-jac__readout">{preset.describe(n, res.similarity)}</p>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 export type FertilityTab = 'unfairness' | 'vocab-tradeoff';
 
 export const FERTILITY_TABS = [
-  { key: 'unfairness', label: '跨语言词元税（Petrov 2023）' },
+  { key: 'unfairness', label: '跨语言词元倍数（Petrov 2023）' },
   { key: 'vocab-tradeoff', label: '大词表的压缩收益（Llama 3）' },
 ] as const;
 
@@ -12,7 +12,11 @@ export function isFertilityTab(key: string): key is FertilityTab {
 export interface LanguageParityRow {
   readonly key: string;
   readonly label: string;
-  /** 表达同一含义所需词元数相对英文的典型倍数（参考 Petrov 等 2023 对 cl100k_base 的实证范围）。 */
+  /**
+   * 跨语言词元倍数（Tokenization Premium）：
+   * Petrov 等（2023，表 1）在 FLORES-200 平行语料上测得的 ChatGPT / GPT-4（cl100k_base）
+   * 相对英语的词元消耗倍数。
+   */
   readonly relativeCost: number;
   readonly note: string;
 }
@@ -20,21 +24,27 @@ export interface LanguageParityRow {
 export const LANGUAGE_PARITY_ROWS = [
   {
     key: 'en',
-    label: '英文（基准）',
+    label: '英语（基准）',
     relativeCost: 1.0,
-    note: '分词器训练语料以英文为主，高频英文单词大多只需 1 个词元。',
+    note: '英文是 cl100k_base 训练语料的主体，常用单词大多只占 1 个词元。',
   },
   {
     key: 'zh',
-    label: '中文（典型范围）',
-    relativeCost: 2.0,
-    note: 'Petrov 等（2023）显示，在英文主导的 cl100k_base 下表达同一内容，中文词元数常见为英文的 1.6×–2.5×（此处取中位约 2.0× 作示意）。',
+    label: '简体中文',
+    relativeCost: 1.91,
+    note: 'Petrov 等（2023 表 1）在 FLORES-200 上实测：表达相同语义时，简体中文在 cl100k_base 下消耗约 1.91 倍词元。',
   },
   {
     key: 'my',
-    label: '缅甸语 / 掸语等',
-    relativeCost: 15.0,
-    note: '低资源非拉丁文字在 cl100k_base 下几乎退化为单字节切分，词元数可达英文的 15 倍：账单贵 15 倍、有效上下文窗口缩水到 1/15。',
+    label: '缅甸语',
+    relativeCost: 11.7,
+    note: '非拉丁低资源文字在英文主导词表里合并不足，实测消耗英语 11.70 倍词元。',
+  },
+  {
+    key: 'shn',
+    label: '掸语',
+    relativeCost: 15.05,
+    note: 'Petrov 等（2023 表 1）中差距最大的语种之一，实测达英语 15.05 倍：按词元计费贵约 15 倍、同窗口可装信息量缩至约 1/15。',
   },
 ] as const satisfies readonly LanguageParityRow[];
 

@@ -12,7 +12,7 @@ import {
 } from './functions/tokenizer-fertility';
 import './TokenizerFertilityExplorer.css';
 
-/** 多语言分词切分率与费用不平等，以及 Llama 3 词表扩容后的序列压缩收益。 */
+/** 跨语言词元倍数（Petrov 等 2023 表 1 实测），以及 Llama 3 词表扩容后的序列压缩收益。 */
 export function TokenizerFertilityExplorer() {
   const [tab, setTab] = useState<FertilityTab>('unfairness');
   const [windowK, setWindowK] = useState(128);
@@ -21,6 +21,7 @@ export function TokenizerFertilityExplorer() {
   const l2Tokens = Math.round(docChars / LLAMA_COMPRESSION_COMPARE[0].charsPerToken);
   const l3Tokens = Math.round(docChars / LLAMA_COMPRESSION_COMPARE[1].charsPerToken);
   const savedPct = ((l2Tokens - l3Tokens) / l2Tokens) * 100;
+  const maxPremium = LANGUAGE_PARITY_ROWS[LANGUAGE_PARITY_ROWS.length - 1]?.relativeCost ?? 15.05;
 
   return (
     <div className="lab-tfert">
@@ -48,22 +49,24 @@ export function TokenizerFertilityExplorer() {
 
           <div className="lab-tfert__bars">
             <ValueBars
-              aria-label="表达同一段信息时各语言消耗的相对词元倍数与等效上下文容量"
+              aria-label="Petrov 等（2023）FLORES-200 实测 ChatGPT/GPT-4 分词器跨语言词元倍数与等效窗口"
               rowHeight={34}
               bars={LANGUAGE_PARITY_ROWS.map((row) => ({
                 key: row.key,
                 label: row.label,
-                ratio: row.relativeCost / 15,
-                valueText: `${formatNumber(row.relativeCost, 1)}× · 容 ${formatNumber(windowK / row.relativeCost, 1)}K`,
+                ratio: row.relativeCost / maxPremium,
+                valueText: `${formatNumber(row.relativeCost, 2)}× · 容 ${formatNumber(windowK / row.relativeCost, 1)}K`,
               }))}
             />
           </div>
 
           <p className="lab-tfert__readout" aria-live="polite">
-            同一张 <b>{windowK}K</b> 上下文窗口，读英文能装下等效 {windowK}K
-            信息量，读高切分率低资源文字（15×）实际只装得下等效{' '}
-            <b>{formatNumber(windowK / 15, 1)}K</b>，按词元计费的 API 账单也要多付最多 <b>15 倍</b>
-            。
+            依据 Petrov 等（2023 表 1）在 FLORES-200 上对 ChatGPT / GPT-4 分词器的实测：同一张{' '}
+            <b>{windowK}K</b> 上下文窗口，读简体中文（1.91×）等效约装{' '}
+            <b>{formatNumber(windowK / 1.91, 1)}K</b>，读掸语（15.05×）仅剩等效{' '}
+            <b>{formatNumber(windowK / 15.05, 1)}K</b>
+            。词元数放大不仅直接推高按词元计费的 API 账单，也会按比例扩大第 3.5 节算过的 KV
+            缓存显存并增加解码步数（实际响应时间还受硬件、并发与输出长度影响，未必按同一精确倍数线性变化）。
           </p>
         </>
       ) : (
@@ -105,7 +108,7 @@ export function TokenizerFertilityExplorer() {
             <b>{l2Tokens.toLocaleString('en-US')}</b> 个词元压到{' '}
             <b>{l3Tokens.toLocaleString('en-US')}</b> 个词元，少算约{' '}
             <b>{formatNumber(savedPct, 1)}%</b> 的序列步数——训练和推理的注意力计算与 KV
-            缓存同步受益。
+            缓存同步受益（但总训练成本并不会严格下降同样百分比，因为嵌入矩阵与输出层也会随之变大）。
           </p>
         </>
       )}

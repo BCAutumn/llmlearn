@@ -1,5 +1,7 @@
+import { seededUniform } from './random';
+
 /**
- * 近似去重的核心数学：n-gram 切块（shingling）、杰卡德相似度与 LSH 命中概率曲线。
+ * 近似去重的核心数学：n-gram 切块（shingling）、杰卡德相似度、MinHash 排列估计与 LSH 命中概率曲线。
  */
 
 export interface JaccardResult {
@@ -75,9 +77,21 @@ export function lshHitProbability(similarity: number, bands: number, rows: numbe
   return 1 - Math.pow(1 - Math.pow(s, rows), bands);
 }
 
-/** LSH S 型曲线的近似拐点阈值 t ≈ (1 / b)^(1 / r)，曲线在此处最陡。 */
-export function lshInflectionThreshold(bands: number, rows: number): number {
+/**
+ * LSH 工程中常用的经验近似阈值 t = (1 / b)^(1 / r)。
+ * 当 b 较大时接近曲线最陡处，此处命中概率为 1 - (1 - 1/b)^b（随 b 增大趋近 1 - 1/e ≈ 63.2%）。
+ */
+export function lshApproxThreshold(bands: number, rows: number): number {
   return Math.pow(1 / bands, 1 / rows);
+}
+
+/**
+ * LSH 命中曲线 P(s) = 1 - (1 - s^r)^b 的精确数学拐点（二阶导数等于 0 处）：
+ * s_* = ((r - 1) / (b * r - 1))^(1 / r)，仅当 r > 1 且 b * r > 1 时存在。
+ */
+export function lshExactInflection(bands: number, rows: number): number | null {
+  if (rows <= 1 || bands * rows <= 1) return null;
+  return Math.pow((rows - 1) / (bands * rows - 1), 1 / rows);
 }
 
 /** 在 [0, 1] 上均匀采样 LSH 曲线点，供 LinePlot 绘制平滑曲线。 */
@@ -92,4 +106,54 @@ export function sampleLshCurve(
     points.push({ x, y: lshHitProbability(x, bands, rows) });
   }
   return points;
+}
+
+export interface MinHashTracePoint {
+  readonly trial: number;
+  readonly matches: number;
+  readonly estimate: number;
+}
+
+/**
+ * 对两个有限集合执行确定性随机排列实验：
+ * 每次把并集 A ∪ B 随机洗牌，检查 A 与 B 中最靠前的元素是否相同，记录累计估计值轨迹。
+ */
+export function simulateMinHashConvergence(
+  setA: readonly string[],
+  setB: readonly string[],
+  numTrials: number,
+  seed: number,
+): readonly MinHashTracePoint[] {
+  const membershipA = new Set(setA);
+  const membershipB = new Set(setB);
+  const universe = [...new Set([...setA, ...setB])];
+  const rand = seededUniform(seed);
+  const trace: MinHashTracePoint[] = [];
+  let matches = 0;
+
+  for (let t = 1; t <= numTrials; t++) {
+    // Fisher-Yates 洗牌模拟一次随机排列
+    const order = [...universe];
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      const tmp = order[i];
+      const target = order[j];
+      if (tmp !== undefined && target !== undefined) {
+        order[i] = target;
+        order[j] = tmp;
+      }
+    }
+    const firstA = order.find((item) => membershipA.has(item));
+    const firstB = order.find((item) => membershipB.has(item));
+    if (firstA !== undefined && firstA === firstB) {
+      matches++;
+    }
+    trace.push({
+      trial: t,
+      matches,
+      estimate: Number((matches / t).toFixed(6)),
+    });
+  }
+
+  return trace;
 }

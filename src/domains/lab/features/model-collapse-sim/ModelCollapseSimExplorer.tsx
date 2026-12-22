@@ -15,10 +15,19 @@ import {
   COLLAPSE_REGIMES,
   isCollapseRegime,
   MAX_COLLAPSE_GEN,
+  TRIAL_PRESETS,
 } from './functions/model-collapse-sim';
 import './ModelCollapseSimExplorer.css';
 
-function DistributionBars({ sampleProbs, gen }: { sampleProbs: readonly number[]; gen: number }) {
+function DistributionBars({
+  sampleProbs,
+  gen,
+  trialLabel,
+}: {
+  sampleProbs: readonly number[];
+  gen: number;
+  trialLabel: string;
+}) {
   const maxP = Math.max(0.35, ...sampleProbs, ...TRUE_BIN_PROBS);
   const w = 560;
   const h = 186;
@@ -36,7 +45,7 @@ function DistributionBars({ sampleProbs, gen }: { sampleProbs: readonly number[]
       className="lab-mcs__hist"
       viewBox={`0 0 ${w} ${h}`}
       role="img"
-      aria-label={`第 ${gen} 代单次代表轨迹的 11 分箱分布直方图，虚线轮廓为原始真实分布`}
+      aria-label={`${trialLabel} 第 ${gen} 代的 11 分箱分布直方图，虚线轮廓为原始真实分布`}
     >
       <line className="lab-mcs__axis" x1={left} x2={w - right} y1={top + plotH} y2={top + plotH} />
       {COLLAPSE_BINS.map((bin, i) => {
@@ -48,7 +57,6 @@ function DistributionBars({ sampleProbs, gen }: { sampleProbs: readonly number[]
         const tail = isTailBin(i);
         return (
           <g key={bin}>
-            {/* 真实分布虚线参考框 */}
             <rect
               className="lab-mcs__true-bar"
               x={Number(x.toFixed(2))}
@@ -57,7 +65,6 @@ function DistributionBars({ sampleProbs, gen }: { sampleProbs: readonly number[]
               height={Number(trueH.toFixed(2))}
               rx={2}
             />
-            {/* 当前代实心柱 */}
             {barH > 0.5 && (
               <rect
                 className={`lab-mcs__cur-bar${tail ? ' lab-mcs__cur-bar--tail' : ''}`}
@@ -80,19 +87,25 @@ function DistributionBars({ sampleProbs, gen }: { sampleProbs: readonly number[]
         );
       })}
       <text className="lab-mcs__legend" x={left} y={16}>
-        实心：第 {gen} 代代表轨迹（两端高亮为尾部事件） · 虚线框：原始真实分布
+        实心：{trialLabel} 第 {gen} 代（两端高亮为尾部；同组两种策略共用第 0 代样本）·
+        虚线框：真实分布
       </text>
     </svg>
   );
 }
 
-/** 模型坍缩交互仿真：对比纯替代递归与保留真实数据累积下的方差衰减和长尾存活。 */
+/** 模型坍缩交互仿真：200 次统计均值曲线 + 可切随机种子的同起点单次对照。 */
 export function ModelCollapseSimExplorer() {
   const [regime, setRegime] = useState<CollapseRegime>('replace');
   const [gen, setGen] = useState(8);
   const [sampleSize, setSampleSize] = useState(30);
+  const [trialKey, setTrialKey] = useState<string>(TRIAL_PRESETS[0].key);
 
-  const comparison = useMemo(() => buildCollapseComparison(sampleSize), [sampleSize]);
+  const trialPreset = TRIAL_PRESETS.find((t) => t.key === trialKey) ?? TRIAL_PRESETS[0];
+  const comparison = useMemo(
+    () => buildCollapseComparison(sampleSize, trialPreset.index),
+    [sampleSize, trialPreset.index],
+  );
   const activeHistory = regime === 'replace' ? comparison.replace : comparison.accumulate;
   const otherHistory = regime === 'replace' ? comparison.accumulate : comparison.replace;
   const curr = activeHistory[gen] ?? activeHistory[0];
@@ -111,6 +124,12 @@ export function ModelCollapseSimExplorer() {
           onChange={(key) => {
             if (isCollapseRegime(key)) setRegime(key);
           }}
+        />
+        <ToggleGroup
+          aria-label="切换随机对照样本（同组两种策略共用第 0 代初始样本）"
+          options={TRIAL_PRESETS.map((t) => ({ key: t.key, label: t.label }))}
+          value={trialPreset.key}
+          onChange={setTrialKey}
         />
         <Slider
           label="迭代代数 g"
@@ -188,19 +207,24 @@ export function ModelCollapseSimExplorer() {
           />
 
           <div className="lab-mcs__hist-wrap">
-            <DistributionBars sampleProbs={curr.sampleProbs} gen={gen} />
+            <DistributionBars
+              sampleProbs={curr.sampleProbs}
+              gen={gen}
+              trialLabel={trialPreset.label}
+            />
           </div>
 
           <p className="lab-mcs__readout" aria-live="polite">
-            第 <b>{gen}</b> 代：200 次试验平均还剩原方差的{' '}
+            第 <b>{gen}</b> 代（200 次独立试验统计）：平均还剩原方差的{' '}
             <b>{formatPercent(curr.avgVarianceRatio, 0)}</b>、平均存活分箱{' '}
             <b>{formatNumber(curr.avgAliveBins, 1)} / 11</b>、仍有尾部事件存活的试验比例为{' '}
-            <b>{formatPercent(curr.tailSurvivalRate, 0)}</b>（下方代表轨迹当前尾部占比{' '}
-            {formatPercent(curr.sampleTailMass, 1)}，原始真实尾部占{' '}
-            {formatPercent(TRUE_DIST_STATS.tailMass, 1)}）。
+            <b>{formatPercent(curr.tailSurvivalRate, 0)}</b>。下方展示的{trialPreset.label}
+            当前尾部占比 {formatPercent(curr.sampleTailMass, 1)}（真实分布尾部占{' '}
+            {formatPercent(TRUE_DIST_STATS.tailMass, 1)}
+            ），切换样本编号能看到单次随机轨迹波动很大，因此应以多次试验的统计均值为准。
             {regime === 'replace'
-              ? ' 纯替代递归下，只要某个小众长尾在某一代碰巧一次没抽中，下一代就再也不可能生成它——这种不可逆的棘轮效应让分布越传越窄、最终塌成少数尖峰。'
-              : ' 只要把原始真实数据一直留在训练池里、让合成数据累积而不是覆盖，早期真实样本就起到了锚定作用，方差和尾部都能稳住，不会无止境塌缩。'}
+              ? ' 纯替代递归下，某一代一旦漏抽某个尾部事件，后续几代就无法再生成它，整体方差与尾部存活率随代数持续衰减。'
+              : ' 保留第 0 代真实数据并累积新增样本时，早期真实样本起到了锚定作用，在该重采样模型下方差与尾部存活率明显更稳定（真实大模型还受合成质量与采样比例影响）。'}
           </p>
         </>
       )}

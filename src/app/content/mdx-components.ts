@@ -54,6 +54,9 @@ import BpeStepThrough from '../../domains/lab/features/bpe-step-through/BpeStepT
 import TokenizerFertility from '../../domains/lab/features/tokenizer-fertility/TokenizerFertility.astro';
 import ContaminationDetector from '../../domains/lab/features/contamination-detector/ContaminationDetector.astro';
 import ModelCollapseSim from '../../domains/lab/features/model-collapse-sim/ModelCollapseSim.astro';
+import MinHashDemo from '../../domains/lab/features/minhash-demo/MinHashDemo.astro';
+import DataAblationLab from '../../domains/lab/features/data-ablation-lab/DataAblationLab.astro';
+import SequencePackingMask from '../../domains/lab/features/sequence-packing-mask/SequencePackingMask.astro';
 import QkvScores from '../../domains/lab/features/qkv-scores/QkvScores.astro';
 import ReluFolds from '../../domains/lab/features/relu-folds/ReluFolds.astro';
 import RnnVsTransformer from '../../domains/lab/features/rnn-vs-transformer/RnnVsTransformer.astro';
@@ -129,4 +132,7 @@ export const mdxComponents = {
   TokenizerFertility,
   ContaminationDetector,
   ModelCollapseSim,
+  MinHashDemo,
+  DataAblationLab,
+  SequencePackingMask,
 };

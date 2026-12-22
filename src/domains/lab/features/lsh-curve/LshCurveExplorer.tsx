@@ -4,8 +4,8 @@ import { ToggleGroup } from '../../../../design-system/controls/ToggleGroup';
 import { formatNumber, formatPercent } from '../../../../design-system/viz/format';
 import { LinePlot } from '../../../../design-system/viz/LinePlot';
 import {
+  lshApproxThreshold,
   lshHitProbability,
-  lshInflectionThreshold,
   sampleLshCurve,
 } from '../../shared/math/minhash-lsh';
 import { activePresetKey, describeLshState, LSH_PRESETS } from './functions/lsh-curve';
@@ -23,7 +23,7 @@ export function LshCurveExplorer() {
   const [sim, setSim] = useState(0.8);
 
   const curve = sampleLshCurve(bands, rows, 100);
-  const threshold = lshInflectionThreshold(bands, rows);
+  const threshold = lshApproxThreshold(bands, rows);
   const pAtSim = lshHitProbability(sim, bands, rows);
   const pAtThreshold = lshHitProbability(threshold, bands, rows);
   const presetKey = activePresetKey(bands, rows);
@@ -117,7 +117,7 @@ export function LshCurveExplorer() {
             key: 'threshold',
             point: { x: threshold, y: pAtThreshold },
             emphasis: 'muted',
-            label: `拐点 ${formatNumber(threshold, 2)}`,
+            label: `经验阈值 ${formatNumber(threshold, 2)}`,
             placement: ['below', 'right', 'left'],
           },
           {

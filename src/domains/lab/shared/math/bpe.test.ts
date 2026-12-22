@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inspectUtf8Chars, runBpeTraining, type WeightedWord } from './bpe';
+import { applyBpeMerges, inspectUtf8Chars, runBpeTraining, type WeightedWord } from './bpe';
 
 /** Sennrich 等（2015）经典示例语料：low×5, lower×2, newest×6, widest×3。 */
 const SENNRICH_CORPUS: readonly WeightedWord[] = [
@@ -9,7 +9,7 @@ const SENNRICH_CORPUS: readonly WeightedWord[] = [
   { word: 'widest', freq: 3, initialSymbols: ['w', 'i', 'd', 'e', 's', 't', '</w>'] },
 ];
 
-describe('bpe 确定性训练引擎与 UTF-8 字节拆解', () => {
+describe('bpe 确定性训练引擎、新词切分与 UTF-8 字节拆解', () => {
   it('Sennrich 经典语料前 3 步合并应依次为 (e, s) → (es, t) → (est, </w>)', () => {
     const snaps = runBpeTraining(SENNRICH_CORPUS, 8);
     expect(snaps[0]?.vocabSize).toBe(11);
@@ -20,6 +20,14 @@ describe('bpe 确定性训练引擎与 UTF-8 字节拆解', () => {
     expect(snaps[2]?.mergedThisStep?.count).toBe(9);
     expect(snaps[3]?.mergedThisStep?.merged).toBe('est</w>');
     expect(snaps[3]?.mergedThisStep?.count).toBe(9);
+  });
+
+  it('用已学规则切分未见过的新词 lowest，应依次合并为 ["low", "est</w>"]', () => {
+    const snaps = runBpeTraining(SENNRICH_CORPUS, 6);
+    const rules = snaps[5]?.learnedRules ?? [];
+    const trace = applyBpeMerges(['l', 'o', 'w', 'e', 's', 't', '</w>'], rules);
+    const finalStep = trace[trace.length - 1];
+    expect(finalStep?.symbols).toEqual(['low', 'est</w>']);
   });
 
   it('每执行一步合并，词表大小恰好加 1，语料总词元数严格下降', () => {

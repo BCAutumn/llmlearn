@@ -3,87 +3,105 @@
  * 每条数字均来自对应论文或技术报告，供第 4 章多个交互实验与单元测试共享。
  */
 
+export type ScaleEntryKind = 'training' | 'dataset';
+
 export interface PretrainingScaleEntry {
   readonly key: string;
   readonly label: string;
   readonly year: number;
-  /** 预训练词元总量，单位：万亿（T）。 */
+  /** 区分“模型实际训练消费词元量”与“开源语料库自身库存规模”。 */
+  readonly kind: ScaleEntryKind;
+  /** 词元规模，单位：万亿（T）。 */
   readonly tokensT: number;
   readonly note: string;
 }
 
-/** 2020–2024 年代表性模型与公开语料的词元规模演变。 */
+/** 2020–2024 年代表性模型的训练消费量与代表性开源语料库的库存规模。 */
 export const PRETRAINING_SCALE_HISTORY = [
   {
     key: 'gpt3',
     label: 'GPT-3',
     year: 2020,
+    kind: 'training',
     tokensT: 0.3,
-    note: 'Brown 等（2020）表 2.2：3000 亿词元',
+    note: 'Brown 等（2020）表 2.2：模型训练消费约 3,000 亿词元',
   },
   {
     key: 'chinchilla',
     label: 'Chinchilla',
     year: 2022,
+    kind: 'training',
     tokensT: 1.4,
-    note: 'Hoffmann 等（2022）：1.4 万亿词元',
+    note: 'Hoffmann 等（2022）：模型训练消费 1.4 万亿词元',
   },
   {
     key: 'llama1',
     label: 'LLaMA 1（65B）',
     year: 2023,
+    kind: 'training',
     tokensT: 1.4,
-    note: 'Touvron 等（2023a）：7B/13B 用 1.0T，33B/65B 用 1.4T',
+    note: 'Touvron 等（2023a）：7B/13B 消费 1.0T，33B/65B 消费 1.4T',
   },
   {
     key: 'llama2',
     label: 'Llama 2',
     year: 2023,
+    kind: 'training',
     tokensT: 2.0,
-    note: 'Touvron 等（2023b）：2.0 万亿词元',
+    note: 'Touvron 等（2023b）：模型训练消费 2.0 万亿词元',
   },
   {
     key: 'dolma',
-    label: 'Dolma v1.6',
+    label: 'Dolma v1.6（语料库）',
     year: 2024,
+    kind: 'dataset',
     tokensT: 3.059,
-    note: 'Soldaini 等（2024）表 1：约 3.06 万亿 LLaMA 词元（开源语料）',
+    note: 'Soldaini 等（2024）表 1：开源语料库库存约 3.06 万亿 LLaMA 词元',
   },
   {
     key: 'deepseek-v3',
     label: 'DeepSeek-V3',
     year: 2024,
+    kind: 'training',
     tokensT: 14.8,
-    note: 'DeepSeek-AI（2024）：14.8 万亿词元',
+    note: 'DeepSeek-AI（2024）：模型训练消费 14.8 万亿词元',
   },
   {
     key: 'fineweb',
-    label: 'FineWeb',
+    label: 'FineWeb（语料库）',
     year: 2024,
+    kind: 'dataset',
     tokensT: 15.0,
-    note: 'Penedo 等（2024）：96 个 Common Crawl 快照清洗出 15 万亿词元',
+    note: 'Penedo 等（2024）：96 个 Common Crawl 快照清洗出的开源语料库存约 15 万亿词元',
   },
   {
     key: 'llama3',
     label: 'Llama 3',
     year: 2024,
+    kind: 'training',
     tokensT: 15.6,
-    note: 'Llama Team（2024）§3.1：超 15 万亿（约 15.6T）多语言词元',
+    note: 'Llama Team（2024）§3.1：模型训练消费超 15 万亿（约 15.6T）多语言词元',
   },
   {
     key: 'qwen25',
     label: 'Qwen2.5',
     year: 2024,
+    kind: 'training',
     tokensT: 18.0,
-    note: 'Qwen Team（2024）：18 万亿词元',
+    note: 'Qwen Team（2024）：模型训练消费 18 万亿词元',
   },
 ] as const satisfies readonly PretrainingScaleEntry[];
 
-/** Epoch AI（Villalobos 等，2024 更新）估计的公开人类生成文本有效存量（单位：万亿词元）。 */
+/**
+ * Epoch AI（Villalobos 等，2024 更新版图 3 与 §2.3）对公开人类生成文本存量的三阶段估算（单位：万亿词元）。
+ * 区分初步去重存量、质量加权存量、以及进一步计入多轮重复训练有效价值后的有效存量（95% 置信区间）。
+ */
 export const EPOCH_AI_HUMAN_TEXT_STOCK_T = {
-  low90: 100,
-  median: 300,
-  high90: 1000,
+  dedupMedian: 510,
+  qualityMedian: 100,
+  effectiveMedian: 320,
+  low95: 65,
+  high95: 1700,
   exhaustionWindow: '2026–2032',
 } as const;
 
@@ -113,7 +131,7 @@ export const CORPUS_COMPOSITIONS = [
     totalText: '3.06T 词元',
     basis: '表 1 各数据源实际词元占比（LLaMA 分词）',
     sourceNote:
-      'Soldaini 等（2024）ACL 终版表 1：网页一栏就占超过八成，书籍与维基百科合起来不到 0.4%。',
+      'Soldaini 等（2024）ACL 终版表 1：网页一栏占约 81%，公版书与维基百科合起来仅约 0.3%。',
     slices: [
       { key: 'cc', label: '网页（CC 含 C4）', share: 2479 / 3059, detail: '2,479B · 81.0%' },
       { key: 'code', label: '代码（The Stack）', share: 411 / 3059, detail: '411B · 13.4%' },
@@ -129,7 +147,7 @@ export const CORPUS_COMPOSITIONS = [
     totalText: '1.4T 词元',
     basis: '表 1 训练采样比例（按来源划分）',
     sourceNote:
-      'Touvron 等（2023a）表 1：两份网页来源（CommonCrawl + C4）合计 82%，书籍/维基/论文等小体量高质源被人为抬高了采样比重。',
+      'Touvron 等（2023a）表 1：两份网页来源（CommonCrawl + C4）合计 82%，书籍、维基百科与论文等小体量来源被调高了采样权重。',
     slices: [
       { key: 'cc', label: 'CommonCrawl', share: 0.67, detail: '67.0%' },
       { key: 'c4', label: 'C4 网页', share: 0.15, detail: '15.0%' },
@@ -146,7 +164,7 @@ export const CORPUS_COMPOSITIONS = [
     totalText: '15T+ 词元',
     basis: '§3.1.2 最终配比（按知识与能力类别划分）',
     sourceNote:
-      'Llama Team（2024）§3.1.2：到 2024 年，数据不再简单按网站归类，而是用分类器重标后再按能力配比——数学推理与代码合计已占 42%。',
+      'Llama Team（2024）§3.1.2：清洗并用分类器重标之后，数据按能力域而非来源网站划分——数学推理与代码合计占 42%。',
     slices: [
       { key: 'general', label: '通用知识', share: 0.5, detail: '50%' },
       { key: 'math', label: '数学与推理', share: 0.25, detail: '25%' },
@@ -171,7 +189,7 @@ export const FINEWEB_FUNNEL_STAGES = [
     key: 'base',
     label: '正文抽取 + 语言与基础过滤后',
     tokensT: 36,
-    note: '从 96 个快照的原始 WARC 网页经 Trafilatura 抽取、URL 黑名单、fastText 英文识别（≥0.65）与 Gopher 基础规则后剩约 36T 词元。',
+    note: '96 个快照的原始 WARC 网页经 Trafilatura 抽取、URL 过滤、fastText 英文识别（≥ 0.65）与 Gopher 基础规则后剩约 36T 词元。',
   },
   {
     key: 'dedup',
@@ -183,13 +201,13 @@ export const FINEWEB_FUNNEL_STAGES = [
     key: 'fineweb',
     label: 'C4 + 自定义规则过滤（FineWeb）',
     tokensT: 15,
-    note: '再去掉短碎行、无标点模板与低质结构，得到 15T 词元（约 44 TB）的 FineWeb 正式语料。',
+    note: '叠加去掉行尾标点限制的 C4 规则与 3 条自定义比例规则，得到约 15T 词元（约 44 TB）的 FineWeb 语料。',
   },
   {
     key: 'edu',
     label: '教育分类器 ≥ 3 分（FineWeb-Edu）',
     tokensT: 1.3,
-    note: '用大模型标注蒸馏出的教育分类器精筛，仅保留不到原 FineWeb 一成（1.3T），却大幅拉高 MMLU 与 ARC 成绩。',
+    note: '用大模型打分蒸馏出的教育分类器精筛，保留原 FineWeb 不到一成（1.3T），在 MMLU 与 ARC 上提升显著。',
   },
 ] as const satisfies readonly FunnelStage[];
 
@@ -199,7 +217,7 @@ export interface DialectRemovalRate {
   readonly removedRatio: number;
 }
 
-/** Dodge 等（2021）对 C4 脏词黑名单的审计：不同英语方言文档的删除比例。 */
+/** Dodge 等（2021）对 C4 脏词黑名单的审计：不同英语方言主题模型归类文档的删除比例。 */
 export const C4_BLOCKLIST_REMOVAL_RATES = [
   { key: 'aae', label: '非裔美国人英语（AAE）', removedRatio: 0.42 },
   { key: 'hisp', label: '西裔相关英语（Hisp）', removedRatio: 0.32 },
@@ -207,13 +225,24 @@ export const C4_BLOCKLIST_REMOVAL_RATES = [
   { key: 'wae', label: '白人主流英语（WAE）', removedRatio: 0.062 },
 ] as const satisfies readonly DialectRemovalRate[];
 
-/** GPT-3 表 2.2 的原始体积、采样权重与训练轮次（供 4.5 节复用）。 */
+/** GPT-3 表 2.2 的原始体积、采样权重与论文印刷训练轮次（供 4.6 节复用）。 */
 export const GPT3_MIX_TABLE = [
   { key: 'cc', label: 'Common Crawl（过滤后）', tokensB: 410, weight: 0.6, paperEpochs: 0.44 },
   { key: 'webtext2', label: 'WebText2', tokensB: 19, weight: 0.22, paperEpochs: 2.9 },
   { key: 'books1', label: 'Books1', tokensB: 12, weight: 0.08, paperEpochs: 1.9 },
   { key: 'books2', label: 'Books2', tokensB: 55, weight: 0.08, paperEpochs: 0.43 },
   { key: 'wiki', label: 'Wikipedia', tokensB: 3, weight: 0.03, paperEpochs: 3.4 },
+] as const;
+
+/**
+ * 贯穿第 4 章的教学示意小账单（全部为教学示意数值）：
+ * 清洗去重后共 1,000 万词元，计划训练 2,000 万词元，用于串联 4.1–4.11 的全流程讨论。
+ */
+export const RUNNING_CASE_LEDGER = [
+  { key: 'web', label: '普通网页', rawPages: 10_000, cleanTokensM: 8.0, weight: 0.5 },
+  { key: 'wiki', label: '百科', rawPages: 100, cleanTokensM: 0.5, weight: 0.2 },
+  { key: 'code', label: '编程教程', rawPages: 500, cleanTokensM: 1.0, weight: 0.2 },
+  { key: 'math', label: '数学教材', rawPages: 50, cleanTokensM: 0.5, weight: 0.1 },
 ] as const;
 
 /** 计算按 1 年读完 50 本（每本约 10 万词元）估算，读完指定万亿词元需要多少年。 */

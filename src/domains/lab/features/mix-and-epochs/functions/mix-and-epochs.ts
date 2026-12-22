@@ -1,15 +1,18 @@
-import { GPT3_MIX_TABLE } from '../../../shared/data/corpus-specs';
+import { GPT3_MIX_TABLE, RUNNING_CASE_LEDGER } from '../../../shared/data/corpus-specs';
 
-export type MixTab = 'epochs' | 'annealing';
+export type MixTab = 'epochs' | 'ledger' | 'annealing';
 
 export const MIX_TABS = [
-  { key: 'epochs', label: '配比与有效轮次（epoch）' },
+  { key: 'epochs', label: 'GPT-3 池配比与轮次' },
+  { key: 'ledger', label: '全章小账单（2,000 万词元）' },
   { key: 'annealing', label: 'Llama 3 退火效果对照' },
 ] as const;
 
 export function isMixTab(key: string): key is MixTab {
-  return key === 'epochs' || key === 'annealing';
+  return key === 'epochs' || key === 'ledger' || key === 'annealing';
 }
+
+export type EpochBand = 'near-unique' | 'diminishing' | 'high-repeat';
 
 export interface EpochRow {
   readonly key: string;
@@ -17,7 +20,19 @@ export interface EpochRow {
   readonly tokensB: number;
   readonly weight: number;
   readonly epochs: number;
-  readonly overFour: boolean;
+  readonly band: EpochBand;
+}
+
+export function classifyEpochBand(epochs: number): EpochBand {
+  if (epochs <= 4) return 'near-unique';
+  if (epochs <= 16) return 'diminishing';
+  return 'high-repeat';
+}
+
+export function epochBandLabel(band: EpochBand): string {
+  if (band === 'near-unique') return '≤4 轮';
+  if (band === 'diminishing') return '4–16 轮（边际递减）';
+  return '>16 轮（高重复）';
 }
 
 /**
@@ -54,29 +69,54 @@ export function computeMixEpochs(
       tokensB: row.tokensB,
       weight: w,
       epochs,
-      overFour: epochs > 4.0,
+      band: classifyEpochBand(epochs),
     };
   });
 }
 
-/** Llama 3（§3.1.3、§3.4.3）预训练末尾定向退火在数学验证集上的提升对比。 */
+/** 计算全章贯穿小账单（清洗后 1,000 万词元）在给定总训练预算（默认 2,000 万词元）下各池的训练轮次。 */
+export function computeLedgerEpochs(totalTokensM: number): readonly {
+  readonly key: string;
+  readonly label: string;
+  readonly cleanTokensM: number;
+  readonly weight: number;
+  readonly assignedM: number;
+  readonly epochs: number;
+  readonly band: EpochBand;
+}[] {
+  return RUNNING_CASE_LEDGER.map((row) => {
+    const assignedM = totalTokensM * row.weight;
+    const epochs = assignedM / row.cleanTokensM;
+    return {
+      key: row.key,
+      label: row.label,
+      cleanTokensM: row.cleanTokensM,
+      weight: row.weight,
+      assignedM,
+      epochs,
+      band: classifyEpochBand(epochs),
+    };
+  });
+}
+
+/** Llama 3（§3.1.3、§3.4.3）预训练末尾定向退火在数学验证集上的提升对比（保留原报告百分比表述）。 */
 export const LLAMA3_ANNEALING_GAINS = [
   {
     key: 'gsm8k-8b',
     label: '8B · GSM8K（小学数学）',
     gainPct: 24.0,
-    note: '末尾退火后暴涨 +24.0 个百分点',
+    note: '原报告称末尾退火提升 +24.0%',
   },
   {
     key: 'math-8b',
     label: '8B · MATH（竞赛数学）',
     gainPct: 6.4,
-    note: '末尾退火后提升 +6.4 个百分点',
+    note: '原报告称末尾退火提升 +6.4%',
   },
   {
     key: 'flagship-405b',
     label: '405B · 同类退火',
     gainPct: 0,
-    note: '几乎无明显提升（模型本身已具备强推理与上下文学习能力）',
+    note: '额外提升微弱（作者推测与其主训练后已有较强推理与上下文学习能力有关）',
   },
 ] as const;

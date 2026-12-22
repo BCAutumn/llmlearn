@@ -1,6 +1,6 @@
 /**
- * 确定性 BPE（字节对编码）教学训练引擎与 UTF-8 字节拆解工具。
- * 用于 4.6 节交互实验逐步展示：统计相邻对频次 → 合并最高频一对 → 词表扩大、序列缩短。
+ * 确定性 BPE（字节对编码）教学训练引擎、已学规则推理切分器与 UTF-8 字节拆解工具。
+ * 用于 4.5 节交互实验逐步展示：统计相邻对频次 → 合并最高频一对 → 用已学规则切分新词。
  */
 
 export interface WeightedWord {
@@ -15,6 +15,12 @@ export interface PairCount {
   readonly right: string;
   readonly merged: string;
   readonly count: number;
+}
+
+export interface BpeMergeRule {
+  readonly left: string;
+  readonly right: string;
+  readonly merged: string;
 }
 
 export interface BpeStepSnapshot {
@@ -35,6 +41,14 @@ export interface BpeStepSnapshot {
   readonly totalTokens: number;
   /** 累计新合并出的词元列表（按合并先后排序）。 */
   readonly learnedTokens: readonly string[];
+  /** 累计学到的合并规则表（供推理阶段按顺序套用到新词）。 */
+  readonly learnedRules: readonly BpeMergeRule[];
+}
+
+export interface BpeEncodeStep {
+  readonly ruleIndex: number | null;
+  readonly rule: BpeMergeRule | null;
+  readonly symbols: readonly string[];
 }
 
 /** 统计当前所有词条中相邻符号对的加权出现次数，按频次降序、字典序稳定打破平局。 */
@@ -103,6 +117,7 @@ export function runBpeTraining(
   }));
 
   const learned: string[] = [];
+  const rules: BpeMergeRule[] = [];
   const snapshots: BpeStepSnapshot[] = [];
 
   const totalTokensOf = (
@@ -117,6 +132,7 @@ export function runBpeTraining(
     vocabSize: baseSize,
     totalTokens: totalTokensOf(current),
     learnedTokens: [],
+    learnedRules: [],
   });
 
   for (let step = 1; step <= maxMerges; step++) {
@@ -129,6 +145,7 @@ export function runBpeTraining(
       symbols: [...mergePairInSymbols(item.symbols, best.left, best.right)],
     }));
     learned.push(best.merged);
+    rules.push({ left: best.left, right: best.right, merged: best.merged });
 
     snapshots.push({
       step,
@@ -138,10 +155,35 @@ export function runBpeTraining(
       vocabSize: baseSize + learned.length,
       totalTokens: totalTokensOf(current),
       learnedTokens: [...learned],
+      learnedRules: [...rules],
     });
   }
 
   return snapshots;
+}
+
+/**
+ * 推理阶段切分新词：按训练学到的合并规则优先级依次扫描并合并，
+ * 只记录真正发生变化的步骤，便于读者一步步看清未登录词如何被拆成已有词元。
+ */
+export function applyBpeMerges(
+  initialSymbols: readonly string[],
+  rules: readonly BpeMergeRule[],
+): readonly BpeEncodeStep[] {
+  let current = [...initialSymbols];
+  const trace: BpeEncodeStep[] = [{ ruleIndex: null, rule: null, symbols: [...current] }];
+
+  for (let i = 0; i < rules.length; i++) {
+    const rule = rules[i];
+    if (rule === undefined) continue;
+    const next = [...mergePairInSymbols(current, rule.left, rule.right)];
+    if (next.length !== current.length) {
+      current = next;
+      trace.push({ ruleIndex: i + 1, rule, symbols: [...current] });
+    }
+  }
+
+  return trace;
 }
 
 /** 把任意字符串拆成逐字形簇的 UTF-8 十六进制字节（如“中” → ["E4", "B8", "AD"]）。 */

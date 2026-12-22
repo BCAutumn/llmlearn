@@ -71,6 +71,40 @@
   color: var(--color-ink-3);
 }
 
+.lab-bpe__step-tag {
+  width: 4.2em;
+  flex-shrink: 0;
+  font-size: var(--text-xs);
+  font-family: var(--font-mono);
+  color: var(--color-ink-3);
+}
+
+.lab-bpe__zh-row {
+  display: grid;
+  gap: var(--space-1);
+  padding-top: var(--space-2);
+  border-top: 1px dashed var(--color-rule);
+}
+
+.lab-bpe__zh-row:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+.lab-bpe__zh-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+}
+
+.lab-bpe__zh-head b {
+  font-family: var(--font-mono);
+  color: var(--color-ink);
+}
+
 .lab-bpe__tokens {
   display: flex;
   flex-wrap: wrap;

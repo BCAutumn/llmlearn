@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   C4_BLOCKLIST_REMOVAL_RATES,
   CORPUS_COMPOSITIONS,
+  EPOCH_AI_HUMAN_TEXT_STOCK_T,
   FINEWEB_FUNNEL_STAGES,
   GPT3_MIX_TABLE,
   PRETRAINING_SCALE_HISTORY,
+  RUNNING_CASE_LEDGER,
   humanReadingYears,
 } from './corpus-specs';
 
@@ -16,14 +18,26 @@ describe('corpus-specs 真实语料数据校验', () => {
     }
   });
 
-  it('规模演变按词元规模整体递增，FineWeb 漏斗逐级递减', () => {
-    expect(PRETRAINING_SCALE_HISTORY[0].tokensT).toBe(0.3);
-    expect(PRETRAINING_SCALE_HISTORY[PRETRAINING_SCALE_HISTORY.length - 1]?.tokensT).toBe(18);
+  it('规模演变区分训练消费量与开源语料库存，FineWeb 漏斗逐级递减', () => {
+    const trainingEntries = PRETRAINING_SCALE_HISTORY.filter((e) => e.kind === 'training');
+    const datasetEntries = PRETRAINING_SCALE_HISTORY.filter((e) => e.kind === 'dataset');
+    expect(trainingEntries.length).toBeGreaterThanOrEqual(7);
+    expect(datasetEntries.map((d) => d.key)).toEqual(['dolma', 'fineweb']);
+    expect(EPOCH_AI_HUMAN_TEXT_STOCK_T.effectiveMedian).toBe(320);
+    expect(EPOCH_AI_HUMAN_TEXT_STOCK_T.low95).toBe(65);
+    expect(EPOCH_AI_HUMAN_TEXT_STOCK_T.high95).toBe(1700);
     for (let i = 1; i < FINEWEB_FUNNEL_STAGES.length; i++) {
       const prev = FINEWEB_FUNNEL_STAGES[i - 1];
       const curr = FINEWEB_FUNNEL_STAGES[i];
       expect(prev !== undefined && curr !== undefined && curr.tokensT < prev.tokensT).toBe(true);
     }
+  });
+
+  it('全章贯穿教学账单总词元为 1,000 万，采样权重和精确为 1', () => {
+    const totalM = RUNNING_CASE_LEDGER.reduce((acc, row) => acc + row.cleanTokensM, 0);
+    const totalW = RUNNING_CASE_LEDGER.reduce((acc, row) => acc + row.weight, 0);
+    expect(totalM).toBeCloseTo(10, 6);
+    expect(totalW).toBeCloseTo(1, 6);
   });
 
   it('Dodge 等（2021）C4 黑名单删除率中非裔英语约为白人主流英语的 6.8 倍', () => {

@@ -11,6 +11,12 @@ describe('model-collapse 有限样本重采样仿真', () => {
     expect(stats.aliveBins).toBe(11);
   });
 
+  it('同一实验编号下，纯替代与累积模式共享完全相同的第 0 代真实初始样本', () => {
+    const replaced = simulateCollapseEnsemble('replace', 40, 12, 200, 20240719, 2);
+    const accumulated = simulateCollapseEnsemble('accumulate', 40, 12, 200, 20240719, 2);
+    expect(replaced[0]?.sampleProbs).toEqual(accumulated[0]?.sampleProbs);
+  });
+
   it('200 次试验平均下：纯替代递归方差、存活分箱与尾部存活率显著衰减，累积模式保持稳定有界', () => {
     const replaced = simulateCollapseEnsemble('replace', 30, 12);
     const accumulated = simulateCollapseEnsemble('accumulate', 30, 12);

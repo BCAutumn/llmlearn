@@ -3,7 +3,7 @@ import { ToggleGroup } from '../../../../design-system/controls/ToggleGroup';
 import { ValueBars } from '../../../../design-system/viz/ValueBars';
 import { CORPUS_COMPOSITIONS, type CorpusCompositionKey } from '../../shared/data/corpus-specs';
 import {
-  buildScaleBars,
+  buildGroupedScaleBars,
   compositionFor,
   describeScaleMode,
   isCompositionKey,
@@ -16,13 +16,14 @@ import {
 } from './functions/data-scale-timeline';
 import './DataScaleTimelineExplorer.css';
 
-/** 预训练语料规模演变与来源构成拆解。 */
+/** 预训练语料规模演变（区分模型训练消费量与开源语料库存）与来源构成拆解。 */
 export function DataScaleTimelineExplorer() {
   const [tab, setTab] = useState<TimelineTab>('scale');
   const [scaleMode, setScaleMode] = useState<ScaleMode>('linear');
   const [compKey, setCompKey] = useState<CorpusCompositionKey>('dolma');
 
   const comp = compositionFor(compKey);
+  const grouped = buildGroupedScaleBars(scaleMode);
 
   return (
     <div className="lab-dst">
@@ -58,11 +59,24 @@ export function DataScaleTimelineExplorer() {
 
       {tab === 'scale' ? (
         <>
+          <p className="lab-dst__meta">
+            <b>模型训练消费量</b>（训练全程喂给模型的总词元数，可含多轮重复）
+          </p>
           <div className="lab-dst__bars">
             <ValueBars
-              aria-label="2020 至 2024 年代表性大模型与开源语料词元规模"
+              aria-label="2020 至 2024 年代表性大模型的训练消费词元量"
               rowHeight={32}
-              bars={buildScaleBars(scaleMode)}
+              bars={grouped.trainingBars}
+            />
+          </div>
+          <p className="lab-dst__meta">
+            <b>开源语料库库存与存量估算</b>（可供清洗与抽取的文本池规模）
+          </p>
+          <div className="lab-dst__bars">
+            <ValueBars
+              aria-label="代表性开源语料库库存规模与公开人类文本存量估算"
+              rowHeight={32}
+              bars={grouped.datasetBars}
             />
           </div>
           <p className="lab-dst__readout" aria-live="polite">

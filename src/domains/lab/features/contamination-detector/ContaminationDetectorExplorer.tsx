@@ -40,7 +40,7 @@ function PermutationStrip({ scenario }: { scenario: PermScenario }) {
         </g>
       ))}
       <text className="lab-cont__axis-label" x={532} y={114} textAnchor="end">
-        整份测试集的平均对数概率（越靠近 0 / 越靠右，表示模型越觉得该顺序“眼熟”）
+        整份测试集的平均对数概率（越靠近 0 / 越靠右，表示模型觉得该顺序越自然）
       </text>
 
       {SHUFFLED_SCORES.map((s, i) => (
@@ -67,7 +67,7 @@ function PermutationStrip({ scenario }: { scenario: PermScenario }) {
   );
 }
 
-/** 数据污染检测对比：n-gram 去污在改写/翻译面前为何失效 + Oren（2024）黑盒置换检验直觉。 */
+/** 数据污染检测对比：n-gram 去污盲区 + Oren（2024）基础排名置换检验（含假阳性与漏检情景）。 */
 export function ContaminationDetectorExplorer() {
   const [tab, setTab] = useState<ContaminationTab>('ngram');
   const [variantKey, setVariantKey] = useState<string>(LEAKAGE_VARIANTS[0].key);
@@ -127,7 +127,7 @@ export function ContaminationDetectorExplorer() {
             <span
               className={`lab-cont__pill${check.caught ? ' lab-cont__pill--ok' : ' lab-cont__pill--miss'}`}
             >
-              {check.caught ? '被 n-gram 去污拦下' : '漏网！成功绕过 n-gram 去污'}
+              {check.caught ? '被 n-gram 去污拦下' : '漏网：未能被 n-gram 去污检出'}
             </span>
           </div>
 
@@ -136,7 +136,7 @@ export function ContaminationDetectorExplorer() {
       ) : (
         <>
           <ToggleGroup
-            aria-label="切换模型污染状态示意"
+            aria-label="切换检验情景示意"
             options={PERM_SCENARIOS}
             value={scenario}
             onChange={(key) => {
@@ -150,10 +150,8 @@ export function ContaminationDetectorExplorer() {
 
           <p className="lab-cont__readout" aria-live="polite">
             原始发布顺序在 {perm.total} 种排列（原始顺序 + 20 次随机打乱）中排第 <b>{perm.rank}</b>{' '}
-            名，对应单侧 p 值 = {perm.rank} / {perm.total} ≈ <b>{formatNumber(perm.pValue, 3)}</b>。
-            {scenario === 'clean'
-              ? ' 如果模型从没见过测试集文件，题目按哪种顺序排对它都一样，原始顺序自然落在随机点群中间（p 远大于 0.05）。'
-              : ' 当模型在预训练时连同文件原顺序一起吞了进去，它会觉得“官方原顺序”异常顺口、得分孤零零甩开所有随机打乱（p < 0.05），从而在完全不看训练集的前提下给出严格统计证据。'}
+            名，对应单侧 p 值 = {perm.rank} / {perm.total} ≈ <b>{formatNumber(perm.pValue, 3)}</b>。{' '}
+            {perm.explanation}
           </p>
         </>
       )}

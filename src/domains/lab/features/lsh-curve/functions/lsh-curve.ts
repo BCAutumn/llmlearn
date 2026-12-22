@@ -1,5 +1,9 @@
 import { formatNumber, formatPercent } from '../../../../../design-system/viz/format';
-import { lshHitProbability, lshInflectionThreshold } from '../../../shared/math/minhash-lsh';
+import {
+  lshApproxThreshold,
+  lshExactInflection,
+  lshHitProbability,
+} from '../../../shared/math/minhash-lsh';
 
 export interface LshPreset {
   readonly key: string;
@@ -21,7 +25,9 @@ export function activePresetKey(bands: number, rows: number): string {
 
 export function describeLshState(bands: number, rows: number, sim: number): string {
   const totalHashes = bands * rows;
-  const threshold = lshInflectionThreshold(bands, rows);
+  const threshold = lshApproxThreshold(bands, rows);
+  const exactInflection = lshExactInflection(bands, rows);
+  const pAtThreshold = lshHitProbability(threshold, bands, rows);
   const pCurrent = lshHitProbability(sim, bands, rows);
   const pLow = lshHitProbability(0.3, bands, rows);
   const pHigh = lshHitProbability(0.8, bands, rows);
@@ -31,14 +37,19 @@ export function describeLshState(bands: number, rows: number, sim: number): stri
       ? `低相似文档（0.30）仅有 ${formatPercent(pLow, 2)} 误撞`
       : pLow <= 0.2
         ? `低相似文档（0.30）约有 ${formatPercent(pLow, 1)} 误撞`
-        : `低相似文档（0.30）高达 ${formatPercent(pLow, 1)} 误撞（筛选过宽，会混入大量无关候选）`;
+        : `低相似文档（0.30）有 ${formatPercent(pLow, 1)} 误撞（筛选偏宽，候选池会混入较多无关文档）`;
 
   const highPart =
     pHigh >= 0.8
-      ? `高相似文档（0.80）有 ${formatPercent(pHigh, 1)} 被成功捞出`
+      ? `高相似文档（0.80）有 ${formatPercent(pHigh, 1)} 被捞出`
       : pHigh >= 0.3
         ? `高相似文档（0.80）约有 ${formatPercent(pHigh, 1)} 被捞出`
-        : `高相似文档（0.80）仅有 ${formatPercent(pHigh, 1)} 被捞出（筛选过严，大量近似重复会漏放）`;
+        : `高相似文档（0.80）仅有 ${formatPercent(pHigh, 1)} 被捞出（筛选偏严，许多近似重复会漏检）`;
 
-  return `当前共 ${totalHashes} 个哈希（${bands} 条带 × ${rows} 行），拐点在 s ≈ ${formatNumber(threshold, 2)}（此处命中率约 63%–65%）。相似度 s = ${formatNumber(sim, 2)} 时撞进同一桶的概率为 ${formatPercent(pCurrent, 1)}；对照来看，${lowPart}，${highPart}。`;
+  const inflectionNote =
+    exactInflection !== null && Math.abs(exactInflection - threshold) >= 0.02
+      ? `（精确数学拐点在 s* ≈ ${formatNumber(exactInflection, 3)}）`
+      : '';
+
+  return `当前共 ${totalHashes} 个哈希（${bands} 条带 × ${rows} 行），经验阈值 t = (1/b)^(1/r) ≈ ${formatNumber(threshold, 3)}（此处实时命中率为 ${formatPercent(pAtThreshold, 1)}）${inflectionNote}。相似度 s = ${formatNumber(sim, 2)} 时撞桶概率为 ${formatPercent(pCurrent, 1)}；对照来看，${lowPart}，${highPart}。`;
 }
