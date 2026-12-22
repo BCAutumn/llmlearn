@@ -1,0 +1,18 @@
+name: Common Crawl
+en: Common Crawl
+aliases: [公共网络爬虫语料]
+summary: 一个非营利组织从 2008 年起定期抓取公开互联网页面并免费开放的网页档案馆，是几乎所有现代大模型预训练数据的最大原始来源。
+body: |
+  Common Crawl 按月或隔月发布一次全网抓取快照，同时提供保留原始网页代码的 WARC 文件和粗略抽取出的纯文本 WET 文件。
+
+  直接拿来训练往往噪声极大：里面混杂导航栏、广告、机器翻译、重复模板与垃圾站点。像 C4、Dolma、FineWeb 和 Llama 3 这样的现代[[pretraining]]语料，都要经过正文抽取、语言识别、[[deduplication]]和质量筛选，才会从中留下最干净的那一部分。
+prerequisites: [pretraining]
+related: [deduplication, heuristic-filtering]
+introducedIn: 04-pretraining-data/data-sources
+sources:
+  - title: 'The FineWeb Datasets: Decanting the Web for the Finest Text Data at Scale'
+    url: https://arxiv.org/abs/2406.17557
+    locator: §1–§2
+  - title: 'Dolma: an Open Corpus of Three Trillion Tokens for Language Model Pretraining Research'
+    url: https://arxiv.org/abs/2402.00159
+    locator: §2

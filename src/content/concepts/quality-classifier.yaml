@@ -1,0 +1,18 @@
+name: 质量分类器
+en: quality classifier
+aliases: [模型打分过滤]
+summary: 训练一个轻量级打分模型，像阅卷老师一样给海量网页逐篇打出质量分或教育价值分，再按阈值保留高分文档。
+body: |
+  相比只看标点和词长的[[heuristic-filtering]]，质量分类器能读出文章的内容和风格。常见做法有两种：一是用维基百科、高质量问答或指令数据做正例，随机网页做负例，训练极快的 fastText 分类器（如 GPT-3 与 DCLM）；二是先让大语言模型按 0 到 5 分标准给几十万篇样本打分，再把这份打分蒸馏给小分类器去扫全网（如 FineWeb-Edu）。
+
+  模型打分能大幅提升知识与推理评测表现，但也要警惕分类器的口味偏见——筛得太窄会让语料失去多样性。
+prerequisites: [pretraining, probability-distribution]
+related: [heuristic-filtering]
+introducedIn: 04-pretraining-data/quality-filtering
+sources:
+  - title: 'The FineWeb Datasets: Decanting the Web for the Finest Text Data at Scale'
+    url: https://arxiv.org/abs/2406.17557
+    locator: §3 FineWeb-Edu
+  - title: 'DataComp-LM: In search of the next generation of training sets for language models'
+    url: https://arxiv.org/abs/2406.11794
+    locator: §3–§4

@@ -1,0 +1,18 @@
+name: 模型坍缩
+en: model collapse
+aliases: [递归退化]
+summary: 当生成式模型一代代反复只用前代 AI 产出的合成数据替代真实数据来训练时，输出分布先丢失小众长尾、最终塌缩成单调重复废话的退化过程。
+body: |
+  Shumailov 等人（2024，*Nature*）把坍缩分成两段：早期坍缩表现为低概率的长尾知识、生僻表达和少数群体视角悄然消失，表面依然通顺但[[variance]]变窄；晚期坍缩则是误差跨代滚雪球，模型把整个[[probability-distribution]]塌缩到几个高频模式上，陷入毫无意义的循环复读。
+
+  不过坍缩并非不可避免：Gerstgrasser 等人（2024）证明，导致崩溃的关键前提是“用新合成数据完全覆盖旧数据”；只要持续保留原始真实数据并与[[synthetic-data]]累积混合，测试误差就能保持有界。
+prerequisites: [synthetic-data, probability-distribution, variance]
+related: [pretraining, overfitting]
+introducedIn: 04-pretraining-data/synthetic-data
+sources:
+  - title: AI models collapse when trained on recursively generated data（Shumailov 等，2024）
+    url: https://doi.org/10.1038/s41586-024-07566-y
+    locator: 正文与 OPT-125M 实验
+  - title: 'Is Model Collapse Inevitable? Breaking the Curse of Recursion by Accumulating Real and Synthetic Data（Gerstgrasser 等，2024）'
+    url: https://arxiv.org/abs/2404.01413
+    locator: 摘要；§2–§3

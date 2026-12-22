@@ -1,0 +1,15 @@
+name: 去重
+en: deduplication
+aliases: [数据去重]
+summary: 从训练语料里删掉完全相同或高度相似的重复网页、段落或句子，避免模型把宝贵的算力和参数容量浪费在反复背诵模板上。
+body: |
+  网页语料里充斥着转载新闻、网店模板、网站声明和镜像站。Lee 等人（2022）发现 C4 里有一句 61 个英文词的句子竟然重复了超过 60,000 次。
+
+  去重分为精确去重（网址、全文哈希或精确子串匹配）和近似去重（用[[jaccard-similarity]]和[[minhash-lsh]]找出改了几个词的相似网页）。去掉重复不仅能让训练更省算力、减少模型原文背诵，还能减少训练与测试之间的意外重合。
+prerequisites: [pretraining, n-gram]
+related: [jaccard-similarity, minhash-lsh, overfitting]
+introducedIn: 04-pretraining-data/deduplication
+sources:
+  - title: Deduplicating Training Data Makes Language Models Better
+    url: https://arxiv.org/abs/2107.06499
+    locator: 摘要；§3–§5

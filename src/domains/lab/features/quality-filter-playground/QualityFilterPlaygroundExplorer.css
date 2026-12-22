@@ -1,0 +1,95 @@
+.lab-qfp {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.lab-qfp__controls {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.lab-qfp__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+@media (min-width: 640px) {
+  .lab-qfp__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.lab-qfp__card {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+  padding: var(--space-3);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-m);
+  background: var(--color-bg);
+  transition: opacity 0.2s var(--ease);
+}
+
+.lab-qfp__card--dropped {
+  opacity: 0.46;
+  border-style: dashed;
+  background: var(--color-surface);
+}
+
+.lab-qfp__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.lab-qfp__title {
+  font-size: var(--text-xs);
+  font-weight: 650;
+  color: var(--color-ink);
+}
+
+.lab-qfp__status {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--color-ink-3);
+}
+
+.lab-qfp__status--kept {
+  color: var(--color-ink);
+  font-weight: 650;
+}
+
+.lab-qfp__status--warn {
+  color: var(--div-pos);
+  font-weight: 650;
+}
+
+.lab-qfp__excerpt {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  color: var(--color-ink-2);
+  white-space: pre-line;
+}
+
+.lab-qfp__reason {
+  margin: 0;
+  font-size: 11px;
+  color: var(--color-ink-3);
+}
+
+.lab-qfp__readout {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-qfp__readout b {
+  font-weight: 650;
+}

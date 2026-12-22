@@ -1,0 +1,16 @@
+.lab-lsh {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.lab-lsh__controls {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.lab-lsh__readout {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  font-variant-numeric: tabular-nums;
+}

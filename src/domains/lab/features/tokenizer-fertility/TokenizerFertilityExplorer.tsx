@@ -1,0 +1,114 @@
+import { useState } from 'react';
+import { Slider } from '../../../../design-system/controls/Slider';
+import { ToggleGroup } from '../../../../design-system/controls/ToggleGroup';
+import { formatNumber } from '../../../../design-system/viz/format';
+import { ValueBars } from '../../../../design-system/viz/ValueBars';
+import {
+  FERTILITY_TABS,
+  isFertilityTab,
+  LANGUAGE_PARITY_ROWS,
+  LLAMA_COMPRESSION_COMPARE,
+  type FertilityTab,
+} from './functions/tokenizer-fertility';
+import './TokenizerFertilityExplorer.css';
+
+/** 多语言分词切分率与费用不平等，以及 Llama 3 词表扩容后的序列压缩收益。 */
+export function TokenizerFertilityExplorer() {
+  const [tab, setTab] = useState<FertilityTab>('unfairness');
+  const [windowK, setWindowK] = useState(128);
+  const [docChars, setDocChars] = useState(10_000);
+
+  const l2Tokens = Math.round(docChars / LLAMA_COMPRESSION_COMPARE[0].charsPerToken);
+  const l3Tokens = Math.round(docChars / LLAMA_COMPRESSION_COMPARE[1].charsPerToken);
+  const savedPct = ((l2Tokens - l3Tokens) / l2Tokens) * 100;
+
+  return (
+    <div className="lab-tf">
+      <ToggleGroup
+        aria-label="切换分词效率视角"
+        options={FERTILITY_TABS}
+        value={tab}
+        onChange={(key) => {
+          if (isFertilityTab(key)) setTab(key);
+        }}
+      />
+
+      {tab === 'unfairness' ? (
+        <>
+          <Slider
+            label="标称上下文窗口"
+            labelWidth="7.5em"
+            min={8}
+            max={128}
+            step={8}
+            value={windowK}
+            valueText={`${windowK}K 词元`}
+            onChange={setWindowK}
+          />
+
+          <div className="lab-tf__bars">
+            <ValueBars
+              aria-label="表达同一段信息时各语言消耗的相对词元倍数与等效上下文容量"
+              rowHeight={34}
+              bars={LANGUAGE_PARITY_ROWS.map((row) => ({
+                key: row.key,
+                label: row.label,
+                ratio: row.relativeCost / 15,
+                valueText: `${formatNumber(row.relativeCost, 1)}× · 容 ${formatNumber(windowK / row.relativeCost, 1)}K`,
+              }))}
+            />
+          </div>
+
+          <p className="lab-tf__readout" aria-live="polite">
+            同一张 <b>{windowK}K</b> 上下文窗口，读英文能装下等效 {windowK}K
+            信息量，读高切分率低资源文字（15×）实际只装得下等效{' '}
+            <b>{formatNumber(windowK / 15, 1)}K</b>，按词元计费的 API 账单也要多付最多 <b>15 倍</b>
+            。
+          </p>
+        </>
+      ) : (
+        <>
+          <Slider
+            label="英文文档字符数"
+            labelWidth="7.5em"
+            min={2000}
+            max={20000}
+            step={2000}
+            value={docChars}
+            valueText={`${docChars.toLocaleString('en-US')} 字符`}
+            onChange={setDocChars}
+          />
+
+          <div className="lab-tf__bars lab-tf__bars--comp">
+            <ValueBars
+              aria-label="Llama 2 与 Llama 3 对同一篇英文文档切出的词元数"
+              rowHeight={34}
+              bars={[
+                {
+                  key: 'l2',
+                  label: 'Llama 2（32K）',
+                  ratio: 1,
+                  valueText: `${l2Tokens.toLocaleString('en-US')} 词元 · 3.17 字/词元`,
+                },
+                {
+                  key: 'l3',
+                  label: 'Llama 3（128K）',
+                  ratio: l3Tokens / l2Tokens,
+                  valueText: `${l3Tokens.toLocaleString('en-US')} 词元 · 3.94 字/词元`,
+                },
+              ]}
+            />
+          </div>
+
+          <p className="lab-tf__readout" aria-live="polite">
+            把词表从 32K 扩到 128K 后，同一篇 {docChars.toLocaleString('en-US')} 字符的英文文档从{' '}
+            <b>{l2Tokens.toLocaleString('en-US')}</b> 个词元压到{' '}
+            <b>{l3Tokens.toLocaleString('en-US')}</b> 个词元，少算约{' '}
+            <b>{formatNumber(savedPct, 1)}%</b> 的序列步数——训练和推理的注意力计算与 KV
+            缓存同步受益。
+          </p>
+        </>
+      )}
+    </div>
+  );
+}

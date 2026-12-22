@@ -1,0 +1,15 @@
+name: 杰卡德相似度
+en: Jaccard similarity
+aliases: [Jaccard 相似度, 交并比]
+summary: 衡量两个集合有多像的简单比值：共有元素的个数，除以合并后全部不重复元素的个数，取值在 0 到 1 之间。
+body: |
+  把两篇文档各自切成连续的 $n$ 个词片段（[[n-gram]] 集合 $A$ 和 $B$），它们的杰卡德相似度就是 $J(A, B) = |A \cap B| / |A \cup B|$。两篇文档完全一样时等于 1，没有任何共同片段时等于 0。
+
+  它比逐字对比更宽容：就算转载网页改了标题或加了一行广告，绝大部分片段仍然重合，相似度依旧接近 1。在海量语料里，通常用[[minhash-lsh]]快速近似它。
+prerequisites: [n-gram]
+related: [deduplication, minhash-lsh]
+introducedIn: 04-pretraining-data/deduplication
+sources:
+  - title: Mining of Massive Datasets（Leskovec、Rajaraman、Ullman）
+    url: http://www.mmds.org/
+    locator: 第 3 章 §3.1

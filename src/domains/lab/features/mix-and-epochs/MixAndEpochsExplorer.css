@@ -1,0 +1,28 @@
+.lab-mae {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.lab-mae__controls {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.lab-mae__bars {
+  --ds-bars-value-min: 8.4em;
+}
+
+.lab-mae__bars--anneal {
+  --ds-bars-value-min: 6.2em;
+}
+
+.lab-mae__readout {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-mae__readout b {
+  font-weight: 650;
+}

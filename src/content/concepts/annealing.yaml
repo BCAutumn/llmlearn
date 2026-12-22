@@ -1,0 +1,15 @@
+name: 退火阶段
+en: annealing
+aliases: [退火, 末尾退火]
+summary: 在预训练临近收尾的一小段词元里，把学习率线性降到 0，同时把数据配方切向极高质量的数学、代码和精编文本，像“考前精刷好题”一样迅速拉高能力。
+body: |
+  退火同时改变了两件事：一是把[[learning-rate]]平滑降到 0，让参数从大幅探索稳定收敛到谷底；二是调整[[data-mixture]]，大幅提高高价值领域样本的比重。
+
+  Llama 3 报告（§3.1.3）展示，在 8B 模型上仅用 400 亿词元做定向退火，就能把 GSM8K 推高 24.0 个百分点、MATH 推高 6.4 个百分点；不过对本身推理已极强的 405B 旗舰模型，同类退火的额外增益几乎可以忽略。
+prerequisites: [learning-rate, data-mixture]
+related: [pretraining]
+introducedIn: 04-pretraining-data/data-mixing-and-curriculum
+sources:
+  - title: The Llama 3 Herd of Models（Llama Team，2024）
+    url: https://arxiv.org/abs/2407.21783
+    locator: §3.1.3

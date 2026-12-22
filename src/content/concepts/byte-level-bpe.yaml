@@ -1,0 +1,15 @@
+name: 字节级 BPE
+en: byte-level BPE
+aliases: [Byte-Level BPE]
+summary: 不直接从字符出发，而是先把任何文字按 UTF-8 拆成 256 种基础字节，再在其上执行 BPE 合并，彻底消灭“未知词”。
+body: |
+  直接以 Unicode 字符做[[byte-pair-encoding]]的初始底表，光是全球文字和表情符号就有十几万个，极占[[vocabulary]]名额。GPT-2（Radford 等，2019 §2.2）改用全部 256 种字节作为底表，加上 50,000 次合并和 1 个结束符，凑成 50,257 个词元。
+
+  它的代价是对非拉丁文字更敏感：一个常见汉字在 UTF-8 里占 3 个字节，如果分词器训练语料里中文很少、没能学会把这些字节重新合回汉字，就会出现一个字被切碎成两三个词元的情况。
+prerequisites: [byte-pair-encoding, vocabulary]
+related: [tokenizer-fertility, token]
+introducedIn: 04-pretraining-data/tokenizer-training
+sources:
+  - title: Language Models are Unsupervised Multitask Learners（Radford 等，2019）
+    url: https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf
+    locator: §2.2

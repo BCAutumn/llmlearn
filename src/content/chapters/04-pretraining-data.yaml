@@ -2,7 +2,7 @@ number: 4
 title: 预训练数据
 question: 万亿个词元从哪里来，又是怎样被清洗、筛选和配比的？
 part: pretraining
-status: planned
+status: draft
 topics:
   - 数据从哪里来：网页、书籍、代码、论文
   - 清洗：抽取正文、语言识别、去除有害内容

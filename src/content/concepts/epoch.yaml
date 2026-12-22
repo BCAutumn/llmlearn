@@ -1,0 +1,18 @@
+name: 训练轮次
+en: epoch
+aliases: [轮次, 迭代轮次]
+summary: 模型把一份数据集完整读过一遍叫 1 个训练轮次；小于 1 说明只抽读了一部分，大于 1 说明被反复读了多遍。
+body: |
+  在[[pretraining]]里，总词元预算为 $D$、某个子数据源体量为 $T_i$、分配给它的采样权重为 $w_i$ 时，这个数据源的有效轮次就是 $D \cdot w_i / T_i$。
+
+  优质小语料可以适当多读几遍（例如 GPT-3 把维基百科读了 3.4 轮），但重复过多会引发[[overfitting]]和背诵。Muennighoff 等人（2023）发现，数据重复至约 4 轮以内损失几乎不退化，超过 4 轮后继续重复的边际收益会迅速衰减。
+prerequisites: [pretraining, overfitting]
+related: [data-mixture, deduplication]
+introducedIn: 04-pretraining-data/data-mixing-and-curriculum
+sources:
+  - title: Scaling Data-Constrained Language Models（Muennighoff 等，2023）
+    url: https://arxiv.org/abs/2305.16264
+    locator: 摘要；§3
+  - title: Language Models are Few-Shot Learners（Brown 等，2020）
+    url: https://arxiv.org/abs/2005.14165
+    locator: 表 2.2

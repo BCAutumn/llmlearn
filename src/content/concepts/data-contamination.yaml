@@ -1,0 +1,18 @@
+name: 数据污染
+en: data contamination
+aliases: [测试集泄露, benchmark contamination]
+summary: 评测基准的测试题或答案意外（或故意）混进了模型的训练语料里，导致高分反映的是“考前见过原题”而非真正的泛化能力。
+body: |
+  互联网抓取几乎无法天然避开公开托管的评测题库、博客转载和解析帖。即使做精确的 [[n-gram]] 去污，脚本失误（如 GPT-3 §4 的长文档漏洞）或者简单改写、翻译题目（Yang 等，2023）也能轻松绕过拦截。
+
+  被污染的模型在公开老榜上分数虚高，但换一套同分布新题（如 Zhang 等 2024 的 GSM1k）就会明显掉分。针对不公开训练集的闭源模型，Oren 等人（2024）提出了基于顺序可交换性的黑盒置换检验来提供统计证据。
+prerequisites: [pretraining, overfitting]
+related: [deduplication, n-gram]
+introducedIn: 04-pretraining-data/data-contamination
+sources:
+  - title: Language Models are Few-Shot Learners（Brown 等，2020）
+    url: https://arxiv.org/abs/2005.14165
+    locator: §4
+  - title: A Careful Examination of Large Language Model Performance on Grade School Arithmetic（Zhang 等，2024）
+    url: https://arxiv.org/abs/2405.00332
+    locator: §1；§4

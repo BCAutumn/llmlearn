@@ -44,6 +44,16 @@ import GqaGrouping from '../../domains/lab/features/gqa-grouping/GqaGrouping.ast
 import KvCacheGrowth from '../../domains/lab/features/kv-cache-growth/KvCacheGrowth.astro';
 import ParamBreakdown from '../../domains/lab/features/param-breakdown/ParamBreakdown.astro';
 import ModelSizer from '../../domains/lab/features/model-sizer/ModelSizer.astro';
+import DataScaleTimeline from '../../domains/lab/features/data-scale-timeline/DataScaleTimeline.astro';
+import WebCleaningFunnel from '../../domains/lab/features/web-cleaning-funnel/WebCleaningFunnel.astro';
+import JaccardShingles from '../../domains/lab/features/jaccard-shingles/JaccardShingles.astro';
+import LshCurve from '../../domains/lab/features/lsh-curve/LshCurve.astro';
+import QualityFilterPlayground from '../../domains/lab/features/quality-filter-playground/QualityFilterPlayground.astro';
+import MixAndEpochs from '../../domains/lab/features/mix-and-epochs/MixAndEpochs.astro';
+import BpeStepThrough from '../../domains/lab/features/bpe-step-through/BpeStepThrough.astro';
+import TokenizerFertility from '../../domains/lab/features/tokenizer-fertility/TokenizerFertility.astro';
+import ContaminationDetector from '../../domains/lab/features/contamination-detector/ContaminationDetector.astro';
+import ModelCollapseSim from '../../domains/lab/features/model-collapse-sim/ModelCollapseSim.astro';
 import QkvScores from '../../domains/lab/features/qkv-scores/QkvScores.astro';
 import ReluFolds from '../../domains/lab/features/relu-folds/ReluFolds.astro';
 import RnnVsTransformer from '../../domains/lab/features/rnn-vs-transformer/RnnVsTransformer.astro';
@@ -109,4 +119,14 @@ export const mdxComponents = {
   KvCacheGrowth,
   ParamBreakdown,
   ModelSizer,
+  DataScaleTimeline,
+  WebCleaningFunnel,
+  JaccardShingles,
+  LshCurve,
+  QualityFilterPlayground,
+  MixAndEpochs,
+  BpeStepThrough,
+  TokenizerFertility,
+  ContaminationDetector,
+  ModelCollapseSim,
 };

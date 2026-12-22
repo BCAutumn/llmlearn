@@ -1,0 +1,18 @@
+name: 数据配比
+en: data mixture
+aliases: [语料配比]
+summary: 决定训练时从网页、代码、书籍、论文、多语言等不同数据池里各自按多大比例抽取样本的配方。
+body: |
+  原始数据池的体积比例往往极度悬殊（网页占八九成，维基百科不到百分之一）。如果按体积原样采样，模型几乎见不到多少高质量百科和论文。
+
+  通过人为设定或代理模型搜索（如 DoReMi、RegMix）出的采样权重，可以对小而精的数据池做上采样、对庞大而嘈杂的网页做下采样。例如 GPT-3 把仅占 30 亿词元的维基百科提权到 3%，而 Llama 3 直接把约 15 万亿词元按能力域配成 50% 通用知识、25% 数学推理、17% 代码和 8% 多语言。
+prerequisites: [pretraining]
+related: [epoch, annealing, common-crawl]
+introducedIn: 04-pretraining-data/data-mixing-and-curriculum
+sources:
+  - title: Language Models are Few-Shot Learners（Brown 等，2020）
+    url: https://arxiv.org/abs/2005.14165
+    locator: 表 2.2
+  - title: The Llama 3 Herd of Models（Llama Team，2024）
+    url: https://arxiv.org/abs/2407.21783
+    locator: §3.1.2

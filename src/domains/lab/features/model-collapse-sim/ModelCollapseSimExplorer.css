@@ -1,0 +1,62 @@
+.lab-mcs {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.lab-mcs__controls {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.lab-mcs__hist-wrap {
+  padding: var(--space-3);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-m);
+  background: var(--color-surface);
+}
+
+.lab-mcs__hist {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.lab-mcs__axis {
+  stroke: var(--color-ink-2);
+  stroke-width: 1.2;
+}
+
+.lab-mcs__true-bar {
+  fill: none;
+  stroke: var(--color-ink-3);
+  stroke-width: 1.1;
+  stroke-dasharray: 3 2;
+}
+
+.lab-mcs__cur-bar {
+  fill: var(--color-ink);
+  opacity: 0.78;
+}
+
+.lab-mcs__cur-bar--tail {
+  fill: var(--ink-k);
+  opacity: 0.9;
+}
+
+.lab-mcs__bin-label,
+.lab-mcs__legend {
+  font-size: 10.5px;
+  fill: var(--color-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-mcs__readout {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-mcs__readout b {
+  font-weight: 650;
+}

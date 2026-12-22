@@ -1,0 +1,18 @@
+name: 规则过滤
+en: heuristic filtering
+aliases: [启发式过滤]
+summary: 用人工写好的统计门槛（例如字数范围、标点占比、停用词个数、重复行比例）批量筛掉明显不像正常文章的网页。
+body: |
+  像 C4 和 Gopher 提出的经典规则，都只需要扫描一遍文本就能跑完，速度极快且每条规则的淘汰原因完全透明——例如删掉字数少于 50 词、平均词长异常、或者超过 90% 的行都以项目符号开头的页面。
+
+  它的短板在于只能看表面格式，分不清“语法工整的废话”和“真正有信息量的教程”，还可能误杀诗歌、表格或代码。现代数据管线通常会先用规则过滤打底，再交给[[quality-classifier]]精筛。
+prerequisites: [pretraining]
+related: [common-crawl, quality-classifier]
+introducedIn: 04-pretraining-data/quality-filtering
+sources:
+  - title: 'Scaling Language Models: Methods, Analysis & Insights from Training Gopher'
+    url: https://arxiv.org/abs/2112.11446
+    locator: 附录 A.1
+  - title: Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer
+    url: https://arxiv.org/abs/1910.10683
+    locator: §2.2
