@@ -1013,7 +1013,7 @@ test.describe('第 4 章：预训练数据', () => {
   });
 });
 
-test.describe('第 5 章：预训练（5.1–5.5）', () => {
+test.describe('第 5 章：预训练', () => {
   test('5.1 预测即压缩：切换语境与预测器档位观察交叉熵与比特变化', async ({ page }) => {
     await page.goto('/learn/05-pretraining/next-token-prediction/');
     const tiers = page.getByRole('group', { name: '切换预测器能力档位' });
@@ -1094,5 +1094,80 @@ test.describe('第 5 章：预训练（5.1–5.5）', () => {
     await expect(pipeKpis).toContainText('4 个微批');
     await pipeModes.getByRole('button', { name: '4. 交错 1F1B（v=2）', exact: true }).click();
     await expect(pipeKpis).toContainText('15.8%');
+  });
+
+  test('5.6 混合精度与稳定性：检查 FP16 上溢、BF16 吞噬曲线与万卡自动/人工恢复对比', async ({
+    page,
+  }) => {
+    await page.goto('/learn/05-pretraining/mixed-precision-and-stability/');
+    const fplRows = page.locator('.lab-fpl__rows');
+    await expect(fplRows).toContainText('上溢 ∞');
+    await expect(fplRows).toContainText('70,144');
+
+    const cases = page.getByRole('group', { name: '选择典型测试数值' });
+    await (
+      await hydrated(cases.getByRole('button', { name: '较大激活 500', exact: true }))
+    ).click();
+    await expect(fplRows).toContainText('溢出 NaN');
+
+    const tabs = page.getByRole('group', { name: '切换混合精度实验视图' });
+    await tabs.getByRole('button', { name: '2. 权重微调“吞噬”实验', exact: true }).click();
+    await expect(page.locator('.lab-fpl__kpis')).toContainText('停滞');
+
+    const cfsPresets = page.getByRole('group', { name: '选择集群规模与运维预设' });
+    const cfsKpis = page.locator('.lab-cfs__kpis');
+    await expect(cfsKpis).toContainText('3.1 小时');
+    await (
+      await hydrated(
+        cfsPresets.getByRole('button', { name: '万卡人工慢恢复（16,384 卡）', exact: true }),
+      )
+    ).click();
+    await expect(cfsKpis).toContainText('45.6%');
+  });
+
+  test('5.7 优化与中期训练：切换 WSD/余弦、梯度裁剪几何与临界批次阶段对比', async ({ page }) => {
+    await page.goto('/learn/05-pretraining/optimization-and-midtraining/');
+    const lrcReadout = page.locator('.lab-lrc__readout');
+    await expect(lrcReadout).toContainText('150%');
+
+    const optTabs = page.getByRole('group', { name: '切换优化调度实验视图' });
+    await (
+      await hydrated(
+        optTabs.getByRole('button', { name: '2. 全局裁剪 vs. 逐分量截断', exact: true }),
+      )
+    ).click();
+    await expect(page.locator('.lab-lrc__kpis')).toContainText('偏转 0.0°');
+    await page.getByRole('button', { name: '偏斜尖峰 [1, 4]', exact: true }).click();
+    await expect(page.locator('.lab-lrc__kpis')).toContainText('31.0°');
+
+    const bntStages = page.getByRole('group', { name: '选择训练阶段（动态临界批次）' });
+    const bntKpis = page.locator('.lab-bnt__kpis');
+    await expect(bntKpis).toContainText('3.00×');
+    await (
+      await hydrated(
+        bntStages.getByRole('button', { name: '3. 训练后期（B_crit = 16M）', exact: true }),
+      )
+    ).click();
+    await expect(bntKpis).toContainText('噪声主导区');
+  });
+
+  test('5.8 长上下文扩展：对比顺序切分 7 倍因果失衡与 Zig-Zag 完美均衡', async ({ page }) => {
+    await page.goto('/learn/05-pretraining/long-context-and-summary/');
+    const cplKpis = page.locator('.lab-cpl__kpis');
+    await expect(cplKpis).toContainText('7.0×');
+    await expect(cplKpis).toContainText('42.9%');
+
+    const modes = page.getByRole('group', { name: '选择长序列切分方式' });
+    await (
+      await hydrated(
+        modes.getByRole('button', { name: '2. 首尾配对 Zig-Zag（均衡）', exact: true }),
+      )
+    ).click();
+    await expect(cplKpis).toContainText('1.0×');
+    await expect(cplKpis).toContainText('0.0%');
+
+    await modes.getByRole('button', { name: '1. 顺序连续切分（严重失衡）', exact: true }).click();
+    await page.getByRole('button', { name: 'CP=8 卡', exact: true }).click();
+    await expect(cplKpis).toContainText('15.0×');
   });
 });

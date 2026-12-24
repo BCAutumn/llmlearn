@@ -1,15 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildLrScheduleComparison,
   chinchillaLoss,
   chinchillaOptimalAllocation,
+  compareGradientClipping,
   crossEntropyNats,
+  estimateClusterReliability,
   estimateDistributedStaticMemory,
   estimateTrainingCompute,
   estimateTrainingMemory,
+  evaluateBatchNoiseTradeoff,
+  evaluateContextParallelBalance,
   infoBits,
   matmulFlops,
+  quantizeFloatFormat,
   sequenceCompressionStats,
   simulatePipelineSchedule,
+  simulateWeightSwamping,
   verifyTensorParallelMlp,
 } from './pretraining';
 
@@ -186,5 +193,112 @@ describe('pretraining 第 5 章共用数学函数', () => {
     expect(interleaved.bubbleFraction).toBeCloseTo(3 / 19, 4);
     expect(interleaved.bubbleFraction).toBeCloseTo(interleaved.formulaBubbleFraction, 4);
     expect(interleaved.peakStoredMicroBatches).toBeLessThan(gpipe.peakStoredMicroBatches);
+    // 统一物理时间单位 t_f：交错 1F1B 实际比 1F1B 更快（28.5 t_f < 33 t_f）
+    expect(oneFOneB.makespanPhysicalTf).toBeCloseTo(33, 4);
+    expect(interleaved.makespanPhysicalTf).toBeCloseTo(28.5, 4);
+  });
+
+  it('5.6 浮点量化准确复现 FP16 上溢、FP8 E4M3 溢出与 BF16 微小更新吞噬', () => {
+    // 1.002 在 BF16 下间距为 1/128 = 0.0078125，半刻度 0.0039 > 0.002 → 被吞噬回 1.0
+    const bf16Small = quantizeFloatFormat(1.002, 'bf16');
+    expect(bf16Small.quantized).toBe(1);
+
+    // 70,000 超过 FP16 最大值 65,504 → 上溢 Infinity；BF16 正常表示 70,144
+    const fp16High = quantizeFloatFormat(70_000, 'fp16');
+    const bf16High = quantizeFloatFormat(70_000, 'bf16');
+    expect(fp16High.status).toBe('overflow');
+    expect(fp16High.quantized).toBe(Infinity);
+    expect(bf16High.status).toBe('normal');
+    expect(bf16High.quantized).toBe(70_144);
+
+    // 500 超过 FP8 E4M3 最大值 448 → 无无穷大直接 NaN；E5M2 正常表示
+    const e4m3Over = quantizeFloatFormat(500, 'fp8-e4m3');
+    const e5m2Ok = quantizeFloatFormat(500, 'fp8-e5m2');
+    expect(e4m3Over.status).toBe('overflow');
+    expect(Number.isNaN(e4m3Over.quantized)).toBe(true);
+    expect(e5m2Ok.status).toBe('normal');
+
+    // 1e-6 在 FP8 E4M3 下溢归零，在 FP16 落入次正规区间，在 BF16 仍为正规数
+    expect(quantizeFloatFormat(1e-6, 'fp8-e4m3').status).toBe('underflow');
+    expect(quantizeFloatFormat(1e-6, 'fp16').status).toBe('subnormal');
+    expect(quantizeFloatFormat(1e-6, 'bf16').status).toBe('normal');
+
+    // IEEE 754 边界校验：FP16 对 65,510 就近舍入到 65,504（不误判溢出），65,520 才溢出；FP32 正确检测上下溢
+    expect(quantizeFloatFormat(65_510, 'fp16').status).toBe('normal');
+    expect(quantizeFloatFormat(65_510, 'fp16').quantized).toBe(65_504);
+    expect(quantizeFloatFormat(65_520, 'fp16').status).toBe('overflow');
+    expect(quantizeFloatFormat(1e39, 'fp32').status).toBe('overflow');
+    expect(quantizeFloatFormat(1e-46, 'fp32').status).toBe('underflow');
+
+    // 吞噬轨迹：从 1.5 跑 50 步保持在 [1.0, 1.5] 均匀刻度区间（1/128 = 0.0078125）
+    const traj = simulateWeightSwamping(1.5, 0.002, 50);
+    expect(traj.bf16Stalled).toBe(true);
+    expect(traj.finalBf16).toBe(1.5);
+    expect(traj.finalFp32).toBeCloseTo(1.4, 3);
+    // 步长 0.005 > 0.00391 时，每步跳整格 1/128，50 步精确落于 1.5 - 50/128 = 1.109375
+    const over = simulateWeightSwamping(1.5, 0.005, 50);
+    expect(over.finalBf16).toBeCloseTo(1.5 - 50 / 128, 5);
+  });
+
+  it('5.6 16,384 卡集群按 Llama 3 实测故障率平均每 ~3.1 小时中断一次，快速自动恢复可保 >85% 有效时间', () => {
+    const auto = estimateClusterReliability({
+      numGpus: 16_384,
+      checkpointIntervalMin: 20,
+      recoveryTimeMin: 10,
+    });
+    expect(auto.expectedFaultsPerDay).toBeCloseTo(419 / 54, 2);
+    expect(auto.mtbfHours).toBeCloseTo(3.09, 1);
+    expect(auto.zeroFaultDayProb).toBeLessThan(0.001);
+    expect(auto.effectiveShare).toBeGreaterThan(0.85);
+
+    const manual = estimateClusterReliability({
+      numGpus: 16_384,
+      checkpointIntervalMin: 120,
+      recoveryTimeMin: 90,
+    });
+    expect(manual.effectiveShare).toBeLessThan(0.5);
+  });
+
+  it('5.7 WSD 学习率无缝续训、全局梯度裁剪零方向畸变与临界批次权衡精确', () => {
+    // 续训到 1.5 倍预算时：余弦在 1.0 处已跌到 0.1 谷底，WSD 仍在 1.0 高位巡航至 1.2 才退火
+    const ext = buildLrScheduleComparison(1.5, 0.2);
+    const atOne = ext.find((pt) => Math.abs(pt.progress - 1.0) < 0.02);
+    expect(atOne?.cosine).toBeCloseTo(0.1, 1);
+    expect(atOne?.wsd).toBeCloseTo(1.0, 2);
+
+    // [3, 4] 模长 5，阈值 c = 1.0：全局裁剪得 [0.6, 0.8]（模长 1.0，方向零偏转），逐分量截断得 [1, 1]（偏转 ~8.13°）
+    const clip = compareGradientClipping(3, 4, 1.0);
+    expect(clip.rawNorm).toBeCloseTo(5, 6);
+    expect(clip.globalClipped[0]).toBeCloseTo(0.6, 6);
+    expect(clip.globalClipped[1]).toBeCloseTo(0.8, 6);
+    expect(clip.elementClipped).toEqual([1, 1]);
+    expect(clip.elementAngleErrorDeg).toBeCloseTo(8.13, 1);
+
+    // 临界批次：B = B_crit 时步数与算力均为 2×；B = 8 B_crit 时步数仅缩到 1.125× 而算力飙到 9×
+    const atKnee = evaluateBatchNoiseTradeoff(8, 8);
+    expect(atKnee.stepRatio).toBeCloseTo(2, 6);
+    expect(atKnee.computeRatio).toBeCloseTo(2, 6);
+    expect(atKnee.regime).toBe('knee');
+
+    const huge = evaluateBatchNoiseTradeoff(64, 8);
+    expect(huge.stepRatio).toBeCloseTo(1.125, 4);
+    expect(huge.computeRatio).toBeCloseTo(9, 4);
+    expect(huge.regime).toBe('curvature');
+  });
+
+  it('5.8 上下文并行因果掩码：CP=4 顺序切分失衡 7 倍（0.5/1.5/2.5/3.5），Zig-Zag 精确 1.0× 均衡', () => {
+    const contig = evaluateContextParallelBalance(4, 'contiguous');
+    expect(contig.gpuLoads.map((g) => g.loadUnits)).toEqual([0.5, 1.5, 2.5, 3.5]);
+    expect(contig.imbalanceRatio).toBeCloseTo(7, 6);
+    expect(contig.idleWasteFraction).toBeCloseTo(1 - 2 / 3.5, 4);
+
+    const zigzag = evaluateContextParallelBalance(4, 'zigzag');
+    expect(zigzag.gpuLoads.map((g) => g.loadUnits)).toEqual([2, 2, 2, 2]);
+    expect(zigzag.imbalanceRatio).toBeCloseTo(1, 6);
+    expect(zigzag.idleWasteFraction).toBeCloseTo(0, 6);
+
+    // CP=8 时顺序切分最慢卡是最快卡的 15 倍，Zig-Zag 依然严格 1.0×
+    expect(evaluateContextParallelBalance(8, 'contiguous').imbalanceRatio).toBeCloseTo(15, 6);
+    expect(evaluateContextParallelBalance(8, 'zigzag').imbalanceRatio).toBeCloseTo(1, 6);
   });
 });

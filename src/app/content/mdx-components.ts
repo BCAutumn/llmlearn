@@ -63,6 +63,11 @@ import ComputeBudgetCalc from '../../domains/lab/features/compute-budget-calc/Co
 import TrainingMemoryBreakdown from '../../domains/lab/features/training-memory-breakdown/TrainingMemoryBreakdown.astro';
 import ParallelismExplorer from '../../domains/lab/features/parallelism-explorer/ParallelismExplorer.astro';
 import PipelineBubbleSim from '../../domains/lab/features/pipeline-bubble-sim/PipelineBubbleSim.astro';
+import FloatPrecisionLab from '../../domains/lab/features/float-precision-lab/FloatPrecisionLab.astro';
+import ClusterFaultSim from '../../domains/lab/features/cluster-fault-sim/ClusterFaultSim.astro';
+import LrScheduleAndClipLab from '../../domains/lab/features/lr-schedule-and-clip/LrScheduleAndClipLab.astro';
+import BatchNoiseTradeoff from '../../domains/lab/features/batch-noise-tradeoff/BatchNoiseTradeoff.astro';
+import ContextParallelLab from '../../domains/lab/features/context-parallel-lab/ContextParallelLab.astro';
 import QkvScores from '../../domains/lab/features/qkv-scores/QkvScores.astro';
 import ReluFolds from '../../domains/lab/features/relu-folds/ReluFolds.astro';
 import RnnVsTransformer from '../../domains/lab/features/rnn-vs-transformer/RnnVsTransformer.astro';
@@ -147,4 +152,9 @@ export const mdxComponents = {
   TrainingMemoryBreakdown,
   ParallelismExplorer,
   PipelineBubbleSim,
+  FloatPrecisionLab,
+  ClusterFaultSim,
+  LrScheduleAndClipLab,
+  BatchNoiseTradeoff,
+  ContextParallelLab,
 };

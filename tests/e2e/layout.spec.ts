@@ -42,6 +42,9 @@ const PAGES = [
   '/learn/05-pretraining/compute-and-flops/',
   '/learn/05-pretraining/training-memory-wall/',
   '/learn/05-pretraining/distributed-training/',
+  '/learn/05-pretraining/mixed-precision-and-stability/',
+  '/learn/05-pretraining/optimization-and-midtraining/',
+  '/learn/05-pretraining/long-context-and-summary/',
 ];
 
 // 360px 是最常见的安卓手机宽度，390px 是常见的 iPhone 宽度

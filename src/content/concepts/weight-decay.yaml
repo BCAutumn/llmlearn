@@ -1,0 +1,19 @@
+name: 权重衰减与 AdamW
+en: decoupled weight decay / AdamW
+aliases: [权重衰减, AdamW, 解耦权重衰减]
+summary: 每一步更新时按固定比例温和收缩所有参数，防止权重无限膨胀；AdamW 将权重衰减与梯度自适应缩放解耦，是当今大模型预训练的默认优化器。
+body: |
+  在朴素[[gradient-descent]]里，在损失函数后加 L2 正则项 $\frac{\lambda}{2}\|w\|^2$，与每步让权重乘以 $(1 - \eta \lambda)$ 完全等价。但在 [[adam|Adam]] 这类自适应优化器里，若把 $\lambda w$ 混进梯度，衰减项会被除以历史梯度均方根 $\sqrt{\hat{v}_t}$，导致历史梯度大的参数几乎不衰减、历史梯度小的参数反而被过度收缩。
+
+  Loshchilov 与 Hutter（2019）提出的 **AdamW** 将衰减项从梯度除法中彻底解耦：
+
+  $$w_{t+1} = (1 - \eta_t \lambda)\, w_t - \eta_t \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \varepsilon}$$
+
+  无论各参数的梯度尺度相差多大，权重衰减都以相同比例作用于全部权重（现代大模型常设 $\lambda = 0.1$，且不对偏置与归一化缩放参数施加衰减）。
+prerequisites: [adam, gradient-descent, parameter]
+related: [gradient-clipping, wsd-schedule, optimizer-states]
+introducedIn: 05-pretraining/optimization-and-midtraining
+sources:
+  - title: Decoupled Weight Decay Regularization（Loshchilov & Hutter，2019）
+    url: https://arxiv.org/abs/1711.05101
+    locator: §2–§3 证明 L2 正则与解耦权重衰减在 Adam 中的不等价性

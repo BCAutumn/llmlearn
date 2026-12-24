@@ -1,0 +1,58 @@
+.lab-cfs {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.lab-cfs__controls {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.lab-cfs__sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-2) var(--space-4);
+}
+
+.lab-cfs__kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+  gap: var(--space-2);
+}
+
+.lab-cfs__kpi {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-m);
+  background: var(--color-bg);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-cfs__kpi-label {
+  font-size: 11px;
+  color: var(--color-ink-3);
+}
+
+.lab-cfs__kpi-val {
+  font-size: var(--text-sm);
+  font-family: var(--font-mono);
+  font-weight: 650;
+  color: var(--color-ink);
+}
+
+.lab-cfs__bars {
+  --ds-bars-value-min: 5em;
+}
+
+.lab-cfs__readout {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-cfs__readout b {
+  font-weight: 650;
+}

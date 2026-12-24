@@ -1,0 +1,19 @@
+name: QK 归一化与 z-loss
+en: QK-Norm & z-loss
+aliases: [QK-Norm, z-loss, 注意力分数稳定性]
+summary: 抑制大模型训练中两类典型数值发散的轻量化防线：QK-Norm 在算点积前归一化查询和键防止注意力分数爆炸，z-loss 约束输出 softmax 分母防止词表分数漂移。
+body: |
+  大规模 Transformer 训练中，有两处 [[softmax]] 最容易因为输入数值失控而引爆[[loss-spike]]（Wortsman 等，2023）：
+
+  - **QK-Norm**：在计算[[scaled-dot-product-attention]]的 $Q K^\top / \sqrt{d_k}$ 之前，先对查询向量 $Q$ 和键向量 $K$ 分别做一次层归一化或 [[rms-norm]]（Dehghani 等，2023）。这直接给点积打分套上了“紧箍咒”，防止注意力分数无限膨胀把 softmax 压成梯度消失的 0/1 尖峰。
+  - **z-loss**：因为 softmax 满足平移不变性（给全部词表 logits 同加一个常数概率不变），输出层分数可能随训练越漂越大。在交叉熵损失外加入微小惩罚 $10^{-4} \cdot (\log Z)^2$（其中 $Z = \sum_j e^{z_j}$ 为 softmax 归一化分母），可将 $\log Z$ 温和地锚定在 0 附近（Chowdhery 等，2022 §5.1）。
+prerequisites: [scaled-dot-product-attention, softmax, rms-norm]
+related: [loss-spike, mixed-precision, pre-ln]
+introducedIn: 05-pretraining/mixed-precision-and-stability
+sources:
+  - title: 'Scaling Vision Transformers to 22 Billion Parameters（Dehghani 等，2023）'
+    url: https://arxiv.org/abs/2302.05442
+    locator: §2.1 QK-LayerNorm 抑制注意力分数增长
+  - title: Small-scale proxies for large-scale Transformer training instabilities（Wortsman 等，2023）
+    url: https://arxiv.org/abs/2309.14322
+    locator: §3 QK-Norm 与 z-loss 对稳定高学习率训练的验证

@@ -1,0 +1,421 @@
+import { useId, useState } from 'react';
+import { Slider } from '../../../../design-system/controls/Slider';
+import { ToggleGroup } from '../../../../design-system/controls/ToggleGroup';
+import { LinePlot } from '../../../../design-system/viz/LinePlot';
+import {
+  buildSchedulePlot,
+  evaluateClip,
+  GRADIENT_PRESETS,
+  HORIZON_CHOICES,
+  isOptLabTab,
+  OPT_LAB_TABS,
+  type OptLabTab,
+} from './functions/lr-schedule-and-clip';
+import './LrScheduleAndClipLabExplorer.css';
+
+const SVG_W = 300;
+const SVG_H = 260;
+const PAD_L = 34;
+const PAD_B = 28;
+const PAD_T = 16;
+const PAD_R = 16;
+const MAX_COORD = 5.2;
+
+function toSvgX(x: number): number {
+  return PAD_L + (x / MAX_COORD) * (SVG_W - PAD_L - PAD_R);
+}
+
+function toSvgY(y: number): number {
+  return SVG_H - PAD_B - (y / MAX_COORD) * (SVG_H - PAD_T - PAD_B);
+}
+
+/** 5.7 学习率调度（余弦 vs. WSD）与 2D 梯度裁剪几何对比交互实验。 */
+export function LrScheduleAndClipLabExplorer() {
+  const [tab, setTab] = useState<OptLabTab>('schedule');
+  const [horizonKey, setHorizonKey] = useState<string>('1.5');
+  const [wsdDecayPct, setWsdDecayPct] = useState<number>(15);
+
+  const [presetKey, setPresetKey] = useState<string>('3-4');
+  const [gx, setGx] = useState<number>(3.0);
+  const [gy, setGy] = useState<number>(4.0);
+  const [threshold, setThreshold] = useState<number>(1.0);
+  const arrowBase = useId();
+
+  const horizon = horizonKey === '1.5' ? 1.5 : 1.0;
+  const schedulePts = buildSchedulePlot(horizon, wsdDecayPct);
+  const wsdSeries = schedulePts.map((pt) => ({ x: pt.progress * 100, y: pt.wsd }));
+  const cosSeries = schedulePts.map((pt) => ({ x: pt.progress * 100, y: pt.cosine }));
+  const decayStartPct = Math.round(horizon * (100 - wsdDecayPct));
+  const ptAt100 = schedulePts.reduce((best, pt) =>
+    Math.abs(pt.progress - 1.0) < Math.abs(best.progress - 1.0) ? pt : best,
+  );
+
+  const clip = evaluateClip(gx, gy, threshold);
+  const ox = toSvgX(0);
+  const oy = toSvgY(0);
+  const radiusX = toSvgX(clip.threshold) - ox;
+  const radiusY = oy - toSvgY(clip.threshold);
+
+  const applyPreset = (key: string) => {
+    const found = GRADIENT_PRESETS.find((p) => p.key === key);
+    if (!found) return;
+    setPresetKey(found.key);
+    setGx(found.gx);
+    setGy(found.gy);
+    setThreshold(found.threshold);
+  };
+
+  return (
+    <div className="lab-lrc">
+      <ToggleGroup
+        aria-label="切换优化调度实验视图"
+        options={OPT_LAB_TABS}
+        value={tab}
+        onChange={(key) => {
+          if (isOptLabTab(key)) setTab(key);
+        }}
+      />
+
+      {tab === 'schedule' ? (
+        <>
+          <div className="lab-lrc__controls">
+            <ToggleGroup
+              aria-label="选择训练预算是否临时追加"
+              options={HORIZON_CHOICES}
+              value={horizonKey}
+              onChange={setHorizonKey}
+            />
+            <Slider
+              label="WSD 退火占比"
+              labelWidth="7.4em"
+              min={10}
+              max={30}
+              step={5}
+              value={wsdDecayPct}
+              valueText={`最后 ${wsdDecayPct}%`}
+              onChange={setWsdDecayPct}
+            />
+          </div>
+
+          <div className="lab-lrc__kpis" aria-live="polite">
+            <div className="lab-lrc__kpi">
+              <span className="lab-lrc__kpi-label">当前总训练进度</span>
+              <b className="lab-lrc__kpi-val">{Math.round(horizon * 100)}%（原计划 = 100%）</b>
+            </div>
+            <div className="lab-lrc__kpi">
+              <span className="lab-lrc__kpi-label">WSD 恒定巡航区间</span>
+              <b className="lab-lrc__kpi-val">5% – {decayStartPct}%</b>
+            </div>
+            <div className="lab-lrc__kpi">
+              <span className="lab-lrc__kpi-label">100% 处余弦 vs. WSD</span>
+              <b className="lab-lrc__kpi-val">
+                {ptAt100.cosine.toFixed(2)} η_max vs. {ptAt100.wsd.toFixed(2)} η_max
+              </b>
+            </div>
+          </div>
+
+          <LinePlot
+            aria-label="WSD 学习率调度与固定周期余弦衰减曲线对比"
+            height={220}
+            marginLeft={48}
+            x={{
+              domain: [0, horizon * 100],
+              ticks: horizon > 1 ? [0, 50, 100, 150] : [0, 25, 50, 75, 100],
+              format: (v) => `${v}%`,
+              label: '训练进度（相对原计划）',
+            }}
+            y={{
+              domain: [0, 1.12],
+              ticks: [0, 0.5, 1.0],
+              format: (v) => `${v.toFixed(1)}×`,
+              label: '相对峰值学习率',
+            }}
+            series={[
+              {
+                key: 'wsd',
+                variant: 'main',
+                points: wsdSeries,
+                label: {
+                  text: 'WSD（可分叉退火）',
+                  at: wsdSeries[45] ?? { x: 45, y: 1.0 },
+                  placement: 'above',
+                },
+              },
+              {
+                key: 'cosine',
+                variant: 'reference',
+                points: cosSeries,
+                label: {
+                  text: '余弦（锁死 100%）',
+                  at: cosSeries[55] ?? { x: 55, y: 0.5 },
+                  placement: 'below',
+                },
+              },
+            ]}
+          />
+
+          <p className="lab-lrc__readout" aria-live="polite">
+            {horizon > 1 ? (
+              <>
+                临时决定多喂 50% 词元时，按原计划 100% 锁定的<b>余弦调度</b>早在 100% 处就跌至谷底
+                0.10×，很难继续高效吸收新知识；而 <b>WSD 调度</b>主干一直维持 1.0×
+                高位巡航，只需把退火窗口顺延到最后的 <b>{wsdDecayPct}%</b>（{decayStartPct}%–150%
+                ），即可无缝续训并同时切入高密度数学/代码数据进行中期退火。
+              </>
+            ) : (
+              <>
+                当训练预算提前完全确定（100% 结束）时，余弦衰减平滑下降，而 WSD 在 5%–
+                {decayStartPct}% 保持高位巡航，仅在最后 <b>{wsdDecayPct}%</b> 快速退火降落——Hägele
+                等（2024）证明两者在相同预算下最终验证损失几乎持平，但 WSD
+                省去了重跑不同步数的巨大成本。
+              </>
+            )}
+          </p>
+        </>
+      ) : (
+        <>
+          <div className="lab-lrc__controls">
+            <ToggleGroup
+              aria-label="选择典型异常梯度"
+              options={GRADIENT_PRESETS.map((p) => ({ key: p.key, label: p.label }))}
+              value={presetKey}
+              onChange={applyPreset}
+            />
+            <div className="lab-lrc__sliders">
+              <Slider
+                label="梯度分量 gₓ"
+                labelWidth="6.4em"
+                min={0.2}
+                max={4.8}
+                step={0.2}
+                value={gx}
+                valueText={gx.toFixed(1)}
+                onChange={(v) => {
+                  setGx(v);
+                  setPresetKey('');
+                }}
+              />
+              <Slider
+                label="梯度分量 gᵧ"
+                labelWidth="6.4em"
+                min={0.2}
+                max={4.8}
+                step={0.2}
+                value={gy}
+                valueText={gy.toFixed(1)}
+                onChange={(v) => {
+                  setGy(v);
+                  setPresetKey('');
+                }}
+              />
+              <Slider
+                label="裁剪阈值 c"
+                labelWidth="6.4em"
+                min={0.5}
+                max={2.0}
+                step={0.5}
+                value={threshold}
+                valueText={threshold.toFixed(1)}
+                onChange={(v) => {
+                  setThreshold(v);
+                  setPresetKey('');
+                }}
+              />
+            </div>
+          </div>
+
+          <div className="lab-lrc__clip-stage">
+            <svg
+              className="lab-lrc__svg"
+              viewBox={`0 0 ${SVG_W} ${SVG_H}`}
+              role="img"
+              aria-label={`原始梯度 [${gx.toFixed(1)}, ${gy.toFixed(1)}]：全局范数裁剪方向零偏转，逐分量截断偏转 ${clip.elementAngleErrorDeg.toFixed(1)} 度`}
+            >
+              <defs>
+                <marker
+                  id={`${arrowBase}-raw`}
+                  markerWidth="6"
+                  markerHeight="6"
+                  refX="5"
+                  refY="3"
+                  orient="auto"
+                >
+                  <path d="M0,0 L6,3 L0,6 Z" fill="var(--color-ink-3)" />
+                </marker>
+                <marker
+                  id={`${arrowBase}-global`}
+                  markerWidth="6"
+                  markerHeight="6"
+                  refX="5"
+                  refY="3"
+                  orient="auto"
+                >
+                  <path d="M0,0 L6,3 L0,6 Z" fill="var(--ink-v)" />
+                </marker>
+                <marker
+                  id={`${arrowBase}-elem`}
+                  markerWidth="6"
+                  markerHeight="6"
+                  refX="5"
+                  refY="3"
+                  orient="auto"
+                >
+                  <path d="M0,0 L6,3 L0,6 Z" fill="var(--ink-q)" />
+                </marker>
+              </defs>
+
+              {/* 坐标轴 */}
+              <line x1={ox} y1={oy} x2={toSvgX(MAX_COORD)} y2={oy} className="lab-lrc__axis" />
+              <line x1={ox} y1={oy} x2={ox} y2={toSvgY(MAX_COORD)} className="lab-lrc__axis" />
+              {[1, 2, 3, 4, 5].map((tick) => (
+                <g key={`t-${tick}`}>
+                  <text
+                    x={toSvgX(tick)}
+                    y={oy + 14}
+                    textAnchor="middle"
+                    className="lab-lrc__axis-text"
+                  >
+                    {tick}
+                  </text>
+                  <text
+                    x={ox - 8}
+                    y={toSvgY(tick) + 3}
+                    textAnchor="end"
+                    className="lab-lrc__axis-text"
+                  >
+                    {tick}
+                  </text>
+                </g>
+              ))}
+
+              {/* 逐分量截断正方形边界与全局 L2 裁剪圆弧边界 */}
+              <rect
+                x={ox}
+                y={toSvgY(clip.threshold)}
+                width={radiusX}
+                height={radiusY}
+                fill="none"
+                stroke="var(--ink-q)"
+                strokeDasharray="3 3"
+                strokeWidth={1.2}
+              />
+              <path
+                d={`M ${ox + radiusX} ${oy} A ${radiusX} ${radiusY} 0 0 0 ${ox} ${oy - radiusY}`}
+                fill="color-mix(in srgb, var(--ink-v) 10%, transparent)"
+                stroke="var(--ink-v)"
+                strokeWidth={1.4}
+              />
+
+              {/* 原始梯度 */}
+              <line
+                x1={ox}
+                y1={oy}
+                x2={toSvgX(clip.raw[0])}
+                y2={toSvgY(clip.raw[1])}
+                stroke="var(--color-ink-3)"
+                strokeDasharray="4 3"
+                strokeWidth={1.6}
+                markerEnd={`url(#${arrowBase}-raw)`}
+              />
+              <text
+                x={Math.min(SVG_W - 26, toSvgX(clip.raw[0]) + 6)}
+                y={Math.max(18, toSvgY(clip.raw[1]) - 4)}
+                className="lab-lrc__vec-label"
+                fill="var(--color-ink-2)"
+              >
+                原梯度 g
+              </text>
+
+              {/* 逐分量截断向量 */}
+              <line
+                x1={ox}
+                y1={oy}
+                x2={toSvgX(clip.elementClipped[0])}
+                y2={toSvgY(clip.elementClipped[1])}
+                stroke="var(--ink-q)"
+                strokeWidth={2.2}
+                markerEnd={`url(#${arrowBase}-elem)`}
+              />
+
+              {/* 全局 L2 范数裁剪向量 */}
+              <line
+                x1={ox}
+                y1={oy}
+                x2={toSvgX(clip.globalClipped[0])}
+                y2={toSvgY(clip.globalClipped[1])}
+                stroke="var(--ink-v)"
+                strokeWidth={2.6}
+                markerEnd={`url(#${arrowBase}-global)`}
+              />
+            </svg>
+
+            <div className="lab-lrc__kpis" aria-live="polite">
+              <div className="lab-lrc__kpi">
+                <span className="lab-lrc__kpi-label">原梯度模长 ‖g‖₂</span>
+                <b className="lab-lrc__kpi-val">
+                  {clip.rawNorm.toFixed(2)}（{clip.triggered ? '触发裁剪' : '未超阈值'}）
+                </b>
+              </div>
+              <div className="lab-lrc__kpi">
+                <span className="lab-lrc__kpi-label">全局 L2 裁剪（保向）</span>
+                <b className="lab-lrc__kpi-val">
+                  [{clip.globalClipped[0].toFixed(2)}, {clip.globalClipped[1].toFixed(2)}] · 偏转
+                  0.0°
+                </b>
+              </div>
+              <div className="lab-lrc__kpi">
+                <span className="lab-lrc__kpi-label">逐分量硬截断</span>
+                <b className="lab-lrc__kpi-val">
+                  [{clip.elementClipped[0].toFixed(2)}, {clip.elementClipped[1].toFixed(2)}] · 偏转{' '}
+                  {clip.elementAngleErrorDeg.toFixed(1)}°
+                </b>
+              </div>
+            </div>
+          </div>
+
+          <div className="lab-lrc__legend">
+            <span className="lab-lrc__legend-item">
+              <span className="lab-lrc__swatch lab-lrc__swatch--global" aria-hidden="true" />
+              全局 L2 范数裁剪（停在半径 c 圆弧上，方向精确一致）
+            </span>
+            <span className="lab-lrc__legend-item">
+              <span className="lab-lrc__swatch lab-lrc__swatch--elem" aria-hidden="true" />
+              逐分量截断（撞上正方形边框，向 45° 偏转）
+            </span>
+            <span className="lab-lrc__legend-item">
+              <span className="lab-lrc__swatch lab-lrc__swatch--raw" aria-hidden="true" />
+              原始梯度向量 g
+            </span>
+          </div>
+
+          <p className="lab-lrc__readout" aria-live="polite">
+            {clip.triggered ? (
+              <>
+                原梯度{' '}
+                <b>
+                  [{gx.toFixed(1)}, {gy.toFixed(1)}]
+                </b>{' '}
+                的模长达 <b>{clip.rawNorm.toFixed(2)}</b>
+                ，超过阈值 {clip.threshold.toFixed(1)}。全局范数裁剪将整个向量同乘{' '}
+                {(clip.threshold / clip.rawNorm).toFixed(2)}，得到{' '}
+                <b>
+                  [{clip.globalClipped[0].toFixed(2)}, {clip.globalClipped[1].toFixed(2)}]
+                </b>
+                ，步长受控且<b>方向偏转严格为 0°</b>
+                ；而逐分量截断把坐标硬掐在正方形内，导致下降方向偏斜了{' '}
+                <b>{clip.elementAngleErrorDeg.toFixed(1)}°</b>。
+              </>
+            ) : (
+              <>
+                当前原梯度模长 <b>{clip.rawNorm.toFixed(2)}</b> 未超过阈值{' '}
+                {clip.threshold.toFixed(1)}
+                ，全局梯度裁剪完全不介入，让正常训练按原步长推进。试着切到“偏斜尖峰 [1,
+                4]”观察两种裁剪的方向差异。
+              </>
+            )}
+          </p>
+        </>
+      )}
+    </div>
+  );
+}

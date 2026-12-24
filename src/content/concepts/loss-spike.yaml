@@ -1,0 +1,18 @@
+name: 损失尖峰
+en: loss spike
+aliases: [训练尖峰, 损失飙升]
+summary: 大模型预训练原本平稳下降的损失曲线在极短步数内突然剧烈向上蹿升的现象，严重时可导致梯度发散或整次训练崩溃。
+body: |
+  规模扩大到数百亿乃至数千亿参数后，即便配置了前置归一化和梯度裁剪，预训练仍可能中途遭遇[[loss-function|损失]]突然飙升。例如 PaLM 540B 在训练过程中出现了约 20 次损失尖峰，而同系列的 8B 和 62B 模型一次也没有遇到（Chowdhery 等，2022 §5.1）。
+
+  诱因往往是多重因素叠加：特定批次数据与模型当前权重状态的罕见共振、注意力点积无节制增长导致 [[softmax]] 饱和、词表输出 logits 整体漂移，或万卡集群中的隐性硬件数值错误。常见应对既包含事后止损（回滚到尖峰前约 100 步的检查点并跳过异常窗口内的批次），也包含事前架构防护（如 [[qk-norm]] 与 z-loss）。
+prerequisites: [loss-function, gradient-descent, softmax]
+related: [mixed-precision, qk-norm, pre-ln]
+introducedIn: 05-pretraining/mixed-precision-and-stability
+sources:
+  - title: 'PaLM: Scaling Language Modeling with Pathways（Chowdhery 等，2022）'
+    url: https://arxiv.org/abs/2204.02311
+    locator: §5.1 540B 模型约 20 次损失尖峰与回滚跳批策略
+  - title: Small-scale proxies for large-scale Transformer training instabilities（Wortsman 等，2023）
+    url: https://arxiv.org/abs/2309.14322
+    locator: §2–§3 小模型高学习率代理复现大模型不稳定现象

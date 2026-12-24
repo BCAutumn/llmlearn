@@ -1,0 +1,90 @@
+.lab-cpl {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.lab-cpl__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+
+.lab-cpl__kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+  gap: var(--space-2);
+}
+
+.lab-cpl__kpi {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-m);
+  background: var(--color-bg);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-cpl__kpi-label {
+  font-size: 11px;
+  color: var(--color-ink-3);
+}
+
+.lab-cpl__kpi-val {
+  font-size: var(--text-sm);
+  font-family: var(--font-mono);
+  font-weight: 650;
+  color: var(--color-ink);
+}
+
+.lab-cpl__stage {
+  display: grid;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  .lab-cpl__stage {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lab-cpl__svg {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-m);
+  background: var(--color-bg);
+}
+
+.lab-cpl__axis-lbl {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  fill: var(--color-ink-2);
+}
+
+.lab-cpl__cell-lbl {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 650;
+  fill: var(--color-ink);
+  pointer-events: none;
+}
+
+.lab-cpl__bars {
+  --ds-bars-value-min: 4.8em;
+}
+
+.lab-cpl__readout {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-cpl__readout b {
+  font-weight: 650;
+}

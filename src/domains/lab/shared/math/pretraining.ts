@@ -179,10 +179,10 @@ export const REAL_SCALING_MODELS = [
     key: 'llama3-70b',
     label: 'Llama 3 70B',
     year: 2024,
-    paramsB: 70.6,
+    paramsB: 70.55,
     tokensB: 15_000,
     regime: 'overtrained',
-    source: 'Llama Team（2024）：超 15T 词元，D/N ≈ 212（显著过训练以换取推理效率）',
+    source: 'Llama Team（2024）：超 15T 词元，D/N ≈ 213（显著过训练以换取推理效率）',
   },
   {
     key: 'llama3-8b',
@@ -509,7 +509,10 @@ export interface PipelineScheduleResult {
   readonly stages: number;
   readonly microBatches: number;
   readonly virtualChunks: number;
+  /** 离散模拟格数（以单虚拟块前向耗时为 1 格）。 */
   readonly makespan: number;
+  /** 换算回统一物理单位“单物理阶段前向耗时 t_f”的总耗时（makespan / v），用于跨模式公平比较。 */
+  readonly makespanPhysicalTf: number;
   readonly usefulPerGpu: number;
   /** 实际模拟出的气泡占比（空闲时间 / 总耗时）。 */
   readonly bubbleFraction: number;
@@ -764,10 +767,532 @@ export function simulatePipelineSchedule(
     microBatches: m,
     virtualChunks: v,
     makespan,
+    makespanPhysicalTf: makespan / v,
     usefulPerGpu,
     bubbleFraction,
     formulaBubbleFraction,
     peakStoredMicroBatches: peakChunks / v,
     blocks,
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/* 5.6 混合精度浮点数、权重更新吞噬与万卡集群可靠性估算                          */
+/* -------------------------------------------------------------------------- */
+
+export type FloatFormatKey = 'fp32' | 'bf16' | 'fp16' | 'fp8-e4m3' | 'fp8-e5m2';
+
+export interface FloatFormatSpec {
+  readonly key: FloatFormatKey;
+  readonly label: string;
+  readonly bits: number;
+  readonly signBits: 1;
+  readonly expBits: number;
+  readonly mantBits: number;
+  readonly bias: number;
+  readonly maxFinite: number;
+  readonly minNormal: number;
+  readonly minSubnormal: number;
+  /** FP8 E4M3 不设无穷大，仅把全 1 编码留作 NaN（Micikevicius 等，2022）。 */
+  readonly hasInfinity: boolean;
+}
+
+export const FLOAT_FORMATS: Record<FloatFormatKey, FloatFormatSpec> = {
+  fp32: {
+    key: 'fp32',
+    label: 'FP32（单精度）',
+    bits: 32,
+    signBits: 1,
+    expBits: 8,
+    mantBits: 23,
+    bias: 127,
+    maxFinite: (2 - Math.pow(2, -23)) * Math.pow(2, 127),
+    minNormal: Math.pow(2, -126),
+    minSubnormal: Math.pow(2, -149),
+    hasInfinity: true,
+  },
+  bf16: {
+    key: 'bf16',
+    label: 'BF16（脑浮点）',
+    bits: 16,
+    signBits: 1,
+    expBits: 8,
+    mantBits: 7,
+    bias: 127,
+    maxFinite: (2 - Math.pow(2, -7)) * Math.pow(2, 127),
+    minNormal: Math.pow(2, -126),
+    minSubnormal: Math.pow(2, -133),
+    hasInfinity: true,
+  },
+  fp16: {
+    key: 'fp16',
+    label: 'FP16（IEEE 半精度）',
+    bits: 16,
+    signBits: 1,
+    expBits: 5,
+    mantBits: 10,
+    bias: 15,
+    maxFinite: 65_504,
+    minNormal: Math.pow(2, -14),
+    minSubnormal: Math.pow(2, -24),
+    hasInfinity: true,
+  },
+  'fp8-e4m3': {
+    key: 'fp8-e4m3',
+    label: 'FP8（E4M3）',
+    bits: 8,
+    signBits: 1,
+    expBits: 4,
+    mantBits: 3,
+    bias: 7,
+    maxFinite: 448,
+    minNormal: Math.pow(2, -6),
+    minSubnormal: Math.pow(2, -9),
+    hasInfinity: false,
+  },
+  'fp8-e5m2': {
+    key: 'fp8-e5m2',
+    label: 'FP8（E5M2）',
+    bits: 8,
+    signBits: 1,
+    expBits: 5,
+    mantBits: 2,
+    bias: 15,
+    maxFinite: 57_344,
+    minNormal: Math.pow(2, -14),
+    minSubnormal: Math.pow(2, -16),
+    hasInfinity: true,
+  },
+};
+
+export type FloatStatus = 'normal' | 'subnormal' | 'underflow' | 'overflow';
+
+export interface FloatQuantizeResult {
+  readonly format: FloatFormatSpec;
+  readonly quantized: number;
+  readonly status: FloatStatus;
+  readonly relError: number;
+  /** 当前量级下相邻两个可表示浮点数的刻度间距（ULP）。 */
+  readonly ulp: number;
+}
+
+function roundToNearestEven(x: number): number {
+  const floor = Math.floor(x);
+  const diff = x - floor;
+  if (diff < 0.5) return floor;
+  if (diff > 0.5) return floor + 1;
+  return floor % 2 === 0 ? floor : floor + 1;
+}
+
+/** 将实数量化到指定浮点格式（支持正规数、次正规数、下溢归零与上溢 Inf/NaN）。 */
+export function quantizeFloatFormat(value: number, key: FloatFormatKey): FloatQuantizeResult {
+  const fmt = FLOAT_FORMATS[key];
+  if (value === 0) {
+    return { format: fmt, quantized: 0, status: 'normal', relError: 0, ulp: fmt.minSubnormal };
+  }
+  const sign = value < 0 ? -1 : 1;
+  const abs = Math.abs(value);
+
+  if (key === 'fp32') {
+    const q = Math.fround(value);
+    if (!Number.isFinite(q)) {
+      return { format: fmt, quantized: q, status: 'overflow', relError: Infinity, ulp: Infinity };
+    }
+    if (q === 0) {
+      return { format: fmt, quantized: 0, status: 'underflow', relError: 1, ulp: fmt.minSubnormal };
+    }
+    const exp = Math.floor(Math.log2(Math.abs(q)));
+    const ulp = Math.max(fmt.minSubnormal, Math.pow(2, exp - fmt.mantBits));
+    return {
+      format: fmt,
+      quantized: q,
+      status: Math.abs(q) < fmt.minNormal ? 'subnormal' : 'normal',
+      relError: Math.abs(q - value) / abs,
+      ulp,
+    };
+  }
+
+  // 远超最大有限值时直接判溢出（保留 maxFinite 附近半格以内交给就近舍入到偶数处理，符合 IEEE 754）
+  if (abs > fmt.maxFinite * 2) {
+    const q = fmt.hasInfinity ? sign * Infinity : Number.NaN;
+    return { format: fmt, quantized: q, status: 'overflow', relError: Infinity, ulp: Infinity };
+  }
+
+  // 次正规数与下溢区间
+  if (abs < fmt.minNormal) {
+    const scaled = abs / fmt.minSubnormal;
+    const rounded = roundToNearestEven(scaled);
+    if (rounded === 0) {
+      return {
+        format: fmt,
+        quantized: 0,
+        status: 'underflow',
+        relError: 1,
+        ulp: fmt.minSubnormal,
+      };
+    }
+    const qAbs = rounded * fmt.minSubnormal;
+    const status: FloatStatus = qAbs >= fmt.minNormal ? 'normal' : 'subnormal';
+    const q = sign * qAbs;
+    return {
+      format: fmt,
+      quantized: q,
+      status,
+      relError: Math.abs(q - value) / abs,
+      ulp: fmt.minSubnormal,
+    };
+  }
+
+  // 正规数：按该指数段内的 2^mantBits 个刻度就近舍入到偶数
+  const exp = Math.floor(Math.log2(abs));
+  const step = Math.pow(2, exp - fmt.mantBits);
+  const qAbs = roundToNearestEven(abs / step) * step;
+  if (qAbs > fmt.maxFinite) {
+    const q = fmt.hasInfinity ? sign * Infinity : Number.NaN;
+    return { format: fmt, quantized: q, status: 'overflow', relError: Infinity, ulp: step };
+  }
+  const q = sign * qAbs;
+  return {
+    format: fmt,
+    quantized: q,
+    status: 'normal',
+    relError: Math.abs(q - value) / abs,
+    ulp: step,
+  };
+}
+
+export interface WeightSwampingTrajectory {
+  readonly steps: readonly number[];
+  readonly fp32Master: readonly number[];
+  readonly pureBf16: readonly number[];
+  readonly finalFp32: number;
+  readonly finalBf16: number;
+  readonly bf16Stalled: boolean;
+}
+
+/**
+ * 模拟连续 numSteps 步微小权重更新（每步减去 delta）：
+ * 对比“FP32 主权重累加再转 BF16”与“纯 BF16 直接减”是否因步长小于半个刻度而彻底停滞（吞噬效应）。
+ */
+export function simulateWeightSwamping(
+  initialWeight: number,
+  stepDelta: number,
+  numSteps: number,
+): WeightSwampingTrajectory {
+  const n = Math.max(1, Math.min(300, Math.round(numSteps)));
+  const steps: number[] = [0];
+  const fp32Master: number[] = [initialWeight];
+  const pureBf16: number[] = [quantizeFloatFormat(initialWeight, 'bf16').quantized];
+
+  let wMaster = Math.fround(initialWeight);
+  let wBf16 = pureBf16[0] ?? initialWeight;
+
+  for (let i = 1; i <= n; i++) {
+    wMaster = Math.fround(wMaster - Math.fround(stepDelta));
+    wBf16 = quantizeFloatFormat(wBf16 - stepDelta, 'bf16').quantized;
+    steps.push(i);
+    fp32Master.push(wMaster);
+    pureBf16.push(wBf16);
+  }
+
+  return {
+    steps,
+    fp32Master,
+    pureBf16,
+    finalFp32: wMaster,
+    finalBf16: wBf16,
+    bf16Stalled: Math.abs(wBf16 - (pureBf16[0] ?? initialWeight)) < 1e-9,
+  };
+}
+
+/**
+ * Llama 3 405B 54 天实测快照（Llama Team，2024 §3.3.4 表 5）：
+ * 16,384 张 H100 上 54 天共发生 419 次意外中断 → 单卡日故障率 λ₁ ≈ 419 / (54 × 16384)。
+ */
+export const LLAMA3_PER_GPU_DAILY_FAILURE_RATE = 419 / (54 * 16_384);
+
+export interface ClusterReliabilityInput {
+  readonly numGpus: number;
+  /** 检查点保存间隔（分钟）。 */
+  readonly checkpointIntervalMin: number;
+  /** 单次故障检测、替换节点并从检查点恢复的停机耗时（分钟）。 */
+  readonly recoveryTimeMin: number;
+  /** 单卡日均意外故障率（默认对齐 Llama 3 54 天实测口径）。 */
+  readonly perGpuDailyRate?: number;
+}
+
+export interface ClusterReliabilityResult {
+  readonly expectedFaultsPerDay: number;
+  /** 集群平均无故障间隔（小时）。 */
+  readonly mtbfHours: number;
+  /** 全集群连续 24 小时零故障的概率（泊松指数模型 exp(-λ_total)）。 */
+  readonly zeroFaultDayProb: number;
+  /** 每次崩溃平均浪费的回滚重算时间（约半个检查点间隔，分钟）。 */
+  readonly avgRollbackMin: number;
+  /** 有效推进训练时间占比（Goodput，0–1）。 */
+  readonly effectiveShare: number;
+  /** 检查点回滚损耗占比（0–1）。 */
+  readonly rollbackShare: number;
+  /** 停机检测与重拉耗时占比（0–1）。 */
+  readonly downtimeShare: number;
+}
+
+/**
+ * 基于独立泊松故障模型（Young-Daly 经典思路）估算大规模同步集群的 MTBF 与有效训练时间占比。
+ * 设同步集群中任一 GPU 故障即触发整任务中断，则总故障率 λ_cluster = N_gpu · λ₁。
+ */
+export function estimateClusterReliability(
+  input: ClusterReliabilityInput,
+): ClusterReliabilityResult {
+  const gpus = Math.max(1, input.numGpus);
+  const lambda1 = input.perGpuDailyRate ?? LLAMA3_PER_GPU_DAILY_FAILURE_RATE;
+  const expectedFaultsPerDay = gpus * lambda1;
+  const mtbfHours = 24 / Math.max(1e-9, expectedFaultsPerDay);
+  const mtbfMin = mtbfHours * 60;
+  const zeroFaultDayProb = Math.exp(-expectedFaultsPerDay);
+
+  // 每次在 MTBF 内发生 1 次故障：平均回滚半个检查点间隔，并支付一次重拉停机时间
+  const avgRollbackMin = Math.min(mtbfMin, input.checkpointIntervalMin / 2);
+  const cycleMin = mtbfMin + input.recoveryTimeMin;
+  const effectiveMin = Math.max(0, mtbfMin - avgRollbackMin);
+
+  return {
+    expectedFaultsPerDay,
+    mtbfHours,
+    zeroFaultDayProb,
+    avgRollbackMin,
+    effectiveShare: effectiveMin / cycleMin,
+    rollbackShare: avgRollbackMin / cycleMin,
+    downtimeShare: input.recoveryTimeMin / cycleMin,
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/* 5.7 学习率调度（Cosine / WSD）、全局梯度裁剪与临界批次大小                    */
+/* -------------------------------------------------------------------------- */
+
+export interface LrSchedulePoint {
+  readonly progress: number;
+  readonly cosine: number;
+  readonly wsd: number;
+}
+
+/**
+ * 对比标准余弦衰减（锁死原始计划总步数 plannedTotal）与 WSD（Warmup-Stable-Decay）
+ * 在“按原计划结束（1.0）”或“临时续训（如 1.5）”时的学习率曲线（归一化到峰值 1.0）。
+ */
+export function buildLrScheduleComparison(
+  totalHorizon: number,
+  wsdDecayFraction: number,
+  warmupFraction = 0.05,
+  minLrRatio = 0.1,
+): readonly LrSchedulePoint[] {
+  const horizon = Math.max(1, totalHorizon);
+  const decayFrac = Math.max(0.05, Math.min(0.4, wsdDecayFraction));
+  const decayStart = horizon * (1 - decayFrac);
+  const steps = 120;
+  const out: LrSchedulePoint[] = [];
+
+  for (let i = 0; i <= steps; i++) {
+    const p = (i / steps) * horizon;
+
+    // 余弦调度按原计划 1.0 锁定周期：超过 1.0 后学习率已贴底，无法无缝维持高位巡航
+    let cosine: number;
+    if (p < warmupFraction) {
+      cosine = p / Math.max(1e-6, warmupFraction);
+    } else if (p <= 1.0) {
+      const ratio = (p - warmupFraction) / Math.max(1e-6, 1.0 - warmupFraction);
+      cosine = minLrRatio + 0.5 * (1 - minLrRatio) * (1 + Math.cos(Math.PI * ratio));
+    } else {
+      cosine = minLrRatio;
+    }
+
+    // WSD：预热 → 恒定巡航 → 临近当前实际终点时按线性退火直降至 0
+    let wsd: number;
+    if (p < warmupFraction) {
+      wsd = p / Math.max(1e-6, warmupFraction);
+    } else if (p <= decayStart) {
+      wsd = 1.0;
+    } else {
+      const ratio = (p - decayStart) / Math.max(1e-6, horizon - decayStart);
+      wsd = Math.max(0, 1 - ratio);
+    }
+
+    out.push({ progress: p, cosine, wsd });
+  }
+  return out;
+}
+
+export interface GradientClipComparison {
+  readonly raw: readonly [number, number];
+  readonly rawNorm: number;
+  readonly threshold: number;
+  readonly triggered: boolean;
+  /** 全局 L2 范数裁剪后的向量（保持方向角完全不变）。 */
+  readonly globalClipped: readonly [number, number];
+  readonly globalNorm: number;
+  /** 逐分量硬截断到 [-c, c] 后的向量（可能发生显著方向偏转）。 */
+  readonly elementClipped: readonly [number, number];
+  readonly elementNorm: number;
+  /** 逐分量截断造成的方向角偏转（度）；全局裁剪恒为 0°。 */
+  readonly elementAngleErrorDeg: number;
+}
+
+/** 对比 2D 梯度向量在“全局 L2 范数裁剪”与“逐分量硬截断”下的模长与方向角变化。 */
+export function compareGradientClipping(
+  gx: number,
+  gy: number,
+  threshold: number,
+): GradientClipComparison {
+  const c = Math.max(0.1, threshold);
+  const rawNorm = Math.hypot(gx, gy);
+  const triggered = rawNorm > c;
+  const scale = triggered ? c / rawNorm : 1;
+  const globalClipped: readonly [number, number] = [gx * scale, gy * scale];
+  const globalNorm = Math.hypot(globalClipped[0], globalClipped[1]);
+
+  const clamp = (v: number) => Math.max(-c, Math.min(c, v));
+  const elementClipped: readonly [number, number] = [clamp(gx), clamp(gy)];
+  const elementNorm = Math.hypot(elementClipped[0], elementClipped[1]);
+
+  let elementAngleErrorDeg = 0;
+  if (rawNorm > 1e-9 && elementNorm > 1e-9) {
+    const cosTheta = Math.max(
+      -1,
+      Math.min(1, (gx * elementClipped[0] + gy * elementClipped[1]) / (rawNorm * elementNorm)),
+    );
+    elementAngleErrorDeg = (Math.acos(cosTheta) * 180) / Math.PI;
+  }
+
+  return {
+    raw: [gx, gy],
+    rawNorm,
+    threshold: c,
+    triggered,
+    globalClipped,
+    globalNorm,
+    elementClipped,
+    elementNorm,
+    elementAngleErrorDeg,
+  };
+}
+
+export interface BatchNoiseTradeoffResult {
+  readonly batchSizeM: number;
+  readonly bCritM: number;
+  /** 达到目标损失所需步数相对理论最少步数 S_min 的倍率：1 + B_crit / B（McCandlish 等，2018）。 */
+  readonly stepRatio: number;
+  /** 达到目标损失所耗词元/算力相对最小算力 E_min 的倍率：1 + B / B_crit。 */
+  readonly computeRatio: number;
+  /** 相对最省算力基线的有效算力利用率（E_min / E = 1 / (1 + B/B_crit)）。 */
+  readonly dataEfficiency: number;
+  readonly regime: 'noise' | 'knee' | 'curvature';
+}
+
+/** McCandlish 等（2018 §2.3）大批量训练时间—算力帕累托权衡模型。 */
+export function evaluateBatchNoiseTradeoff(
+  batchSizeM: number,
+  bCritM: number,
+): BatchNoiseTradeoffResult {
+  const b = Math.max(0.25, batchSizeM);
+  const crit = Math.max(0.25, bCritM);
+  const ratio = b / crit;
+  const stepRatio = 1 + 1 / ratio;
+  const computeRatio = 1 + ratio;
+  const regime: 'noise' | 'knee' | 'curvature' =
+    ratio < 0.5 ? 'noise' : ratio <= 2.0 ? 'knee' : 'curvature';
+
+  return {
+    batchSizeM: b,
+    bCritM: crit,
+    stepRatio,
+    computeRatio,
+    dataEfficiency: 1 / computeRatio,
+    regime,
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/* 5.8 长上下文扩展：上下文并行（CP）因果掩码负载均衡（顺序 vs. Zig-Zag）         */
+/* -------------------------------------------------------------------------- */
+
+export type CpPartitionMode = 'contiguous' | 'zigzag';
+
+export interface CpGpuLoad {
+  readonly gpu: number;
+  /** 该 GPU 负责的序列切片编号列表（总共切成 2·CP 个等长切片）。 */
+  readonly slices: readonly number[];
+  /**
+   * 相对单张理想均衡卡的因果注意力计算量单位（总下三角面积归一化为 2·CP，
+   * 使得完美均衡时每张卡恰好承担 2.0 单位；顺序切分 CP=4 时四卡恰好为 0.5, 1.5, 2.5, 3.5）。
+   */
+  readonly loadUnits: number;
+}
+
+export interface CpBalanceResult {
+  readonly cp: number;
+  readonly mode: CpPartitionMode;
+  readonly totalSlices: number;
+  /** 每个切片（0 .. 2·CP - 1）归属哪张 GPU。 */
+  readonly sliceOwner: readonly number[];
+  readonly gpuLoads: readonly CpGpuLoad[];
+  readonly minLoad: number;
+  readonly maxLoad: number;
+  /** 最重卡与最轻卡的算力比（顺序切分为 2·CP − 1 倍，Zig-Zag 恒为 1.0×）。 */
+  readonly imbalanceRatio: number;
+  /** 因等待最慢卡导致的集群闲置算力比例：1 − avgLoad / maxLoad。 */
+  readonly idleWasteFraction: number;
+}
+
+/**
+ * 计算 CP 张 GPU 上因果自注意力（下三角掩码）的负载均衡对比：
+ * 把序列均分为 2·CP 个等长小片，第 k 片（0-indexed）的因果注意力面积正比于 (k + 0.5)。
+ * - contiguous（顺序切分）：GPU g 拿连续两片 (2g, 2g+1)，面积之和正比于 4g + 2，极端失衡（最慢卡是最快卡的 2·CP − 1 倍）；
+ * - zigzag（首尾配对）：GPU g 拿对称两片 (g, 2·CP − 1 − g)，面积之和恒等于 2·CP，所有卡精确 1.0× 均衡！
+ */
+export function evaluateContextParallelBalance(
+  cpDegree: number,
+  mode: CpPartitionMode,
+): CpBalanceResult {
+  const cp = Math.max(2, Math.min(8, Math.round(cpDegree)));
+  const totalSlices = 2 * cp;
+  const sliceOwner = Array<number>(totalSlices).fill(0);
+  const gpuSlices: number[][] = Array.from({ length: cp }, () => []);
+
+  for (let g = 0; g < cp; g++) {
+    const pair: readonly [number, number] =
+      mode === 'contiguous' ? [2 * g, 2 * g + 1] : [g, totalSlices - 1 - g];
+    for (const s of pair) {
+      sliceOwner[s] = g;
+      gpuSlices[g]?.push(s);
+    }
+  }
+
+  // 总下三角（以小片为单位）面积 = sum_{k=0}^{2cp-1} (k + 0.5) = (2cp)^2 / 2 = 2 * cp^2
+  // 归一化因子 = cp，使平均每卡负载固定为 2.0 单位（对 CP=4 顺序切分恰好输出 0.5, 1.5, 2.5, 3.5）
+  const gpuLoads: CpGpuLoad[] = gpuSlices.map((slices, gpu) => {
+    const rawArea = slices.reduce((acc, s) => acc + (s + 0.5), 0);
+    return {
+      gpu,
+      slices,
+      loadUnits: rawArea / cp,
+    };
+  });
+
+  const loads = gpuLoads.map((x) => x.loadUnits);
+  const minLoad = Math.min(...loads);
+  const maxLoad = Math.max(...loads);
+  const avgLoad = loads.reduce((a, b) => a + b, 0) / cp;
+
+  return {
+    cp,
+    mode,
+    totalSlices,
+    sliceOwner,
+    gpuLoads,
+    minLoad,
+    maxLoad,
+    imbalanceRatio: minLoad > 0 ? maxLoad / minLoad : 1,
+    idleWasteFraction: maxLoad > 0 ? Math.max(0, 1 - avgLoad / maxLoad) : 0,
   };
 }

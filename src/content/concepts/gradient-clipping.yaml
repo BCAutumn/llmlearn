@@ -1,0 +1,17 @@
+name: 全局梯度裁剪
+en: global gradient norm clipping
+aliases: [梯度裁剪, 范数裁剪]
+summary: 每步更新前计算全模型梯度向量的总 L2 模长，一旦超过阈值 c（常取 1.0）就将整个梯度同比例缩小到模长 c，防爆步长且不扭曲下降方向。
+body: |
+  预训练遇到异常长句或局部陡崖时，单步梯度可能突然暴涨几十倍，一步就把权重甩飞引发[[loss-spike]]。Pascanu 等人（2013）提出的全局梯度裁剪先把全模型所有参数的偏导拼成一条巨型向量 $g$，计算其欧氏模长 $\|g\|_2 = \sqrt{\sum_i g_i^2}$；若 $\|g\|_2 > c$，则对全向量统一乘以缩放系数：
+
+  $$g_{\text{clip}} = g \cdot \frac{c}{\|g\|_2}$$
+
+  相比把每个坐标硬卡进 $[-c, c]$ 的逐分量截断，全局范数裁剪因为只乘了一个正标量，**严格保持原始梯度向量的方向角不变**，仅把过大的步子安全地缩回半径 $c$ 的球面内。
+prerequisites: [vector, gradient-descent]
+related: [weight-decay, loss-spike, wsd-schedule]
+introducedIn: 05-pretraining/optimization-and-midtraining
+sources:
+  - title: On the difficulty of training Recurrent Neural Networks（Pascanu 等，2013）
+    url: https://arxiv.org/abs/1211.5063
+    locator: §3.2 梯度爆炸与全局范数裁剪公式

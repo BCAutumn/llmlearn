@@ -1,0 +1,15 @@
+name: 有效上下文长度与 RULER
+en: effective context length & RULER
+aliases: [有效上下文长度, RULER, 大海捞针]
+summary: 模型在真实多跳追踪、聚合统计与复杂理解任务中仍能保持可靠准确率的实际输入长度，往往远短于宣传的“标称上下文窗口”。
+body: |
+  模型技术报告里标出的 128K 或百万词元[[context-window]]，通常只说明位置编码与显存层面技术上能塞进这么长的输入而不报错，且常仅以单句检索的**大海捞针**（Needle-in-a-Haystack, NIAH）测试佐证。
+
+  Hsieh 等人（2024）提出的 **RULER** 基准将长上下文测试扩展到多针检索、变量多跳追踪与跨全文聚合统计。实测显示，在 17 个宣称支持 32K 及以上上下文的模型中，仅约一半能在 32K 处维持令人满意的表现，许多模型在单针检索接近满分的同时，复杂任务准确率已大幅下滑。区分标称长度与有效上下文长度，是阅读长上下文模型报告的重要基本功。
+prerequisites: [context-window, rotary-position-embedding]
+related: [context-parallelism, sequence-packing]
+introducedIn: 05-pretraining/long-context-and-summary
+sources:
+  - title: "RULER: What's the Real Context Size of Your Long-Context Language Models?（Hsieh 等，2024）"
+    url: https://arxiv.org/abs/2404.06654
+    locator: 摘要；§2–§4 单针 NIAH 局限与 RULER 有效上下文长度评测

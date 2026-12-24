@@ -1,0 +1,23 @@
+name: 混合精度训练与 BF16
+en: mixed-precision training & BF16
+aliases: [混合精度, BF16, FP16, FP8]
+summary: 前向和反向的巨型矩阵乘法用 16 位（BF16）或 8 位（FP8）提速省显存，而点积累加与优化器主权重仍保留 32 位（FP32）以防微小更新被舍入吞噬。
+body: |
+  标准 FP32（单精度）占用 4 字节，其中 1 位符号、8 位指数（决定量程）、23 位尾数（决定刻度精细度）。大模型预训练普遍采用混合精度策略（Micikevicius 等，2018）：
+
+  - **为何 BF16 淘汰了 FP16**：FP16 只有 5 位指数，最大值仅 65,504，极易在激活或梯度处上溢成 `Inf` 或下溢归零，必须依赖繁琐的动态损失缩放；BF16 直接保留与 FP32 相同的 **8 位指数**（最大约 $3.39 \times 10^{38}$），只把尾数截短到 7 位，用少许刻度精度换来了几乎免调参的超大动态范围。
+  - **为何仍需 FP32 [[optimizer-states|主权重]]**：BF16 只有 7 位尾数，在 $[1, 2)$ 区间相邻刻度间距为 $1/128 \approx 0.0078$；如果单步权重改动小于半个刻度（约 $0.0039$），直接在 BF16 上加减会被四舍五入吞噬，导致模型停止学习。
+  - **前沿 FP8 训练**：DeepSeek-V3（2024）通过按 $1 \times 128$ 激活块与 $128 \times 128$ 权重块做细粒度缩放，并定期用 FP32 累加，成功把超大规模训练推向 1 字节的 FP8（E4M3，最大 448）。
+prerequisites: [parameter, optimizer-states, flops]
+related: [loss-spike, qk-norm]
+introducedIn: 05-pretraining/mixed-precision-and-stability
+sources:
+  - title: Mixed Precision Training（Micikevicius 等，2018）
+    url: https://arxiv.org/abs/1710.03740
+    locator: §3 FP32 主权重与 FP16 损失缩放
+  - title: FP8 Formats for Deep Learning（Micikevicius 等，2022）
+    url: https://arxiv.org/abs/2209.05433
+    locator: §2 E4M3（最大 448）与 E5M2（最大 57,344）格式定义
+  - title: DeepSeek-V3 Technical Report（DeepSeek-AI，2024）
+    url: https://arxiv.org/abs/2412.19437
+    locator: §3.3 细粒度 1×128 / 128×128 块缩放与高精度 FP32 累加

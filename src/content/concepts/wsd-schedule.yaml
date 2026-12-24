@@ -1,0 +1,22 @@
+name: WSD 调度与中期训练
+en: Warmup-Stable-Decay (WSD) & mid-training
+aliases: [WSD 调度, 预热-恒定-退火, 中期训练]
+summary: 一种摆脱固定训练步数束缚的三段式学习率调度（预热 → 高位恒定巡航 → 末尾快速退火），天然适配中途分叉与高质量数据的中期训练阶段。
+body: |
+  经典的余弦学习率衰减必须在开机前就锁死总训练步数 $T$；一旦中途想追加语料续训，学习率早已跌到谷底。**WSD 调度**（Hu 等，2024 MiniCPM；Hägele 等，2024）将[[learning-rate]]曲线改为三段：
+
+  1. **Warmup**（预热）：线性升至峰值 $\eta_{\max}$；
+  2. **Stable**（恒定巡航）：长时间保持 $\eta_{\max}$ 不变，允许在任意词元里程碑保存检查点并继续延长主训练；
+  3. **Decay**（退火 / 冷却）：需要发布模型或做阶段评测时，从巡航检查点分叉，在最后约 10%–20% 步数内迅速把学习率降至接近 0。
+
+  工程上常把 Decay 与**中期训练**（mid-training）合二为一：在学习率快速回落、模型权重落入最终盆地的窗口期，切入高密度数学、代码、问答与长上下文数据（[[annealing|退火]]），最后常对多个退火检查点做平均（Polyak 平均或 Model Soup）进一步稳固表现。
+prerequisites: [learning-rate, annealing, data-mixture]
+related: [weight-decay, gradient-clipping, scaling-laws]
+introducedIn: 05-pretraining/optimization-and-midtraining
+sources:
+  - title: 'MiniCPM: Unveiling the Potential of Small Language Models with Scalable Training Strategies（Hu 等，2024）'
+    url: https://arxiv.org/abs/2404.06395
+    locator: §2.2 WSD 学习率调度与分叉退火实验
+  - title: Scaling Laws and Compute-Optimal Training Beyond Fixed Training Durations（Hägele 等，2024）
+    url: https://arxiv.org/abs/2405.18392
+    locator: §2–§4 恒定学习率 + 10%–20% 冷却匹配最优余弦曲线

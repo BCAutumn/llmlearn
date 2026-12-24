@@ -1,0 +1,127 @@
+.lab-lrc {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.lab-lrc__controls {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.lab-lrc__sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: var(--space-2) var(--space-4);
+}
+
+.lab-lrc__kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+  gap: var(--space-2);
+}
+
+.lab-lrc__kpi {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-m);
+  background: var(--color-bg);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-lrc__kpi-label {
+  font-size: 11px;
+  color: var(--color-ink-3);
+}
+
+.lab-lrc__kpi-val {
+  font-size: var(--text-sm);
+  font-family: var(--font-mono);
+  font-weight: 650;
+  color: var(--color-ink);
+}
+
+.lab-lrc__clip-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  .lab-lrc__clip-stage {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lab-lrc__svg {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-m);
+  background: var(--color-bg);
+}
+
+.lab-lrc__axis {
+  stroke: var(--color-rule);
+  stroke-width: 1;
+}
+
+.lab-lrc__axis-text {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--color-ink-3);
+}
+
+.lab-lrc__vec-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 650;
+}
+
+.lab-lrc__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+}
+
+.lab-lrc__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lab-lrc__swatch {
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  border-radius: 1px;
+}
+
+.lab-lrc__swatch--global {
+  background: var(--ink-v);
+}
+
+.lab-lrc__swatch--elem {
+  background: var(--ink-q);
+}
+
+.lab-lrc__swatch--raw {
+  background: var(--color-ink-3);
+}
+
+.lab-lrc__readout {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-lrc__readout b {
+  font-weight: 650;
+}
