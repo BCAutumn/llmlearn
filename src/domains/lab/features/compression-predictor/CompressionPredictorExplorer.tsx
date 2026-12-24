@@ -83,6 +83,11 @@ export function CompressionPredictorExplorer() {
               cand.prob < 0.001 ? `${(cand.prob * 100).toFixed(4)}%` : formatPercent(cand.prob, 1),
           }))}
         />
+        {tier !== 'uniform' && (
+          <p className="lab-cpred__bars-note">
+            注：仅列出前列候选词，其余概率分散在词表其余 3 万余个词元中，故上列之和小于 100%。
+          </p>
+        )}
       </div>
 
       <p className="lab-cpred__readout" aria-live="polite">

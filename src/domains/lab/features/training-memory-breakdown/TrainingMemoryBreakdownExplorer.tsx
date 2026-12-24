@@ -166,7 +166,7 @@ export function TrainingMemoryBreakdownExplorer() {
             {ckptMode === 'none' &&
               ' 试着把“激活重计算”切到选择性重计算或全层检查点，观察激活显存如何大幅回落。'}
             {ckptMode === 'selective' &&
-              ' 选择性重计算（或 FlashAttention）消除了随序列长度平方增长的注意力矩阵存储，额外计算开销很低（约 +6%）。'}
+              ' 选择性重计算（或 FlashAttention）消除了随序列长度平方增长的注意力矩阵存储；在常规 2K–8K 短序列下额外计算开销通常仅为数个百分点（约 +6% 参考量级）。'}
             {ckptMode === 'full' &&
               ' 全层激活检查点只保留每层入口输入，大幅压缩激活显存，代价是在反向传播时重跑一遍前向（约多花 33% 计算量）。'}
           </>

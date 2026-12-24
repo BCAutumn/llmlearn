@@ -5,7 +5,7 @@ summary: 按层将深层大模型竖着切成连续的若干阶段分给不同 G
 body: |
   对于拥有几十甚至上百[[layer|层]]的大模型（例如 Llama 3 405B 有 126 层），可以把第 1–8 层放第一阶段、第 9–16 层放第二阶段，依次类推，相邻阶段之间只点对点传递边界激活张量，通信量远小于[[tensor-parallelism]]，非常适合跨服务器部署。
 
-  流水线并行的主要损耗叫**流水线气泡（pipeline bubble）**——每个训练步开头装填和末尾排空时部分显卡被迫干等。将大批次拆成 $m$ 个微批送进 $p$ 个阶段后，GPipe 与 1F1B 的气泡占比均为 $(p - 1)/(m + p - 1)$；其中 **1F1B（一前一后交替）** 让早完成的微批立刻反向释放草稿纸，把峰值暂存激活从 $m$ 个压到 $p$ 个。交错 1F1B 进一步给每张卡分配 $v$ 段非连续虚拟阶段，将气泡占比压至 $(p - 1)/(vm + p - 1)$（Narayanan 等，2021）。
+  流水线并行的主要损耗称为**流水线气泡**（pipeline bubble），即每个训练步开头装填和末尾排空时部分显卡被迫等待。将大批次拆成 $m$ 个微批送进 $p$ 个阶段后，GPipe 与 1F1B 的气泡占比均为 $(p - 1)/(m + p - 1)$；其中 1F1B（一前一后交替）让早完成的微批立刻反向释放中间激活，把峰值暂存激活从 $m$ 个压到 $p$ 个。交错 1F1B 进一步给每张卡分配 $v$ 段非连续虚拟阶段，在 $m$ 为 $p$ 的整数倍时将气泡占比压至 $(p - 1)/(vm + p - 1)$（Narayanan 等，2021）。
 prerequisites: [layer, gradient-accumulation, activation-checkpointing]
 related: [tensor-parallelism, data-parallelism, mfu]
 introducedIn: 05-pretraining/distributed-training

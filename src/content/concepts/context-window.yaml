@@ -7,7 +7,7 @@ body: |
 
   窗口变长，不等于里面的内容都用得好。Liu 等人（2023）发现，答案放在输入的开头或结尾时，模型答得最好；放在中间时，成绩明显下降。
 prerequisites: [token]
-related: [rotary-position-embedding, perplexity]
+related: [rotary-position-embedding, perplexity, context-parallelism, effective-context-length]
 introducedIn: 03-modern-architecture/rope-and-long-context
 sources:
   - title: Extending Context Window of Large Language Models via Positional Interpolation

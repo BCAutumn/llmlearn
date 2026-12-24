@@ -82,7 +82,7 @@ export const CLUSTER_PRESETS = [
     cp: 1,
     pp: 2,
     dp: 4,
-    note: '单机 8 卡跑 TP=8 走 900 GB/s NVLink，跨机做 PP=2 和 DP=4（ZeRO-2），单卡静态状态约 36.1 GiB。',
+    note: '单机 8 卡跑 TP=8 走 900 GB/s NVLink，跨机做 PP=2 和 DP=4（ZeRO-2），单卡静态状态约 22.6 GiB。',
   },
   {
     key: '405b-8k',
@@ -93,7 +93,7 @@ export const CLUSTER_PRESETS = [
     cp: 1,
     pp: 16,
     dp: 128,
-    note: 'Meta 论文表 4 短上下文实测配置（8×1×16×128 = 16,384 卡，41% MFU），单卡静态状态仅 0.37 GiB。',
+    note: 'Meta 论文表 4 短上下文配置（8×1×16×128 = 16,384 卡，41% MFU）：纯 ZeRO-3 理论静态仅 0.37 GiB；Meta 实操中前向后不重分片权重以省去反向 All-Gather（实际每卡保留约 6.2 GiB）。',
   },
   {
     key: '405b-128k',
@@ -104,7 +104,7 @@ export const CLUSTER_PRESETS = [
     cp: 16,
     pp: 16,
     dp: 8,
-    note: 'Meta 论文表 4 长上下文配置（8×16×16×8 = 16,384 卡，38% MFU）：调出 CP=16 切分 128K 长序列激活。',
+    note: 'Meta 论文表 4 长上下文配置（8×16×16×8 = 16,384 卡，38% MFU）：调出 CP=16 切分 128K 长序列激活，纯 ZeRO-3 静态约 5.91 GiB（前向后不重分片权重时约 11.1 GiB）。',
   },
 ] as const satisfies readonly ClusterPreset[];
 

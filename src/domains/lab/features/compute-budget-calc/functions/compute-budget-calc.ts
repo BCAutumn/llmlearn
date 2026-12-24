@@ -40,7 +40,7 @@ export const COMPUTE_MODEL_PRESETS = [
     defaultSeqLen: 2048,
     defaultGpus: 1024,
     defaultMfuPct: 45,
-    note: 'Hoffmann 等（2022）的经典标杆：70B 参数配 1.4T 词元，6ND 约 5.88×10²³ FLOPs。',
+    note: 'Hoffmann 等（2022）的经典标杆：70B 参数配 1.4T 词元，6ND 约 5.88×10²³ FLOPs（原论文在 TPU 上训练，此处按同等算力折算为 H100 集群估算工期）。',
   },
   {
     key: 'llama3-70b',

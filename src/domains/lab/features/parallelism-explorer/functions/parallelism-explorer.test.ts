@@ -30,6 +30,22 @@ describe('parallelism-explorer 逻辑', () => {
     expect(dpRes.totalStaticGiB).toBeGreaterThan(80);
     expect(z3Res.totalStaticGiB).toBeCloseTo(dpRes.totalStaticGiB / 8, 2);
     expect(z3Res.dpCommMultiplier).toBe(3);
+
+    // 回归校验：70b-3d 预设的文案数值与实时计算结果严格一致（22.6 GiB）
+    const p70 = CLUSTER_PRESETS.find((p) => p.key === '70b-3d');
+    expect(p70).toBeDefined();
+    if (p70) {
+      const r70 = evaluateClusterPlan(
+        clusterModelByKey(p70.modelKey),
+        p70.zeroStage,
+        p70.tp,
+        p70.cp,
+        p70.pp,
+        p70.dp,
+      );
+      expect(r70.totalStaticGiB).toBeCloseTo(22.59, 1);
+      expect(p70.note).toContain('22.6 GiB');
+    }
   });
 
   it('Llama 3 405B 预设总 GPU 数均为 16,384 且 TP 不跨节点', () => {

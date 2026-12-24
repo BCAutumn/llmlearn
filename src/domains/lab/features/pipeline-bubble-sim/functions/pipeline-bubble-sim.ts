@@ -39,11 +39,14 @@ export function analyzePipeline(
   } else if (mode === '1f1b') {
     note = `1F1B 尽早插空执行反向传播：气泡率保持同样低（${bubblePct.toFixed(1)}%），但 GPU 0 峰值暂存微批数从 ${schedule.microBatches} 锐减到 ${schedule.peakStoredMicroBatches.toFixed(0)}（不再随 m 增长）。`;
   } else {
-    const multipleNote =
-      schedule.microBatches % schedule.stages === 0
-        ? `（当前 m=${schedule.microBatches} 是 p=${schedule.stages} 的整数倍，气泡率精确贴合闭式公式 ${(schedule.formulaBubbleFraction * 100).toFixed(1)}%）`
-        : `（当 m 为 p 的整数倍时气泡最规整；当前闭式参考约 ${(schedule.formulaBubbleFraction * 100).toFixed(1)}%）`;
-    note = `每张卡切分持有 2 段非连续层（虚拟阶段 v=2），单段耗时减半，气泡率进一步压低至 ${bubblePct.toFixed(1)}%${multipleNote}，代价是相邻阶段间的点对点通信频率翻倍。`;
+    const isMultiple = schedule.microBatches % schedule.stages === 0;
+    const std1f1bPct =
+      ((schedule.stages - 1) / (schedule.microBatches + schedule.stages - 1)) * 100;
+    if (isMultiple) {
+      note = `每张卡切分持有 2 段非连续层（虚拟阶段 v=2，单段耗时减半为 0.5 t_f）：当前 m=${schedule.microBatches} 是 p=${schedule.stages} 的整数倍，总耗时从标准 1F1B 缩短至 ${schedule.makespanPhysicalTf.toFixed(1)} t_f，气泡率精确压低至 ${bubblePct.toFixed(1)}%（与闭式公式 ${(schedule.formulaBubbleFraction * 100).toFixed(1)}% 一致），代价是相邻阶段点对点通信频率翻倍且峰值激活增至 ${schedule.peakStoredMicroBatches.toFixed(1)} 个等效微批。`;
+    } else {
+      note = `注意：Narayanan 等（2021 §2.2）要求交错 1F1B 的微批数 m 为阶段数 p 的整数倍。当前 m=${schedule.microBatches} 不能被 p=${schedule.stages} 整除，末尾残波产生额外等待，气泡率（${bubblePct.toFixed(1)}%）反而未必优于标准 1F1B（${std1f1bPct.toFixed(1)}%）；把 m 调到 ${schedule.stages} 的倍数（如 ${schedule.stages}、${schedule.stages * 2}）即可看到气泡显著收窄。`;
+    }
   }
 
   return { schedule, utilizationPct, bubblePct, note };

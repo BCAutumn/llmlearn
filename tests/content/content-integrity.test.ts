@@ -87,10 +87,10 @@ describe('内容完整性', () => {
 
   it('中文加粗写法不会失效：** 不能紧贴在中文标点内侧且外侧紧跟文字', () => {
     // CommonMark 的规则：结尾的 ** 前面是标点、后面紧跟文字时不算结尾，加粗会整段失效。
-    // 例如“**为什么？**因为”要写成“**为什么**？因为”。
+    // 例如“**为什么？**因为”要写成“**为什么**？因为”。同时覆盖小节正文与概念卡正文。
     const closing = /\*\*[^*\n]+?[，。？！：；、“”‘’（）]\*\*(?=[^\s*，。？！：；、])/u;
     const opening = /(?<=[^\s*，。？！：；、])\*\*[“‘（][^*\n]+?\*\*/u;
-    const problems = sections.flatMap((s) =>
+    const sectionProblems = sections.flatMap((s) =>
       s.body
         .split('\n')
         .flatMap((line, index) =>
@@ -99,7 +99,16 @@ describe('内容完整性', () => {
             : [],
         ),
     );
-    expect(problems).toEqual([]);
+    const conceptProblems = concepts.flatMap((c) =>
+      c.body
+        .split('\n')
+        .flatMap((line, index) =>
+          closing.test(line) || opening.test(line)
+            ? [`concept:${c.id}:${index + 1}  ${line.trim().slice(0, 40)}`]
+            : [],
+        ),
+    );
+    expect([...sectionProblems, ...conceptProblems]).toEqual([]);
   });
 
   it('行内公式 $...$ 不跨行：拆到两行的公式会渲染失败', () => {

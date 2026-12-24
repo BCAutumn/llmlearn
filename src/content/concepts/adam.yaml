@@ -7,7 +7,7 @@ body: |
 
   名字来自 adaptive moment estimation。Transformer 论文用它训练，取 $\beta_1 = 0.9$、$\beta_2 = 0.98$、$\epsilon = 10^{-9}$。
 prerequisites: [gradient-descent, learning-rate]
-related: [gradient-descent]
+related: [gradient-descent, weight-decay, optimizer-states]
 introducedIn: 02-attention/training
 sources:
   - title: "Adam: A Method for Stochastic Optimization"

@@ -33,7 +33,7 @@ export const COMPUTE_PRESETS = [
     computeFlops: 1e22,
     minLogN: 8.2,
     maxLogN: 10.6,
-    note: '对应中等研究规模预算，最优参数量约 9B、词元约 186B。',
+    note: '对应中等研究规模预算，最优参数量约 9.1B、词元约 184B。',
   },
   {
     key: 'chinchilla',

@@ -70,6 +70,12 @@
   --ds-bars-value-min: 5.5em;
 }
 
+.lab-cpred__bars-note {
+  margin: var(--space-1) 0 0;
+  font-size: 11px;
+  color: var(--color-ink-3);
+}
+
 .lab-cpred__readout {
   margin: 0;
   font-size: var(--text-sm);

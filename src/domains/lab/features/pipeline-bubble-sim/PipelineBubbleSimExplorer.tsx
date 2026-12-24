@@ -82,8 +82,12 @@ export function PipelineBubbleSimExplorer() {
           </b>
         </div>
         <div className="lab-pipe__kpi">
-          <span className="lab-pipe__kpi-label">单步总耗时（以单块前向为单位）</span>
-          <b className="lab-pipe__kpi-val">{schedule.makespan} 格</b>
+          <span className="lab-pipe__kpi-label">单步物理总耗时（以单阶段前向 t_f 计）</span>
+          <b className="lab-pipe__kpi-val">
+            {Number.isInteger(schedule.makespanPhysicalTf)
+              ? `${schedule.makespanPhysicalTf} t_f`
+              : `${schedule.makespanPhysicalTf.toFixed(1)} t_f`}
+          </b>
         </div>
       </div>
 
@@ -178,6 +182,8 @@ export function PipelineBubbleSimExplorer() {
 
           {axisTicks.map((tick) => {
             const tx = LEFT_PAD + tick * unitW;
+            const physVal = tick / schedule.virtualChunks;
+            const physLabel = Number.isInteger(physVal) ? `${physVal}` : physVal.toFixed(1);
             const anchor = tick === 0 ? 'start' : tick === schedule.makespan ? 'end' : 'middle';
             return (
               <text
@@ -190,8 +196,8 @@ export function PipelineBubbleSimExplorer() {
                 {tick === 0
                   ? 't = 0'
                   : tick === schedule.makespan
-                    ? `t = ${tick}（更新权重）`
-                    : `t = ${tick}`}
+                    ? `t = ${physLabel} t_f（更新权重）`
+                    : `t = ${physLabel} t_f`}
               </text>
             );
           })}
@@ -200,12 +206,12 @@ export function PipelineBubbleSimExplorer() {
 
       <div className="lab-pipe__legend">
         <span className="lab-pipe__legend-item">
-          <span className="lab-pipe__swatch lab-pipe__swatch--f" aria-hidden="true" />F = 前向（1
-          格时间）
+          <span className="lab-pipe__swatch lab-pipe__swatch--f" aria-hidden="true" />F = 前向（
+          {schedule.virtualChunks === 1 ? '1 t_f' : '每虚拟段 0.5 t_f'}）
         </span>
         <span className="lab-pipe__legend-item">
-          <span className="lab-pipe__swatch lab-pipe__swatch--b" aria-hidden="true" />B = 反向（2
-          格时间，算力为前向 2 倍）
+          <span className="lab-pipe__swatch lab-pipe__swatch--b" aria-hidden="true" />B = 反向（
+          {schedule.virtualChunks === 1 ? '2 t_f' : '每虚拟段 1.0 t_f'}，算力为前向 2 倍）
         </span>
         <span className="lab-pipe__legend-item">
           <span className="lab-pipe__swatch lab-pipe__swatch--bubble" aria-hidden="true" />
