@@ -7,7 +7,7 @@ body: |
 
   交叉熵在 $p$ 和 $q$ 完全一样时最小。它对 softmax 之前的分数 $z_k$ 求导，结果是 $p_k - q_k$，即“预测减答案”。[[label-smoothing]]就是把 $q$ 从独热向量换成一个稍微平滑的分布。
 prerequisites: [probability-distribution, softmax, one-hot]
-related: [loss-function, perplexity, label-smoothing]
+related: [loss-function, perplexity, label-smoothing, loss-masking]
 introducedIn: 02-attention/training
 sources:
   - title: Rethinking the Inception Architecture for Computer Vision

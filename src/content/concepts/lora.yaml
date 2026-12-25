@@ -1,0 +1,18 @@
+name: 低秩适配
+en: Low-Rank Adaptation (LoRA)
+aliases: [LoRA, 低秩微调]
+summary: 冻结原权重矩阵 W₀，用两张窄长小矩阵乘积 ΔW = (α/r)BA 近似参数更新，既把可训练参数压缩数千倍，又可在推理前合并消除额外延迟。
+body: |
+  Hu 等人（2021）假设大模型适应下游任务时，权重改变量 $\Delta W$ 落在远低于原始维度的低秩子空间里。因此将线性层改写为 $W = W_0 + \frac{\alpha}{r} B A$，其中 $A \in \mathbb{R}^{r \times d_{\text{in}}}$ 随机高斯初始化、$B \in \mathbb{R}^{d_{\text{out}} \times r}$ 全零初始化（保证第 0 步 $\Delta W = 0$ 且第 1 步反向梯度非零），秩 $r \ll \min(d_{\text{in}}, d_{\text{out}})$。
+
+  在 GPT-3 175B 上，$r = 4$ 仅需约 1,890 万可训练参数，适配器文件仅约 36 MiB（原权重约 350 GB）；部署前可直接相加合并进 $W_0$ 实现零额外延迟。2025 年实证研究进一步表明，把 LoRA 挂在含前馈网络在内的全线性层并采用约全参 10 倍的学习率，才能在复杂任务上尽量逼近全参微调。
+prerequisites: [matrix-multiplication, parameter-efficient-fine-tuning]
+related: [parameter-efficient-fine-tuning, qlora, catastrophic-forgetting, matrix-multiplication, learning-rate]
+introducedIn: 07-sft/lora-and-low-rank-math
+sources:
+  - title: 'LoRA: Low-Rank Adaptation of Large Language Models（Hu 等，2021）'
+    url: https://arxiv.org/abs/2106.09685
+    locator: §4.1–§4.2 低秩分解公式、初始化、合并零延迟与 GPT-3 175B 显存/体积对比
+  - title: LoRA Learns Less and Forgets Less（Biderman 等，2024）
+    url: https://arxiv.org/abs/2405.09673
+    locator: §4–§5 有效秩差异与抗遗忘正则化规律

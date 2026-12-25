@@ -7,7 +7,7 @@ body: |
 
   但合成数据并非无代价的永动机：如果丢弃真实人类文本、让模型一代代只吃前代 AI 的输出，就会触发[[model-collapse]]。
 prerequisites: [pretraining, language-model]
-related: [model-collapse, data-mixture]
+related: [model-collapse, data-mixture, rejection-sampling]
 introducedIn: 04-pretraining-data/synthetic-data
 sources:
   - title: Textbooks Are All You Need（Gunasekar 等，2023）

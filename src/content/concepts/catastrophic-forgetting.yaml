@@ -1,0 +1,18 @@
+name: 灾难性遗忘
+en: Catastrophic Forgetting
+aliases: [遗忘效应, 对齐税]
+summary: 神经网络在窄领域的新数据上微调更新参数后，原本在预训练阶段掌握的通用知识、多语言或推理能力出现显著退化的现象。
+body: |
+  语言模型的海量知识以分布式重叠方式储存在同一套矩阵权重里。当全参数微调拿着单一垂直数据集（例如几千条客服模板）反复做梯度更新时，权重被强行拉向新分布，往往会顺带抹平原本承载数学、代码或跨语言能力的旧特征方向——这就是**灾难性遗忘**（在对齐语境下也常被称为“对齐税”）。
+
+  Luo 等人（2023）对 1B–7B 模型的持续指令微调实测发现，遗忘普遍存在，且模型规模越大、由于初始基线更高，掉分幅度反而往往更显眼。工程上主要靠控制小学习率与少轮次（如 2 轮）、在微调集里混入一定比例通用回放数据、采用抗遗忘更强的[[lora|LoRA]]（Biderman 等，2024）以及[[model-averaging|模型权重平均]]来缓解。
+prerequisites: [fine-tuning, overfitting]
+related: [lora, parameter-efficient-fine-tuning, model-averaging, overfitting, instruction-tuning]
+introducedIn: 07-sft/forgetting-hallucination-and-limits
+sources:
+  - title: An Empirical Study of Catastrophic Forgetting in Large Language Models During Continual Fine-tuning（Luo 等，2023）
+    url: https://arxiv.org/abs/2308.08747
+    locator: §3–§4 1B–7B 持续微调遗忘幅度与规模基线反差
+  - title: LoRA Learns Less and Forgets Less（Biderman 等，2024）
+    url: https://arxiv.org/abs/2405.09673
+    locator: §4 LoRA 相对全参微调的遗忘保护与正则化比较

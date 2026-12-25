@@ -74,6 +74,12 @@ import LoadBalanceLab from '../../domains/lab/features/load-balance-lab/LoadBala
 import FineGrainedCombinatorics from '../../domains/lab/features/fine-grained-combinatorics/FineGrainedCombinatorics.astro';
 import MoeSystemCostLab from '../../domains/lab/features/moe-system-cost-lab/MoeSystemCostLab.astro';
 import MoeTradeoffWorkbench from '../../domains/lab/features/moe-tradeoff-workbench/MoeTradeoffWorkbench.astro';
+import BaseVsInstructLab from '../../domains/lab/features/base-vs-instruct-lab/BaseVsInstructLab.astro';
+import ChatTemplateInspector from '../../domains/lab/features/chat-template-inspector/ChatTemplateInspector.astro';
+import SftDataRecipeLab from '../../domains/lab/features/sft-data-recipe-lab/SftDataRecipeLab.astro';
+import LoraRankLab from '../../domains/lab/features/lora-rank-lab/LoraRankLab.astro';
+import QloraMemoryLab from '../../domains/lab/features/qlora-memory-lab/QloraMemoryLab.astro';
+import SftTradeoffLab from '../../domains/lab/features/sft-tradeoff-lab/SftTradeoffLab.astro';
 import QkvScores from '../../domains/lab/features/qkv-scores/QkvScores.astro';
 import ReluFolds from '../../domains/lab/features/relu-folds/ReluFolds.astro';
 import RnnVsTransformer from '../../domains/lab/features/rnn-vs-transformer/RnnVsTransformer.astro';
@@ -169,4 +175,10 @@ export const mdxComponents = {
   FineGrainedCombinatorics,
   MoeSystemCostLab,
   MoeTradeoffWorkbench,
+  BaseVsInstructLab,
+  ChatTemplateInspector,
+  SftDataRecipeLab,
+  LoraRankLab,
+  QloraMemoryLab,
+  SftTradeoffLab,
 };

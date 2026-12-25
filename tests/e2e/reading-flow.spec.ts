@@ -1289,3 +1289,125 @@ test.describe('第 6 章：混合专家（MoE）', () => {
     await expect(readout).toContainText('优先选择稠密模型');
   });
 });
+
+test.describe('第 7 章：指令微调', () => {
+  test('7.1 从续写机器到对话助手：切换基座/指令样例与损失掩码手算核对', async ({ page }) => {
+    await page.goto('/learn/07-sft/base-to-instruct/');
+    const cases = page.getByRole('group', { name: '选择测试指令类型' });
+    await (await hydrated(cases.getByRole('button', { name: '格式约束', exact: true }))).click();
+    await expect(page.locator('.lab-bvi__compare')).toContainText('"city": "成都"');
+
+    const tabs = page.getByRole('group', { name: '切换基座与微调对照视图' });
+    await tabs.getByRole('button', { name: '2. 损失掩码 vs. 全序列损失', exact: true }).click();
+    const kpis = page.locator('.lab-bvi__kpis');
+    await expect(kpis).toContainText('0.367 nats');
+
+    const modes = page.getByRole('group', { name: '选择损失计算范围' });
+    await modes
+      .getByRole('button', { name: '全序列算损失（Instruction Modelling）', exact: true })
+      .click();
+    await expect(kpis).toContainText('1.121 nats');
+    await expect(kpis).toContainText('89.1%');
+  });
+
+  test('7.2 对话模板与特殊词元：切换工具调用协议与漏算停机符故障模拟', async ({ page }) => {
+    await page.goto('/learn/07-sft/chat-templates-and-masking/');
+    const kpis = page.locator('.lab-cti__kpis');
+    await expect(kpis).toContainText('4 / 16 段');
+
+    const failures = page.getByRole('group', { name: '选择正常或模板故障场景' });
+    await (
+      await hydrated(failures.getByRole('button', { name: '故障 1：漏算停机符损失', exact: true }))
+    ).click();
+    await expect(kpis).toContainText('2 / 16 段');
+    await expect(page.locator('.lab-cti__sim')).toContainText('自问自答');
+
+    const styles = page.getByRole('group', { name: '选择对话模板协议' });
+    await styles.getByRole('button', { name: '工具调用（Tool Calling）', exact: true }).click();
+    await expect(page.locator('.lab-cti__stream')).toContainText('<tool_response>');
+  });
+
+  test('7.3 指令数据工程：切换五套真实配方并验证拒绝采样 pass@K 与模仿剪刀差', async ({ page }) => {
+    await page.goto('/learn/07-sft/instruction-data-engineering/');
+    await expect(page.locator('.lab-sdr__recipe-card')).toContainText('939,344 条样本');
+
+    const recipes = page.getByRole('group', { name: '选择要拆解的 SFT 数据配方' });
+    await (
+      await hydrated(recipes.getByRole('button', { name: 'LIMA（Meta 等）', exact: true }))
+    ).click();
+    await expect(page.locator('.lab-sdr__recipe-card')).toContainText('1,000 条样本');
+
+    const tabs = page.getByRole('group', { name: '切换指令数据实验视图' });
+    await tabs
+      .getByRole('button', { name: '2. 拒绝采样（Best-of-K）与模仿剪刀差', exact: true })
+      .click();
+    await expect(page.locator('.lab-sdr__kpis')).toContainText('97.2%');
+  });
+
+  test('7.4 LoRA 低秩适配：验证 4×4 双零初始化死锁与 GPT-3 175B 精确参数账单', async ({ page }) => {
+    await page.goto('/learn/07-sft/lora-and-low-rank-math/');
+    const kpis = page.locator('.lab-lrl__kpis');
+    await expect(kpis).toContainText('畅通');
+
+    const inits = page.getByRole('group', { name: '选择初始化与微调状态' });
+    await (
+      await hydrated(inits.getByRole('button', { name: '错误：A=0 且 B=0（死锁）', exact: true }))
+    ).click();
+    await expect(kpis).toContainText('归零死锁');
+
+    const tabs = page.getByRole('group', { name: '切换 LoRA 实验视图' });
+    await tabs
+      .getByRole('button', { name: '2. 真实大模型参数与适配器体积账单', exact: true })
+      .click();
+    await expect(kpis).toContainText('41.94M');
+
+    const models = page.getByRole('group', { name: '选择真实大模型规格' });
+    await models.getByRole('button', { name: 'GPT-3 175B', exact: true }).click();
+    const scopes = page.getByRole('group', { name: '选择 LoRA 挂载范围' });
+    await scopes.getByRole('button', { name: '仅 Q / V（Hu 2021）', exact: true }).click();
+    const ranks = page.getByRole('group', { name: '选择低秩维度 r' });
+    await ranks.getByRole('button', { name: 'r = 4', exact: true }).click();
+    await expect(kpis).toContainText('18.87M');
+    await expect(kpis).toContainText('9,251×');
+    await expect(kpis).toContainText('36.0 MiB');
+    await expect(kpis).toContainText('325.2 GiB');
+  });
+
+  test('7.5 QLoRA 与微调工艺：验证 LLaMA 65B 在论文 r=64 下单张 48 GiB 水位线与 NF4 误差降幅', async ({
+    page,
+  }) => {
+    await page.goto('/learn/07-sft/qlora-and-sft-training-craft/');
+    await expect(page.locator('.lab-qml__cards')).toContainText('42.1 GiB');
+    await expect(page.locator('.lab-qml__cards')).toContainText('单张 48 GiB 卡可装');
+    await expect(page.locator('.lab-qml__readout')).toContainText('0.373 bit');
+
+    const tabs = page.getByRole('group', { name: '切换 QLoRA 实验视图' });
+    await (
+      await hydrated(
+        tabs.getByRole('button', { name: '2. NF4 正态分位 vs 均匀 INT4 误差对比', exact: true }),
+      )
+    ).click();
+    await expect(page.locator('.lab-qml__kpis')).toContainText('−28.1%');
+  });
+
+  test('7.6 副作用与能力边界：验证拟合遗忘曲线与新知识注入优先推荐 RAG', async ({ page }) => {
+    await page.goto('/learn/07-sft/forgetting-hallucination-and-limits/');
+    const modes = page.getByRole('group', { name: '选择微调方式' });
+    await (
+      await hydrated(modes.getByRole('button', { name: '低秩 LoRA（如 r=8）', exact: true }))
+    ).click();
+    await expect(page.locator('.lab-stl__kpis')).toContainText('通用能力保留');
+
+    const tabs = page.getByRole('group', { name: '切换微调副作用与选型视图' });
+    await tabs.getByRole('button', { name: '2. 真实业务落地选型诊断台', exact: true }).click();
+    await expect(page.locator('.lab-stl__readout')).toContainText('检索增强（RAG）');
+
+    const goals = page.getByRole('group', { name: '选择核心业务目标' });
+    await goals.getByRole('button', { name: '攻克复杂数学与多步推理', exact: true }).click();
+    const budgets = page.getByRole('group', { name: '选择算力与数据条件' });
+    await budgets
+      .getByRole('button', { name: '大集群 + 可验证评测/奖励环境', exact: true })
+      .click();
+    await expect(page.locator('.lab-stl__readout')).toContainText('偏好/可验证 RL');
+  });
+});

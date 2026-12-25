@@ -7,7 +7,7 @@ body: |
 
   因此工程上普遍采用序列打包：在每篇文档末尾插入结束标记 `<eos>`，把多篇短文拼成满载的定长序列。为了防止后一篇文档在自注意力里看到前一篇毫不相干的内容，Llama 3（§3.2）等现代模型会构造块对角注意力掩码，将同一序列里的不同文档彼此隔离——这在标准短上下文阶段影响有限，但在超长上下文继续预训练时十分关键。
 prerequisites: [masking, token, context-window]
-related: [pretraining, attention]
+related: [pretraining, attention, loss-masking, chat-template, special-tokens]
 introducedIn: 04-pretraining-data/packing-and-training-samples
 sources:
   - title: The Llama 3 Herd of Models（Llama Team，2024）

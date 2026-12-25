@@ -124,6 +124,12 @@
 | `<FineGrainedCombinatorics />`                                                      | 交互实验：恒定总参/激活算力下的细粒度切分倍数 m、共享专家配比与真实模型组合规模对数对照        |
 | `<MoeSystemCostLab />`                                                              | 交互实验：并发批次 B 唤醒专家比例与算术强度悖论，及 DeepSeek-V3 8 节点 EP/M=4 与 UltraEP 拓扑  |
 | `<MoeTradeoffWorkbench />`                                                          | 交互实验：按显存上限、推理并发与训练微调阶段对比稠密、粗粒度 MoE 与细粒度 MoE 的工程选型权衡   |
+| `<BaseVsInstructLab />`                                                             | 交互实验：预训练基座续写 vs. 指令模型回答对照，及 7 词元损失掩码与全序列损失（Shi 2024）手算   |
+| `<ChatTemplateInspector />`                                                         | 交互实验：Llama 3、Qwen3 ChatML 与工具调用一维词元流、逐轮 0/1 掩码与漏停机/错配故障模拟       |
+| `<SftDataRecipeLab />`                                                              | 交互实验：LIMA 至 DeepSeek-V3 五套 SFT 配方对数对照，及拒绝采样 pass@K 与模仿风格/推理剪刀差   |
+| `<LoraRankLab />`                                                                   | 交互实验：4×4 矩阵低秩分解手算与双零死锁检验，及 4 款真实大模型 LoRA 精确参数与适配器体积账单  |
+| `<QloraMemoryLab />`                                                                | 交互实验：全参 vs LoRA vs QLoRA 单卡显存水位线（65B 压入 48 GiB），及 NF4 vs INT4 分位刻度对照 |
+| `<SftTradeoffLab />`                                                                | 交互实验：拟合—遗忘—幻觉动力学模拟（Gekhman/Biderman），及 12 组真实业务微调路线选型诊断台     |
 
 新的交互实验放在 `src/domains/lab/features/<实验名>/`，在登记表里加一行，并在本表补充说明。
 

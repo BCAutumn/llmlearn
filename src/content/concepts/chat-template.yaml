@@ -1,0 +1,18 @@
+name: 对话模板
+en: Chat Template
+aliases: [聊天模板, 提示模板]
+summary: 把包含系统提示、多轮用户提问、助手回复与工具结果的嵌套消息列表，按固定规则和特殊词元拼成一条一维词元流的格式协议。
+body: |
+  Transformer 解码器骨子里只认识一条从左到右排列的词元编号序列，并不存在原生的“多轮弹窗”或“角色字段”。**对话模板**负责在每段话前后自动包上[[special-tokens|特殊词元]]与角色名——例如 Llama 3 用 `<|start_header_id|>user<|end_header_id|>` 与 `<|eot_id|>` 切分每轮发言，Qwen3 采用 ChatML 风格的 `<|im_start|>` 和 `<|im_end|>`。
+
+  训练期与推理期必须使用字节级一致的对话模板（包括空行与停机符）；哪怕只错了一个换行或混用了别家模型的标签，模型就可能偏离微调分布，出现答非所问或停不下来的故障。
+prerequisites: [token, instruction-tuning]
+related: [instruction-tuning, special-tokens, system-prompt, tool-calling, loss-masking, sequence-packing]
+introducedIn: 07-sft/chat-templates-and-masking
+sources:
+  - title: The Llama 3 Herd of Models（Llama Team，2024）
+    url: https://arxiv.org/abs/2407.21783
+    locator: §4.1.1 对话协议与多轮/工具控制词元
+  - title: Qwen3 Technical Report（Qwen Team，2025）
+    url: https://arxiv.org/abs/2505.09388
+    locator: §4 ChatML 模板与 <think> / <tool_call> 融合格式

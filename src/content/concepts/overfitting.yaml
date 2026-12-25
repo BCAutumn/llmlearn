@@ -7,7 +7,7 @@ body: |
 
   防止过拟合的办法统称正则化，Attention 论文用了[[dropout]]和[[label-smoothing]]两种。
 prerequisites: [loss-function]
-related: [dropout, label-smoothing]
+related: [dropout, label-smoothing, catastrophic-forgetting, model-averaging]
 introducedIn: 02-attention/training
 sources:
   - title: Improving neural networks by preventing co-adaptation of feature detectors

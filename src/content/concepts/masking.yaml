@@ -7,7 +7,7 @@ body: |
 
   训练时整句译文一次送进[[decoder]]，掩码让每个位置看不到自己要预测的词；它还让训练时每一行算出的结果，和一个词一个词生成时完全相同。
 prerequisites: [softmax, self-attention]
-related: [decoder, autoregressive]
+related: [decoder, autoregressive, loss-masking]
 introducedIn: 02-attention/encoder-decoder-and-masking
 sources:
   - title: Attention Is All You Need

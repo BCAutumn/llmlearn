@@ -1,0 +1,18 @@
+name: 浅层对齐假说
+en: Superficial Alignment Hypothesis
+aliases: [表面对齐假说, SAH]
+summary: 认为大模型的绝大部分世界知识与能力已经在预训练阶段学完，后训练对齐主要是在教模型采用哪种对话格式、语气与交互风格来调出这些能力。
+body: |
+  Zhou 等人（2023）在 LIMA 论文中提出这一假说：他们只用了 1,000 条经过极致筛选的高质量单轮示范（750 条社区精选加 250 条作者手写）去微调 LLaMA 65B 基座，在人工盲评中就有 43% 的回答达到或超过了 GPT-4 的水平。
+
+  后续实践（如 Tülu 3 与 DeepSeek-V3）进一步划清了这条假说的边界：对于通用聊天风格、礼貌排版与已有知识的调出，少量精选数据确实立竿见影；但若要系统提升复杂数学推理、长程编程、精准[[tool-calling|工具调用]]和安全边界，仍需要数十万至百万级高质量合成轨迹与后续强化学习配合。
+prerequisites: [pretraining, instruction-tuning]
+related: [instruction-tuning, rejection-sampling, pretraining]
+introducedIn: 07-sft/base-to-instruct
+sources:
+  - title: 'LIMA: Less Is More for Alignment（Zhou 等，2023）'
+    url: https://arxiv.org/abs/2305.11206
+    locator: §1 浅层对齐假说；§2–§4 1,000 条数据构成与人工盲评结果
+  - title: 'Tülu 3: Pushing Frontiers in Open Language Model Post-Training（Lambert 等，2024）'
+    url: https://arxiv.org/abs/2411.15124
+    locator: §3 939,344 条多技能 SFT 配方对浅层对齐边界的补充

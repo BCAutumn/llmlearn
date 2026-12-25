@@ -7,7 +7,7 @@ body: |
 
   Transformer 论文的学习率随训练步数变化：前 4000 步线性升高（预热），之后按步数的平方根成反比下降。
 prerequisites: [gradient-descent]
-related: [adam, wsd-schedule, gradient-clipping]
+related: [adam, wsd-schedule, gradient-clipping, lora]
 introducedIn: 02-attention/training
 sources:
   - title: Attention Is All You Need

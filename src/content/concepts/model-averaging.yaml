@@ -1,0 +1,18 @@
+name: 模型权重平均
+en: Model Averaging
+aliases: [权重融合, Model Soups, Checkpoint Averaging]
+summary: 将同一预训练基座经不同数据配比或超参微调出的多个检查点参数逐元素加权平均，往往无需额外推理开销即可兼顾泛化与防遗忘。
+body: |
+  从同一个预训练基座出发、采用较小学习率做[[instruction-tuning|指令微调]]后，不同微调轮次或不同数据版本得到的权重检查点，通常会落在损失地形中彼此连通的同一个宽阔盆地里。**模型权重平均**直接对这些同源检查点的对应矩阵求算术或加权平均。
+
+  Llama 3 报告（§4.1.5）在奖励模型、SFT 与偏好优化每个阶段末尾都采用了这一技术：它既能平滑单次微调的随机抖动、缓解在某项能力上过度拟合引发的[[catastrophic-forgetting|灾难性遗忘]]，又不增加任何线上推理延迟。
+prerequisites: [fine-tuning, gradient-descent]
+related: [instruction-tuning, catastrophic-forgetting, overfitting]
+introducedIn: 07-sft/qlora-and-sft-training-craft
+sources:
+  - title: The Llama 3 Herd of Models（Llama Team，2024）
+    url: https://arxiv.org/abs/2407.21783
+    locator: §4.1.5 后训练各阶段末尾的 Model Averaging 实践
+  - title: 'Model Soups: Averaging Weights of Multiple Fine-tuned Models Improves Accuracy without Increasing Inference Time（Wortsman 等，2022）'
+    url: https://arxiv.org/abs/2203.05482
+    locator: §2–§3 同源微调模型权重平均的泛化与零延迟优势

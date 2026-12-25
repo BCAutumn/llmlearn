@@ -1,0 +1,18 @@
+name: 系统提示
+en: System Prompt
+aliases: [系统指令, System Message]
+summary: 放在整段对话最开头、由应用开发者设定的顶层行为约束，用来规定模型的角色定位、输出格式、可用工具清单与安全边界。
+body: |
+  在[[chat-template|对话模板]]里，**系统提示**只是排在第一轮用户消息之前的一段特殊角色区（例如包在 `<|start_header_id|>system<|end_header_id|>` 与 `<|eot_id|>` 之间）。它并不是硬编码在模型代码里的“不可违抗的法律”，而是一段普通的条件上文——只是通过在[[instruction-tuning|指令微调]]与后续对齐中反复强化“优先遵守系统区指令、抵御用户区越权覆盖”的样本，模型才学出了对系统角色的更高服从优先级。
+
+  训练时系统提示本身的损失掩码为 0；在多轮长对话里，由于它始终固定在序列最开头，推理系统还能复用其前缀的 KV 缓存以节省计算。
+prerequisites: [prompt, chat-template]
+related: [chat-template, special-tokens, tool-calling, prompt]
+introducedIn: 07-sft/chat-templates-and-masking
+sources:
+  - title: The Llama 3 Herd of Models（Llama Team，2024）
+    url: https://arxiv.org/abs/2407.21783
+    locator: §4.1.1 system 角色段与多轮上下文组织
+  - title: Qwen3 Technical Report（Qwen Team，2025）
+    url: https://arxiv.org/abs/2505.09388
+    locator: §4 系统提示与 <tools> 接口声明注入

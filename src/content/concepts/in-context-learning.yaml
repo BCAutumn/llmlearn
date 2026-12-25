@@ -7,7 +7,7 @@ body: |
 
   论文发现，模型越大，越会利用提示里的例子。把单词里插进的符号去掉这项任务，1750 亿参数的模型零样本只答对 8.26%，少样本答对 67.2%；1.25 亿参数的模型给了例子也几乎学不会。它也不是处处都胜过微调：论文承认，少样本的成绩此前一直比最好的微调模型差得多。
 prerequisites: [language-model, prompt]
-related: [fine-tuning, prompt]
+related: [fine-tuning, prompt, instruction-tuning]
 introducedIn: 03-modern-architecture/why-decoder-only
 sources:
   - title: Language Models are Few-Shot Learners

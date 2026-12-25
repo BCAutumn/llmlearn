@@ -1,0 +1,15 @@
+name: 正态四比特浮点
+en: 4-bit NormalFloat (NF4)
+aliases: [NF4]
+summary: 针对近似服从零均值正态分布的神经网络权重设计的 4-bit 非均匀量化格式，按等概率分位数在 0 附近加密刻度以降低量化误差。
+body: |
+  传统 4-bit 均匀整数（INT4）把 $[-1, 1]$ 切成 15 段等长小格，每一格宽度固定为 $2/15 \approx 0.133$。然而预训练权重绝大多数密集聚集在 0 附近、靠近 $\pm 1$ 极值的权重极少，均匀切分白白把宝贵的 16 个档位浪费在了稀少的尾巴上。
+
+  QLoRA 论文（Dettmers 等，2023 §2）提出 **NF4**：按标准正态分布的等概率分位数排布 16 个离散刻度（并刻意保留精确的 $0.0$，呈 7 负 8 正轻微不对称），让每个刻度覆盖近乎相等数量的权重。在 0 附近步距收窄至正侧约 0.080、负侧约 0.091，对正态权重的均方量化误差显著低于均匀 INT4。
+prerequisites: [mixed-precision, variance]
+related: [qlora, mixed-precision]
+introducedIn: 07-sft/qlora-and-sft-training-craft
+sources:
+  - title: 'QLoRA: Efficient Finetuning of Quantized LLMs（Dettmers 等，2023）'
+    url: https://arxiv.org/abs/2305.14314
+    locator: §2 与附录 E 16 档非对称正态分位格点构造

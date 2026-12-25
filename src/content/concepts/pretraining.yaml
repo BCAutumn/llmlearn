@@ -7,7 +7,7 @@ body: |
 
   怎样从文字里出题，三个家族各不相同：只用[[decoder]]的模型预测下一个词，也就是训练一个[[language-model]]；只用[[encoder]]的 BERT 猜被遮住的词（[[masked-language-model]]）；编码器加解码器的 T5 把被遮住的几段写出来。第 5 章专门讲预训练。
 prerequisites: [loss-function, token]
-related: [fine-tuning, language-model, masked-language-model, scaling-laws, mixed-precision]
+related: [fine-tuning, language-model, masked-language-model, scaling-laws, mixed-precision, superficial-alignment-hypothesis]
 introducedIn: 03-modern-architecture/three-families
 sources:
   - title: 'BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding'

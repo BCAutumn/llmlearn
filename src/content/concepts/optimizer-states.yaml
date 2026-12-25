@@ -7,7 +7,7 @@ body: |
 
   加上 2 字节工作权重和 2 字节梯度，仅静态训练状态就达 **16 字节/参数**（Rajbhandari 等，2020），是纯推理 BF16 权重显存的 8 倍。例如 80 亿参数模型仅静态训练状态就需要约 120 GiB，已超出单张 80 GiB GPU 的容量。
 prerequisites: [adam, parameter]
-related: [activation-checkpointing, gradient-accumulation]
+related: [activation-checkpointing, gradient-accumulation, parameter-efficient-fine-tuning, qlora]
 introducedIn: 05-pretraining/training-memory-wall
 sources:
   - title: 'ZeRO: Memory Optimizations Toward Training Trillion Parameter Models（Rajbhandari 等，2020）'

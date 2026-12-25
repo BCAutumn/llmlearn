@@ -1,0 +1,18 @@
+name: 工具调用
+en: Tool Calling
+aliases: [函数调用, Function Calling]
+summary: 让语言模型在需要查实时数据或执行计算时，按约定协议输出结构化调用指令并暂停生成，由外部程序执行后再把结果塞回上下文继续作答。
+body: |
+  大模型本身并不能直接上网、算高精度代码或查数据库。所谓**工具调用**，本质上是模型与外部运行框架之间的一套文本契约：开发者先把工具名称与参数说明放进[[system-prompt|系统提示]]（如 Qwen3 的 `<tools>` 区块）；经微调后，模型在遇到查天气或算数据时，不再瞎猜答案，而是吐出带[[special-tokens|特殊词元]]的结构化调用请求（如 `<tool_call>...</tool_call>` 并紧跟暂停符 `<|eom_id|>` 或 `<|im_end|>`）。
+
+  外部程序截获该停机信号并实际调用接口，再把返回值以 `<tool_response>` 或 `ipython` 角色拼回上下文末尾，触发模型继续生成最终回答。训练时极其关键的一条纪律是：必须把外部返回结果段的[[loss-masking|损失掩码]]置为 0，避免模型学会凭空编造工具返回值。
+prerequisites: [chat-template, special-tokens, system-prompt]
+related: [chat-template, special-tokens, system-prompt, loss-masking]
+introducedIn: 07-sft/chat-templates-and-masking
+sources:
+  - title: The Llama 3 Herd of Models（Llama Team，2024）
+    url: https://arxiv.org/abs/2407.21783
+    locator: §4.1.1 ipython 角色与 <|eom_id|> 工具交互停机协议
+  - title: Qwen3 Technical Report（Qwen Team，2025）
+    url: https://arxiv.org/abs/2505.09388
+    locator: §4 思考模式与工具调用概览；官方 tokenizer_config.json 中 <tools>/<tool_call>/<tool_response> 协议

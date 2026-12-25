@@ -1,0 +1,15 @@
+name: 参数高效微调
+en: Parameter-Efficient Fine-Tuning (PEFT)
+aliases: [PEFT, 轻量微调]
+summary: 冻结预训练大模型绝大部分权重，只训练极少数新增或精选参数的微调范式，大幅降低显存、存储与多任务部署成本。
+body: |
+  对一座 70B 或 175B 的模型做全参数微调，光梯度与[[optimizer-states|优化器状态]]就需要上 TiB 显存，且每个下游业务都要存一份完整的百 GB 权重副本。**参数高效微调**的核心思路是冻结原有底座 $W_0$，只引入占总参千分之一到百分之一的小模块参与反向传播。
+
+  早期代表包括在层间插入串行瓶颈层的 Adapter 与拼接可学习虚拟词元的 Prefix-Tuning，但它们都会增加推理延迟或挤占上下文长度；目前工业界最主流的方案是无推理额外开销的[[lora|低秩适配（LoRA）]]及其 4-bit 量化变体[[qlora|QLoRA]]。
+prerequisites: [fine-tuning, optimizer-states]
+related: [lora, qlora, instruction-tuning, catastrophic-forgetting, optimizer-states]
+introducedIn: 07-sft/lora-and-low-rank-math
+sources:
+  - title: 'LoRA: Low-Rank Adaptation of Large Language Models（Hu 等，2021）'
+    url: https://arxiv.org/abs/2106.09685
+    locator: §1–§4 参数高效微调范式对比与推理零延迟优势

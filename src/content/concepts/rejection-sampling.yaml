@@ -1,0 +1,18 @@
+name: 拒绝采样
+en: Rejection Sampling (Best-of-N SFT)
+aliases: [拒绝采样微调, Best-of-N 筛选, RFT]
+summary: 对同一条提示让模型一次性生成 K 个候选回答，再由规则校验器或奖励模型只留下最好的一条回灌进下一轮指令微调的数据生产方法。
+body: |
+  高难度数学、编程与复杂指令的优质人类示范极其昂贵。**拒绝采样**（如 Llama 3 §4.2 每题生成 10–30 个候选、DeepSeek 推理管线的可验证筛选）利用“验证往往比一次做对容易得多”的不对称性：哪怕当前模型单次做对的概率只有 $p = 20\%$，独立采样 $K = 16$ 次后，至少撞出一条正确轨迹的概率就能跃升至 $1 - (1 - 0.2)^{16} \approx 97.2\%$。
+
+  把通过单元测试、答案核验或奖励模型打分最高的那条轨迹选出来重新用于[[instruction-tuning|指令微调]]，就能以纯推理算力换取大规模高质量[[synthetic-data|合成数据]]，把“偶尔能做对”的潜力固化成“一次就答对”的默认能力。
+prerequisites: [instruction-tuning, synthetic-data]
+related: [instruction-tuning, superficial-alignment-hypothesis, synthetic-data]
+introducedIn: 07-sft/instruction-data-engineering
+sources:
+  - title: The Llama 3 Herd of Models（Llama Team，2024）
+    url: https://arxiv.org/abs/2407.21783
+    locator: §4.2 迭代后训练中的拒绝采样（每题 10–30 候选 + 奖励模型择优）
+  - title: DeepSeek-V3 Technical Report（DeepSeek-AI，2024）
+    url: https://arxiv.org/abs/2412.19437
+    locator: §5.1 结合拒绝采样与多域校验构建 150 万条 SFT 语料

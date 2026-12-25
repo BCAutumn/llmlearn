@@ -1,0 +1,18 @@
+name: 损失掩码
+en: Loss Masking
+aliases: [提示词掩码, Prompt Masking, 标签忽略]
+summary: 在指令微调计算交叉熵损失时，只把助手回答及停机符位置的权重设为 1，将系统提示、用户提问与工具返回段置为 0（不计入梯度）。
+body: |
+  把一条“用户提问 + 助手回答”的序列送进解码器做[[instruction-tuning|指令微调]]时，全部词元都会正常参与前向注意力计算；但在算[[cross-entropy|交叉熵]]损失那一步，工程上通常会把系统提示、用户提问、角色标签头以及外部[[tool-calling|工具调用]]返回值的目标位置遮掉（掩码为 0），只对助手正文和对应的轮次结束符求平均损失。
+
+  这样做有两个原因：一是避免把宝贵的更新信号浪费在背诵用户五花八门的提问上，二是在多轮对话里一次前向就能并行监督每一轮助手回复。需要留心的是，Shi 等人（2024）指出，当指令很长而回复极短且样本稀少时，只算极少回复词元可能过快过拟合，此时对指令部分也计算损失反而可能起到正则化作用。
+prerequisites: [cross-entropy, masking]
+related: [instruction-tuning, chat-template, special-tokens, tool-calling, masking, sequence-packing, cross-entropy]
+introducedIn: 07-sft/base-to-instruct
+sources:
+  - title: Instruction Tuning With Loss Over Instructions（Shi 等，2024）
+    url: https://arxiv.org/abs/2405.14394
+    locator: §2–§4 提示词掩码机制与短回复/小样本下全序列损失正则化对比
+  - title: The Llama 3 Herd of Models（Llama Team，2024）
+    url: https://arxiv.org/abs/2407.21783
+    locator: §4.1.3 监督微调阶段仅对目标回复词元计算损失

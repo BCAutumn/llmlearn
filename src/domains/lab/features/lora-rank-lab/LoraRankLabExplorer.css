@@ -1,0 +1,104 @@
+.lab-lrl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.lab-lrl__tabs,
+.lab-lrl__controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.lab-lrl__kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: var(--space-2);
+}
+
+.lab-lrl__kpi {
+  display: grid;
+  gap: 4px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-m);
+  background: var(--color-bg);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-lrl__kpi-label {
+  font-size: 11px;
+  color: var(--color-ink-3);
+}
+
+.lab-lrl__kpi-val {
+  font-size: var(--text-xs);
+  color: var(--color-ink);
+}
+
+.lab-lrl__matrices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--space-2);
+}
+
+.lab-lrl__mat-card,
+.lab-lrl__bars {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-m);
+  background: var(--color-bg);
+  min-width: 0;
+}
+
+.lab-lrl__mat-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px;
+  font-size: var(--text-xs);
+}
+
+.lab-lrl__mat-head span {
+  font-size: 11px;
+  color: var(--color-ink-3);
+}
+
+.lab-lrl__mat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.lab-lrl__cell {
+  padding: 5px 2px;
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-align: center;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-lrl__cell--delta {
+  background: var(--ink-q-wash);
+  color: var(--ink-q);
+  font-weight: 600;
+}
+
+.lab-lrl__section-title {
+  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+}
+
+.lab-lrl__readout {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.75;
+  color: var(--color-ink);
+}

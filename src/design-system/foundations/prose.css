@@ -109,6 +109,23 @@
   white-space: nowrap;
 }
 
+/* 代码块在窄屏上横向滚动，不撑破整页版式 */
+.prose pre {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: var(--space-3);
+  margin: 0 0 1.05em;
+  border-radius: var(--radius-m);
+  background: var(--color-surface);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+}
+
+.prose pre > code {
+  padding: 0;
+  background: transparent;
+}
+
 .prose blockquote {
   padding-left: var(--space-4);
   border-left: 2px solid var(--color-ink);

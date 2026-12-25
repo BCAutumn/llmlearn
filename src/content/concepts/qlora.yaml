@@ -1,0 +1,15 @@
+name: 量化低秩适配
+en: Quantized LoRA (QLoRA)
+aliases: [QLoRA, 4比特微调]
+summary: 把冻结的基座权重压成 4-bit NormalFloat 存储、只在计算时临时反量化回 BF16，配合双重量化与分页优化器，让单张 48 GB 显卡也能微调 65B 大模型。
+body: |
+  即便使用 16 位[[lora|LoRA]]，冻结的 65B 基座权重仍要占去约 122 GiB 显存，单张消费级或工作站显卡根本装不下。Dettmers 等人（2023）提出的 **QLoRA** 组合了三项减重技术：一是用按正态分布分位数设计的[[normalfloat4|NF4]]以 4 比特保存冻结权重；二是对分块缩放常数再做一次**双重量化**，把常数开销从每参数 0.500 比特压到 0.127 比特（65B 模型省约 3 GB）；三是借助**分页优化器**在长序列激活峰值时自动借道 CPU 内存避免显存溢出。
+
+  前向与反向矩阵乘时，显卡逐块把 NF4 权重反量化回 BF16 并只更新高精度 LoRA 旁路——实质上是用略多一点反量化计算时间，换来显存门槛降低一个数量级以上。
+prerequisites: [lora, mixed-precision]
+related: [lora, normalfloat4, parameter-efficient-fine-tuning, mixed-precision, optimizer-states]
+introducedIn: 07-sft/qlora-and-sft-training-craft
+sources:
+  - title: 'QLoRA: Efficient Finetuning of Quantized LLMs（Dettmers 等，2023）'
+    url: https://arxiv.org/abs/2305.14314
+    locator: §2 NF4、双重量化（0.500 → 0.127 bit/param）与分页优化器；§4 单张 48 GB GPU 微调 65B

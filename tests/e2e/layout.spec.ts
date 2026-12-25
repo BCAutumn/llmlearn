@@ -52,6 +52,13 @@ const PAGES = [
   '/learn/06-moe/fine-grained-and-shared-experts/',
   '/learn/06-moe/memory-ep-and-inference/',
   '/learn/06-moe/stability-upcycling-and-summary/',
+  '/learn/07-sft/',
+  '/learn/07-sft/base-to-instruct/',
+  '/learn/07-sft/chat-templates-and-masking/',
+  '/learn/07-sft/instruction-data-engineering/',
+  '/learn/07-sft/lora-and-low-rank-math/',
+  '/learn/07-sft/qlora-and-sft-training-craft/',
+  '/learn/07-sft/forgetting-hallucination-and-limits/',
 ];
 
 // 360px 是最常见的安卓手机宽度，390px 是常见的 iPhone 宽度
@@ -87,6 +94,8 @@ test('表格比正文栏宽时只在自己的框里左右滑动，整页不跟�
 });
 
 test('所有请求都发往本站，且页面没有脚本错误', async ({ page, baseURL }) => {
+  // 随着全书已写章节扩充至 50 余页，逐页等待 networkidle 的总耗时超过默认 30 秒，因此放宽本用例超时上限
+  test.setTimeout(90_000);
   const foreign: string[] = [];
   const errors: string[] = [];
   page.on('request', (request) => {
