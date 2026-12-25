@@ -1,0 +1,18 @@
+name: 路由坍缩
+en: Routing Collapse
+aliases: [专家坍缩, 路由崩塌]
+summary: 路由器因正反馈把绝大多数词元集中派给极少数专家，导致其余专家长期闲置失能。
+body: |
+  训练初期，如果某几个专家碰巧多收到一些词元，它们的权重会更快得到梯度更新、预测损失降得更低，路由器为了压低主损失便会进一步把更多词元派给这几个熟练专家——形成自我强化的马太效应。
+
+  一旦发生**路由坍缩**，名义上拥有几十上百个专家的 MoE 模型实际只有两三个专家在干活，其余专家几乎收不到梯度、停留在随机初值附近；模型既浪费了海量显存，又在分布式训练中把存放热门专家的显卡拖成严重瓶颈。
+prerequisites: [router, gradient-descent]
+related: [router, top-k-routing, load-balancing-loss, aux-loss-free-balancing, expert-capacity, expert-parallelism]
+introducedIn: 06-moe/load-balancing-and-capacity
+sources:
+  - title: Outrageously Large Neural Networks（Shazeer 等，2017）
+    url: https://arxiv.org/abs/1701.06538
+    locator: §4 专家负载失衡与自我强化效应
+  - title: OLMoE（Muennighoff 等，2024）
+    url: https://arxiv.org/abs/2409.02060
+    locator: §3 去掉负载均衡损失后的坍缩消融

@@ -68,6 +68,12 @@ import ClusterFaultSim from '../../domains/lab/features/cluster-fault-sim/Cluste
 import LrScheduleAndClipLab from '../../domains/lab/features/lr-schedule-and-clip/LrScheduleAndClipLab.astro';
 import BatchNoiseTradeoff from '../../domains/lab/features/batch-noise-tradeoff/BatchNoiseTradeoff.astro';
 import ContextParallelLab from '../../domains/lab/features/context-parallel-lab/ContextParallelLab.astro';
+import MoeParamAnatomy from '../../domains/lab/features/moe-param-anatomy/MoeParamAnatomy.astro';
+import MoeRouterStepper from '../../domains/lab/features/moe-router-stepper/MoeRouterStepper.astro';
+import LoadBalanceLab from '../../domains/lab/features/load-balance-lab/LoadBalanceLab.astro';
+import FineGrainedCombinatorics from '../../domains/lab/features/fine-grained-combinatorics/FineGrainedCombinatorics.astro';
+import MoeSystemCostLab from '../../domains/lab/features/moe-system-cost-lab/MoeSystemCostLab.astro';
+import MoeTradeoffWorkbench from '../../domains/lab/features/moe-tradeoff-workbench/MoeTradeoffWorkbench.astro';
 import QkvScores from '../../domains/lab/features/qkv-scores/QkvScores.astro';
 import ReluFolds from '../../domains/lab/features/relu-folds/ReluFolds.astro';
 import RnnVsTransformer from '../../domains/lab/features/rnn-vs-transformer/RnnVsTransformer.astro';
@@ -157,4 +163,10 @@ export const mdxComponents = {
   LrScheduleAndClipLab,
   BatchNoiseTradeoff,
   ContextParallelLab,
+  MoeParamAnatomy,
+  MoeRouterStepper,
+  LoadBalanceLab,
+  FineGrainedCombinatorics,
+  MoeSystemCostLab,
+  MoeTradeoffWorkbench,
 };

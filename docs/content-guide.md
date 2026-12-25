@@ -118,6 +118,12 @@
 | `<LrScheduleAndClipLab />`                                                          | 交互实验：余弦衰减 vs. WSD 续训分叉曲线对比，及全局 L2 范数裁剪与逐分量截断的 2D 几何对照      |
 | `<BatchNoiseTradeoff />`                                                            | 交互实验：McCandlish 临界批次时间—算力帕累托权衡，演示训练推进中 B_crit 增大与批次预热逻辑     |
 | `<ContextParallelLab />`                                                            | 交互实验：上下文并行因果下三角注意力矩阵分配，对比顺序切分（7×/15×失衡）与 Zig-Zag 首尾均衡    |
+| `<MoeParamAnatomy />`                                                               | 交互实验：6 款真实 MoE 模型（Mixtral 至 MiniMax-M4）总参、激活参、路由器占比与权重显存剪刀差   |
+| `<MoeRouterStepper />`                                                              | 交互实验：4 专家微型路由器步进手算，对比 Top-1/Top-2、Softmax/Sigmoid 与路由梯度通断           |
+| `<LoadBalanceLab />`                                                                | 交互实验：Switch 负载均衡损失与容量因子丢词 + 多步仿真对比坍缩、辅助损失与动态偏置 bᵢ          |
+| `<FineGrainedCombinatorics />`                                                      | 交互实验：恒定总参/激活算力下的细粒度切分倍数 m、共享专家配比与真实模型组合规模对数对照        |
+| `<MoeSystemCostLab />`                                                              | 交互实验：并发批次 B 唤醒专家比例与算术强度悖论，及 DeepSeek-V3 8 节点 EP/M=4 与 UltraEP 拓扑  |
+| `<MoeTradeoffWorkbench />`                                                          | 交互实验：按显存上限、推理并发与训练微调阶段对比稠密、粗粒度 MoE 与细粒度 MoE 的工程选型权衡   |
 
 新的交互实验放在 `src/domains/lab/features/<实验名>/`，在登记表里加一行，并在本表补充说明。
 

@@ -1,0 +1,18 @@
+name: Top-K 路由
+en: Top-K Routing
+aliases: [稀疏路由, 门控截断]
+summary: 为每个词元只保留路由器打分最高的 K 个专家参与计算，其余专家输出直接置零跳过。
+body: |
+  如果路由器算出全部 $E$ 个专家的概率后全部加权相加，所有专家仍要各算一遍，省不下算力。**Top-K 路由**只保留得分最高的 $K$ 个专家（例如 Switch 取 $K=1$，Mixtral 取 $K=2$，DeepSeek-V3 与 Qwen3 取 $K=8$，MiniMax-M4 取 $K=4$），让其余 $E - K$ 个专家完全不参与前向和反向计算。
+
+  关键细节在于必须把连续可导的门控权重 $g_i$ 乘在专家输出上：离散的挑最大索引操作本身不可导，正是 $g_i$ 为反向传播保留了更新路由器权重 $W_g$ 的梯度通道。
+prerequisites: [router, softmax]
+related: [sparse-activation, router, expert-capacity, routing-collapse, aux-loss-free-balancing, all-to-all]
+introducedIn: 06-moe/router-and-gating
+sources:
+  - title: Outrageously Large Neural Networks（Shazeer 等，2017）
+    url: https://arxiv.org/abs/1701.06538
+    locator: §2.1 稀疏 Top-K 门控
+  - title: Switch Transformers（Fedus 等，2022）
+    url: https://arxiv.org/abs/2101.03961
+    locator: §2.1 Top-1 简化路由与梯度传递

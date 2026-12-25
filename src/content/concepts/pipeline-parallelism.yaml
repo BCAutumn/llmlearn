@@ -7,7 +7,7 @@ body: |
 
   流水线并行的主要损耗称为**流水线气泡**（pipeline bubble），即每个训练步开头装填和末尾排空时部分显卡被迫等待。将大批次拆成 $m$ 个微批送进 $p$ 个阶段后，GPipe 与 1F1B 的气泡占比均为 $(p - 1)/(m + p - 1)$；其中 1F1B（一前一后交替）让早完成的微批立刻反向释放中间激活，把峰值暂存激活从 $m$ 个压到 $p$ 个。交错 1F1B 进一步给每张卡分配 $v$ 段非连续虚拟阶段，在 $m$ 为 $p$ 的整数倍时将气泡占比压至 $(p - 1)/(vm + p - 1)$（Narayanan 等，2021）。
 prerequisites: [layer, gradient-accumulation, activation-checkpointing]
-related: [tensor-parallelism, data-parallelism, mfu]
+related: [tensor-parallelism, data-parallelism, mfu, expert-parallelism, all-to-all]
 introducedIn: 05-pretraining/distributed-training
 sources:
   - title: 'GPipe: Efficient Training of Giant Neural Networks using Pipeline Parallelism（Huang 等，2019）'

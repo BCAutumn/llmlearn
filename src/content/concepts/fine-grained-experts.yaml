@@ -1,0 +1,18 @@
+name: 细粒度专家
+en: Fine-Grained Experts
+aliases: [细粒度专家切分, 专家粒度]
+summary: 在不改变总参数与激活算力的前提下，把少数大专家拆成更多更窄的小专家，并按比例多选几个激活。
+body: |
+  早期 MoE（如 Mixtral 8×7B）让每个专家与稠密 FFN 一样宽、每层只放 8 个专家并激活 2 个。**细粒度专家**（DeepSeekMoE，Dai 等，2024；Krajewski 等，2024）把每个大专家的中间宽度缩小为 $1/m$，同时把总专家数扩大为 $mE$、每词元激活数扩大为 $mK$——总参数与激活算力丝毫未增，但可用专家组合数从 $\binom{8}{2}=28$ 指数级跃升到 $\binom{64}{8}\approx 44.3\text{ 亿}$ 乃至 $\binom{256}{8}\approx 4.10\times 10^{14}$。
+
+  Krajewski 等人（2024）的规模定律实验表明，在固定训练算力下提高粒度 $G$ 能持续压低验证损失，且随着算力扩大，细粒度 MoE 相对稠密模型的效率优势反而拉宽；实际落地时仍需与硬件矩阵乘分块效率协同折中（例如 MiniMax-M4 选择 384 选 4 与 5,120 宽度）。
+prerequisites: [mixture-of-experts, top-k-routing, scaling-laws]
+related: [mixture-of-experts, shared-expert, sparse-activation, router, scaling-laws, sparse-upcycling]
+introducedIn: 06-moe/fine-grained-and-shared-experts
+sources:
+  - title: DeepSeekMoE（Dai 等，2024）
+    url: https://arxiv.org/abs/2401.06066
+    locator: §3.1 细粒度专家切分与组合灵活性分析
+  - title: Scaling Laws for Fine-Grained Mixture of Experts（Krajewski 等，2024）
+    url: https://arxiv.org/abs/2402.07871
+    locator: §2–§4 粒度参数 G 与细粒度 MoE 规模定律

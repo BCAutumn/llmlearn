@@ -1,0 +1,18 @@
+name: 专家容量与容量因子
+en: Expert Capacity & Capacity Factor
+aliases: [专家容量, 容量因子, 词元丢弃]
+summary: 静态硬件张量下为每个专家预设的最大词元槽位数，超出上限的词元将被丢弃跳过。
+body: |
+  在需要编译期确定张量形状的加速器框架中，每个专家每步能接收的词元数必须预先划定上限，称为**专家容量**：$\text{Capacity} = \lceil (T \cdot K / E) \times \text{CF} \rceil$，其中 $\text{CF}$ 叫**容量因子**（通常取 $1.0$ 到 $1.5$）。
+
+  容量因子体现了一对直接权衡：调大 $\text{CF}$ 会留出更多空余槽位、增加无效填充计算和显存占用；调小 $\text{CF}$ 更省算力，但如果某专家瞬时负载超标，多出的词元会被丢弃（token dropping），不经过该层专家计算，只借[[residual-connection|残差连接]]直接传往下一层。
+prerequisites: [top-k-routing, residual-connection]
+related: [top-k-routing, load-balancing-loss, routing-collapse]
+introducedIn: 06-moe/load-balancing-and-capacity
+sources:
+  - title: GShard（Lepikhin 等，2020）
+    url: https://arxiv.org/abs/2006.16668
+    locator: §2.1 专家容量上限与溢出跳过
+  - title: Switch Transformers（Fedus 等，2022）
+    url: https://arxiv.org/abs/2101.03961
+    locator: §2.1 容量因子 1.0–1.25 与丢词率分析

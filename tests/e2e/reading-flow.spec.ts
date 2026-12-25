@@ -1171,3 +1171,121 @@ test.describe('第 5 章：预训练', () => {
     await expect(cplKpis).toContainText('15.0×');
   });
 });
+
+test.describe('第 6 章：混合专家（MoE）', () => {
+  test('6.1 从稠密到稀疏：切换 Mixtral、DeepSeek-V3 与 MiniMax-M4 解剖总参和激活参', async ({
+    page,
+  }) => {
+    await page.goto('/learn/06-moe/dense-to-sparse-moe/');
+    const kpis = page.locator('.lab-mpa__kpis');
+    await expect(kpis).toContainText('46.70B');
+    await expect(kpis).toContainText('12.88B');
+
+    const models = page.getByRole('group', { name: '选择真实 MoE 模型' });
+    await (
+      await hydrated(models.getByRole('button', { name: 'DeepSeek-V3', exact: true }))
+    ).click();
+    await expect(kpis).toContainText('671.0B');
+    await models.getByRole('button', { name: 'MiniMax-M4', exact: true }).click();
+    await expect(kpis).toContainText('2.74T');
+    await expect(kpis).toContainText('2.4%');
+  });
+
+  test('6.2 路由器怎么派活：验证 Top-1 梯度陷阱与 Switch 恢复梯度', async ({ page }) => {
+    await page.goto('/learn/06-moe/router-and-gating/');
+    const status = page.locator('.lab-mrs__status');
+    await expect(status).toContainText('路由梯度：畅通');
+
+    const topKGroup = page.getByRole('group', { name: '选择激活专家数量 Top-K' });
+    await (
+      await hydrated(topKGroup.getByRole('button', { name: 'Top-1（Switch）', exact: true }))
+    ).click();
+    await expect(status).toContainText('路由梯度：归零断裂');
+
+    const modeGroup = page.getByRole('group', { name: '选择门控归一化方式' });
+    await modeGroup
+      .getByRole('button', { name: '全专家 Softmax 不重归一（Switch/OLMoE）', exact: true })
+      .click();
+    await expect(status).toContainText('路由梯度：畅通');
+  });
+
+  test('6.3 负载均衡：验证严重坍缩丢词与动态偏置仿真对比', async ({ page }) => {
+    await page.goto('/learn/06-moe/load-balancing-and-capacity/');
+    const kpis = page.locator('.lab-lbl__kpis');
+    await expect(kpis).toContainText('32 词元/专家');
+
+    const presets = page.getByRole('group', { name: '选择专家负载分配场景' });
+    await (
+      await hydrated(presets.getByRole('button', { name: '严重坍缩 [88, 6, 4, 2]', exact: true }))
+    ).click();
+    await expect(kpis).toContainText('56%');
+
+    const tabs = page.getByRole('group', { name: '切换负载均衡实验视图' });
+    await tabs
+      .getByRole('button', { name: '2. 坍缩 vs. 辅助损失 vs. 动态偏置 bᵢ', exact: true })
+      .click();
+    await expect(page.locator('.lab-lbl__readout')).toContainText('垄断超八成词元');
+
+    const strategies = page.getByRole('group', { name: '选择负载均衡策略' });
+    await strategies
+      .getByRole('button', { name: '4. 无辅助损失动态偏置 bᵢ（DeepSeek-V3）', exact: true })
+      .click();
+    await expect(page.locator('.lab-lbl__readout')).toContainText('无辅助损失动态偏置策略');
+  });
+
+  test('6.4 细粒度专家与共享专家：切换切分倍数 m 与共享专家数验证组合爆炸', async ({ page }) => {
+    await page.goto('/learn/06-moe/fine-grained-and-shared-experts/');
+    const kpis = page.locator('.lab-fgc__kpis');
+    await expect(kpis).toContainText('28 种');
+
+    const splits = page.getByRole('group', { name: '选择细粒度切分倍数 m' });
+    await (
+      await hydrated(splits.getByRole('button', { name: 'm = 4（32 选 8）', exact: true }))
+    ).click();
+    await expect(kpis).toContainText('10^7 种');
+
+    const shared = page.getByRole('group', { name: '选择常驻共享专家数量' });
+    await shared.getByRole('button', { name: '1 共享（DeepSeek / MiniMax）', exact: true }).click();
+    await expect(kpis).toContainText('1 共享 + 31 选 7');
+  });
+
+  test('6.5 系统账单：切换精度与并发批次验证唤醒曲线，切换跨节点 M=4 与 UltraEP', async ({
+    page,
+  }) => {
+    await page.goto('/learn/06-moe/memory-ep-and-inference/');
+    const kpis = page.locator('.lab-msc__kpis');
+    await expect(kpis).toContainText('3.1%');
+
+    const slider = page.getByRole('slider', { name: '并发批次 B' });
+    await (await hydrated(slider)).fill('7');
+    await expect(kpis).toContainText('98.3%');
+
+    const tabs = page.getByRole('group', { name: '切换 MoE 系统账单视图' });
+    await tabs
+      .getByRole('button', { name: '2. 跨节点 EP All-to-All 与热点控制', exact: true })
+      .click();
+    await expect(kpis).toContainText('最坏 4 远端');
+    await expect(kpis).toContainText('3.63 / 8 节点');
+
+    await page
+      .getByRole('button', { name: 'UltraEP 热点动态双副本（MiniMax-M4 思路）', exact: true })
+      .click();
+    await expect(page.locator('.lab-msc__readout')).toContainText('热点动态双副本');
+  });
+
+  test('6.6 稳定性、稀疏升级与总结：切换单卡小集微调与大集群验证稠密 vs MoE 反转', async ({
+    page,
+  }) => {
+    await page.goto('/learn/06-moe/stability-upcycling-and-summary/');
+    const readout = page.locator('.lab-mtw__readout');
+    await expect(readout).toContainText('细粒度高稀疏 MoE');
+
+    const hw = page.getByRole('group', { name: '选择目标硬件显存规模' });
+    await (
+      await hydrated(hw.getByRole('button', { name: '消费级单卡（24 GiB）', exact: true }))
+    ).click();
+    const regime = page.getByRole('group', { name: '选择训练与微调阶段' });
+    await regime.getByRole('button', { name: '极小领域集垂直微调', exact: true }).click();
+    await expect(readout).toContainText('优先选择稠密模型');
+  });
+});

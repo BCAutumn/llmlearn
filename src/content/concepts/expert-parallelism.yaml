@@ -1,0 +1,21 @@
+name: 专家并行
+en: Expert Parallelism (EP)
+aliases: [EP, 第五维并行]
+summary: 把同一 MoE 层的不同专家分别放到不同 GPU 上存放与计算，成为 4D 并行之外的第五维分布式并行。
+body: |
+  MoE 模型动辄拥有数百个专家、总参数高达数百 B 到数 T，单张显卡根本装不下全部专家的权重与[[optimizer-states|优化器状态]]。**专家并行**（GShard，Lepikhin 等，2020）把同层的 $E$ 个专家均匀切分给 $\text{EP}$ 张显卡（每张卡只存 $E / \text{EP}$ 个专家），与第 5.5 节的 TP、CP、PP、DP 合称 5D 并行。
+
+  前向与反向时，各卡借由[[all-to-all|All-to-All]]通信把词元发往目标专家所在显卡算完再收回。由于跨节点带宽远低于机内 NVLink，前沿系统会刻意控制跨机扇出（如 DeepSeek-V3 在 2,048 卡 H800 上设 EP = 64 跨 8 节点、取消 TP，并将每词元最多路由节点数限制为 $M = 4$），或动态复制热点专家（如 MiniMax-M4 的 UltraEP）以化解通信长尾。
+prerequisites: [mixture-of-experts, tensor-parallelism, pipeline-parallelism, data-parallelism]
+related: [mixture-of-experts, all-to-all, tensor-parallelism, pipeline-parallelism, data-parallelism, zero-sharding, routing-collapse]
+introducedIn: 06-moe/memory-ep-and-inference
+sources:
+  - title: GShard（Lepikhin 等，2020）
+    url: https://arxiv.org/abs/2006.16668
+    locator: §2–§3 专家并行与自动分片
+  - title: DeepSeek-V3 Technical Report（DeepSeek-AI，2024）
+    url: https://arxiv.org/abs/2412.19437
+    locator: §3.2 EP = 64、PP = 16 DualPipe、无 TP 与节点受限路由 M = 4
+  - title: MiniMax-M4 Technical Report（MiniMax，2026）
+    url: https://arxiv.org/abs/2612.11484
+    locator: UltraEP 热点专家动态复制与异步同步

@@ -1,0 +1,18 @@
+name: 全交换通信
+en: All-to-All Communication
+aliases: [All-to-All, 词元派发与回收]
+summary: 每张显卡把不同片段分别发给组内其他指定显卡的集合通信，是专家并行中派发和回收词元的核心原语。
+body: |
+  与第 5.5 节数据并行或张量并行用到的[[all-reduce|All-Reduce]]（所有卡把相同位置的梯度加总再广播）不同，[[expert-parallelism|专家并行]]里每张卡上的不同词元要去往不同专家所在的目标卡——这需要用 **All-to-All** 集合通信完成个性化路由投递。
+
+  每个 MoE 层的前向传播包含两趟 All-to-All：第一趟叫 Dispatch（把本卡词元发送到选中专家所在的卡），算完专家 FFN 后再做第二趟 Combine（把专家输出按原顺序传回词元出发的卡并加权相加）；反向传播同样需要两趟。因此减少跨节点扇出、把 All-to-All 与计算流水重叠（如 DeepSeek-V3 的 DualPipe），是万卡 MoE 吞吐优化的关键。
+prerequisites: [expert-parallelism, all-reduce]
+related: [expert-parallelism, all-reduce, router, top-k-routing, pipeline-parallelism]
+introducedIn: 06-moe/memory-ep-and-inference
+sources:
+  - title: GShard（Lepikhin 等，2020）
+    url: https://arxiv.org/abs/2006.16668
+    locator: §3 专家并行 Dispatch 与 Combine 全交换通信
+  - title: DeepSeek-V3 Technical Report（DeepSeek-AI，2024）
+    url: https://arxiv.org/abs/2412.19437
+    locator: §3.2 跨节点 All-to-All 内核与计算通信重叠

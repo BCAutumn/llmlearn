@@ -9,7 +9,7 @@ body: |
   - **All-Gather**（全收集）：每张卡手里只有完整参数的一片，互相交换后，所有卡都临时拼出完整张量（ZeRO-3 / FSDP 前向和反向的核心操作）。
   - **Reduce-Scatter**（归约散射）：把各卡算出的完整梯度按块求和，但每张卡只保留属于自己负责的那一片。
 prerequisites: [matrix, gradient-descent]
-related: [data-parallelism, zero-sharding, tensor-parallelism]
+related: [data-parallelism, zero-sharding, tensor-parallelism, all-to-all]
 introducedIn: 05-pretraining/distributed-training
 sources:
   - title: 'ZeRO: Memory Optimizations Toward Training Trillion Parameter Models（Rajbhandari 等，2020）'

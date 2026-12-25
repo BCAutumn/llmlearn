@@ -9,7 +9,7 @@ body: |
   - **为何仍需 FP32 [[optimizer-states|主权重]]**：BF16 只有 7 位尾数，在 $[1, 2)$ 区间相邻刻度间距为 $1/128 \approx 0.0078$；如果单步权重改动小于半个刻度（约 $0.0039$），直接在 BF16 上加减会被四舍五入吞噬，导致模型停止学习。
   - **前沿 FP8 训练**：DeepSeek-V3（2024）通过按 $1 \times 128$ 激活块与 $128 \times 128$ 权重块做细粒度缩放，并定期用 FP32 累加，成功把超大规模训练推向 1 字节的 FP8（E4M3，最大 448）。
 prerequisites: [parameter, optimizer-states, flops]
-related: [loss-spike, qk-norm]
+related: [loss-spike, qk-norm, router-z-loss]
 introducedIn: 05-pretraining/mixed-precision-and-stability
 sources:
   - title: Mixed Precision Training（Micikevicius 等，2018）

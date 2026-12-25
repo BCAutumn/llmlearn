@@ -1,0 +1,18 @@
+name: 混合专家
+en: Mixture of Experts (MoE)
+aliases: [MoE, 稀疏混合专家]
+summary: 把一层前馈网络拆成多个并列的“专家”子网络，每个词元只挑其中少数几个参与计算。
+body: |
+  在标准的稠密 Transformer 里，每个词元经过一层都要乘遍该层的全部[[parameter|参数]]，模型容量与单词元计算量绑死在 $6ND$ 上。**混合专家**把参数占比高达八成以上的[[feed-forward-network|前馈网络]]替换成 $E$ 个结构相同的并行子网络（“专家”），并配一个极小的[[router|路由器]]为每个词元动态挑出少数 $K$ 个专家（$K \ll E$）。
+
+  这样一来，模型的总参数量（决定知识容量与显存占用）可以扩展到数千亿甚至数万亿，而每个词元实际消耗的激活参数量与浮点算力只相当于一个小得多的稠密模型。
+prerequisites: [feed-forward-network, swiglu, parameter]
+related: [sparse-activation, router, load-balancing-loss, fine-grained-experts, shared-expert, expert-parallelism, sparse-upcycling]
+introducedIn: 06-moe/dense-to-sparse-moe
+sources:
+  - title: Adaptive Mixtures of Local Experts（Jacobs 等，1991）
+    url: https://www.cs.toronto.edu/~hinton/absps/jjnh91.pdf
+    locator: 摘要（混合局部专家原始构想）
+  - title: Outrageously Large Neural Networks（Shazeer 等，2017）
+    url: https://arxiv.org/abs/1701.06538
+    locator: §2 稀疏门控混合专家层

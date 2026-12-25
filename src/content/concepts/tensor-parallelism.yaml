@@ -7,7 +7,7 @@ body: |
 
   每层前向需 2 次、反向需 2 次阻塞式 All-Reduce，通信位于关键路径上，因此张量并行极度依赖高速互联，通常被严格限制在同一台服务器的 NVLink 域内（如单机 8 张 H100，$TP \le 8$）。
 prerequisites: [matrix-multiplication, self-attention, feed-forward-network, all-reduce]
-related: [pipeline-parallelism, zero-sharding, mfu]
+related: [pipeline-parallelism, zero-sharding, mfu, expert-parallelism]
 introducedIn: 05-pretraining/distributed-training
 sources:
   - title: 'Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism（Shoeybi 等，2019）'

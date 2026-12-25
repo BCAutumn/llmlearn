@@ -1,0 +1,21 @@
+name: 无辅助损失负载均衡
+en: Auxiliary-Loss-Free Load Balancing
+aliases: [动态偏置负载均衡]
+summary: 在路由打分上加一个随负载动态微调的偏置项 bᵢ，只管挑专家、不干扰主损失梯度。
+body: |
+  传统[[load-balancing-loss|负载均衡损失]]直接并入总损失函数，其梯度会与预测下一个词的主交叉熵互相冲突。**无辅助损失负载均衡**（Wang 等，2024；DeepSeek-V3 采用）改在每个专家的路由亲和度上加一个独立偏置 $b_i$：挑选 Top-$K$ 专家时看 $s_{i,t} + b_i$，而真正乘回专家输出的门控权重仍使用原始亲和度 $s_{i,t}$。
+
+  每步训练结束后，系统检查各专家的负载盈亏：过载专家把 $b_i$ 减一小步 $\gamma$，欠载专家把 $b_i$ 加一小步 $\gamma$（DeepSeek-V3 在前 14.3 万亿词元取 $\gamma = 0.001$，最后 5,000 亿词元冻结为 0，仅辅以系数 $10^{-4}$ 的极弱序列防极端项）。这套做法把负载均衡与语言建模梯度解耦；MiniMax-M4 进一步在多模态场景下将其演进为仅由文本词元驱动偏置更新。
+prerequisites: [router, load-balancing-loss]
+related: [routing-collapse, load-balancing-loss, top-k-routing]
+introducedIn: 06-moe/load-balancing-and-capacity
+sources:
+  - title: Auxiliary-Loss-Free Load Balancing Strategy for Mixture-of-Experts（Wang 等，2024）
+    url: https://arxiv.org/abs/2408.15664
+    locator: §3 动态偏置更新规则与无干扰梯度分析
+  - title: DeepSeek-V3 Technical Report（DeepSeek-AI，2024）
+    url: https://arxiv.org/abs/2412.19437
+    locator: §2.1.2 无辅助损失负载均衡与 γ = 0.001 配置
+  - title: MiniMax-M4 Technical Report（MiniMax，2026）
+    url: https://arxiv.org/abs/2612.11484
+    locator: 模态分离负载均衡（文本动态偏置与视觉路由隔离）

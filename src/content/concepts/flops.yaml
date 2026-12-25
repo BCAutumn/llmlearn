@@ -7,7 +7,7 @@ body: |
 
   对稠密 Transformer 的[[pretraining]]而言，前向传播每个词元经过每个参数做 1 次乘加（约 $2N$），反向传播同时要算“对输入的梯度”和“对权重的梯度”两次同等规模矩阵乘（约 $4N$），合起来每词元约 $6N$，总运算量常用 $C \approx 6ND$ 速算（超长序列时还需加上随序列长度增长的注意力项 $12 L S d \cdot D$）。
 prerequisites: [matrix-multiplication, parameter]
-related: [mfu, scaling-laws]
+related: [mfu, scaling-laws, sparse-activation]
 introducedIn: 05-pretraining/compute-and-flops
 sources:
   - title: Scaling Laws for Neural Language Models（Kaplan 等，2020）

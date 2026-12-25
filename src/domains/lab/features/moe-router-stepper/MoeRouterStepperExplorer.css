@@ -1,0 +1,125 @@
+.lab-mrs {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.lab-mrs__controls {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.lab-mrs__sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3);
+}
+
+.lab-mrs__toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.lab-mrs__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: var(--space-2);
+}
+
+.lab-mrs__card {
+  display: grid;
+  gap: 6px;
+  padding: var(--space-3);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-m);
+  background: var(--color-bg);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-mrs__card--active {
+  border-color: var(--ink-q);
+  background: var(--ink-q-wash);
+}
+
+.lab-mrs__card--idle {
+  opacity: 0.64;
+}
+
+.lab-mrs__card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.lab-mrs__badge {
+  font-size: 11px;
+  color: var(--color-ink-3);
+}
+
+.lab-mrs__card--active .lab-mrs__badge {
+  color: var(--ink-q);
+  font-weight: 600;
+}
+
+.lab-mrs__card-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+  color: var(--color-ink-2);
+}
+
+.lab-mrs__card-row code {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--color-ink);
+}
+
+.lab-mrs__bar-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-rule);
+  overflow: hidden;
+}
+
+.lab-mrs__bar-fill {
+  height: 100%;
+  background: var(--ink-q);
+  transition: width 160ms ease;
+}
+
+.lab-mrs__status {
+  display: grid;
+  gap: 6px;
+  padding: var(--space-3);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-m);
+  background: var(--color-bg);
+}
+
+.lab-mrs__status--ok {
+  border-left: 3px solid var(--ink-v);
+}
+
+.lab-mrs__status--warn {
+  border-left: 3px solid var(--div-pos);
+  background: color-mix(in srgb, var(--div-pos) 8%, var(--color-bg));
+}
+
+.lab-mrs__status-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  font-family: var(--font-mono);
+}
+
+.lab-mrs__readout {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.75;
+  color: var(--color-ink);
+}

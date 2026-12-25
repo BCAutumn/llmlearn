@@ -1,0 +1,20 @@
+name: 路由器 z-loss
+en: Router z-loss
+aliases: [路由 z 损失]
+summary: 惩罚路由器原始打分的对数和指数平方，防止路由器 logits 漂移引发半精度溢出与损失尖峰。
+body: |
+  在半精度大规模 MoE 预训练中，[[router|路由器]]的原始输出打分 $h_{x,i}$ 往往会越飘越大；经过 softmax 指数运算时极易引发数值上溢、舍入失真和剧烈[[loss-spike|损失尖峰]]。ST-MoE（Zoph 等，2022）提出了作用在路由器上的 **Router z-loss**：
+
+  $$\mathcal{L}_z = \frac{c_z}{T}\sum_{x \in B}\left(\log \sum_{i=1}^{E} e^{h_{x,i}}\right)^2$$
+
+  它与第 5.6 节 PaLM 锚定词表输出端的 z-loss 数学形式相同，但作用在每层路由器打分上（典型系数 $c_z$ 约 $10^{-3}$，略高于 PaLM 输出端常用的 $10^{-4}$），并常与**路由器保持 FP32 选择性精度**配合使用，在几乎不损失模型质量的前提下大幅提升 MoE 训练稳定性。
+prerequisites: [router, loss-spike, softmax]
+related: [router, loss-spike, qk-norm, mixed-precision, load-balancing-loss]
+introducedIn: 06-moe/stability-upcycling-and-summary
+sources:
+  - title: ST-MoE（Zoph 等，2022）
+    url: https://arxiv.org/abs/2202.08906
+    locator: §3.2 Router z-loss 与路由器 FP32 选择性精度
+  - title: OLMoE（Muennighoff 等，2024）
+    url: https://arxiv.org/abs/2409.02060
+    locator: §3 Router z-loss 稳定性消融实验

@@ -1,0 +1,15 @@
+name: 稀疏升级
+en: Sparse Upcycling
+aliases: [稠密转稀疏, Upcycling]
+summary: 把已预训练好的稠密模型前馈层复制多份初始化为专家，接上新路由器继续训练以低成本获得 MoE 模型。
+body: |
+  从零开始预训练一座大型 MoE 模型动辄消耗数百万 GPU 卡时。**稀疏升级**（Komatsuzaki 等，2022）提供了一条复用已有算力的捷径：直接拿一个已经训练成熟的稠密模型检查点，把它的词表、注意力和归一化权重原样保留，将每层的[[feed-forward-network|前馈网络]]复制 $E$ 份作为初始专家，再随机初始化一个轻量[[router|路由器]]，随后在额外数据上继续预训练。
+
+  在训练初期，所有专家副本完全相同，模型无缝继承了原稠密模型的语言能力；随着后续训练推进，不同专家在路由分流下逐渐分化。稀疏升级能用远低于从零训练的算力快速跨越冷启动，但在超长词元预算下，其最终性能上限是否追平从零训练的细粒度 MoE，仍取决于升级架构设计与续训规模。
+prerequisites: [mixture-of-experts, pretraining, feed-forward-network]
+related: [mixture-of-experts, fine-grained-experts, router, scaling-laws]
+introducedIn: 06-moe/stability-upcycling-and-summary
+sources:
+  - title: 'Sparse Upcycling: Training Mixture-of-Experts from Dense Checkpoints（Komatsuzaki 等，2022）'
+    url: https://arxiv.org/abs/2212.05055
+    locator: §2–§4 稠密权重复制初始化与 T5 / ViT 升级实验

@@ -1,0 +1,18 @@
+name: 路由器
+en: Router / Gating Network
+aliases: [门控网络, 路由网络]
+summary: MoE 层入口处的一个轻量线性打分器，负责把当前词元向量派发给最匹配的少数专家。
+body: |
+  对隐藏维度为 $d$、拥有 $E$ 个专家的 MoE 层，**路由器**通常只是一个 $d \times E$ 的线性投影矩阵 $W_g$：输入词元向量 $x$ 乘上 $W_g$ 得到 $E$ 个实数打分 $z = x W_g$，经[[softmax]]或 sigmoid 转成亲和权重后，通过[[top-k-routing|Top-K 路由]]选出得分最高的 $K$ 个专家，并用对应的门控系数对这 $K$ 个专家的输出加权求和。
+
+  尽管路由器掌控着整层九成以上参数的流量分配，它自身的参数量微乎其微（在 Mixtral 8×7B 中全模型路由器仅占 0.002%，在 DeepSeek-V3 中仅占 0.016%）。
+prerequisites: [matrix-multiplication, softmax, mixture-of-experts]
+related: [mixture-of-experts, top-k-routing, routing-collapse, load-balancing-loss, fine-grained-experts, shared-expert, all-to-all, router-z-loss, sparse-upcycling]
+introducedIn: 06-moe/router-and-gating
+sources:
+  - title: GShard（Lepikhin 等，2020）
+    url: https://arxiv.org/abs/2006.16668
+    locator: §2 门控网络与 Top-2 派发
+  - title: Mixtral of Experts（Jiang 等，2024）
+    url: https://arxiv.org/abs/2401.04088
+    locator: §2 路由器结构与门控公式

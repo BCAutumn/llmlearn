@@ -9,7 +9,7 @@ body: |
 
   一层前馈网络的权重有 $2 \times 512 \times 2048$ 个，是同一层注意力里四个投影矩阵的两倍。
 prerequisites: [matrix-multiplication, relu]
-related: [layer, residual-connection, parameter]
+related: [layer, residual-connection, parameter, mixture-of-experts]
 introducedIn: 02-attention/residual-layernorm-ffn
 sources:
   - title: Attention Is All You Need

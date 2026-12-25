@@ -1,0 +1,18 @@
+name: 共享专家
+en: Shared Expert
+aliases: [常驻共享专家, 共享专家隔离]
+summary: MoE 层中绕过路由器、对每个词元始终激活的少量专家，专门吸收跨语境的通用基础模式。
+body: |
+  如果所有专家都靠[[router|路由器]]按词元挑选，基础语法、常见搭配这类几乎每句话都要用到的通用知识，就会被迫在几十上百个路由专家里重复背诵，挤占专业化空间。**共享专家隔离**（DeepSeekMoE，Dai 等，2024）专门划出 $K_s$ 个常驻专家（如 DeepSeek-V3 与 MiniMax-M4 均设 1 个共享专家），无论输入什么词元都必定激活并与路由专家输出相加。
+
+  这一设计把高频共性知识集中收纳，让其余路由专家更纯粹地分化长尾专长。不过它并非唯一答案：Qwen3 系列（2025）通过全局批次负载均衡与 128 选 8 细粒度路由，在不设共享专家的情况下同样实现了强分化。
+prerequisites: [mixture-of-experts, fine-grained-experts]
+related: [mixture-of-experts, fine-grained-experts, router, load-balancing-loss]
+introducedIn: 06-moe/fine-grained-and-shared-experts
+sources:
+  - title: DeepSeekMoE（Dai 等，2024）
+    url: https://arxiv.org/abs/2401.06066
+    locator: §3.2 共享专家隔离与参数冗余消除
+  - title: DeepSeek-V3 Technical Report（DeepSeek-AI，2024）
+    url: https://arxiv.org/abs/2412.19437
+    locator: §2.1.2 1 个共享专家 + 256 个路由专家配置

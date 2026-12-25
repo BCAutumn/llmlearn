@@ -7,7 +7,7 @@ body: |
 
   Kaplan 等人（2020）系统建立了这一框架；Hoffmann 等人（2022，Chinchilla）修正了学习率调度设置，发现固定训练算力时模型参数量与训练词元数应大致等比例扩展。需要留意，规模定律预测的是连续的验证损失，并不保证所有离散评测题的准确率都同步平滑上升，且依赖数据质量稳定与未过度重复等前提。
 prerequisites: [pretraining, cross-entropy, parameter]
-related: [chinchilla-optimal, flops]
+related: [chinchilla-optimal, flops, sparse-activation, fine-grained-experts, sparse-upcycling]
 introducedIn: 05-pretraining/scaling-laws
 sources:
   - title: Scaling Laws for Neural Language Models（Kaplan 等，2020）

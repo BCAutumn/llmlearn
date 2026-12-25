@@ -7,7 +7,7 @@ body: |
 
   诱因往往是多重因素叠加：特定批次数据与模型当前权重状态的罕见共振、注意力点积无节制增长导致 [[softmax]] 饱和、词表输出 logits 整体漂移，或万卡集群中的隐性硬件数值错误。常见应对既包含事后止损（回滚到尖峰前约 100 步的检查点并跳过异常窗口内的批次），也包含事前架构防护（如 [[qk-norm]] 与 z-loss）。
 prerequisites: [loss-function, gradient-descent, softmax]
-related: [mixed-precision, qk-norm, pre-ln]
+related: [mixed-precision, qk-norm, pre-ln, router-z-loss]
 introducedIn: 05-pretraining/mixed-precision-and-stability
 sources:
   - title: 'PaLM: Scaling Language Modeling with Pathways（Chowdhery 等，2022）'

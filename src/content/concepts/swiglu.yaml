@@ -7,7 +7,7 @@ body: |
 
   多了一个矩阵，为了保持参数量和计算量和原来的 $4d$ 前馈层相当，中间层宽度通常缩小为原来的约三分之二（即 $\frac{8}{3}d$，工程上常取整到 256 或 1024 的倍数）。Shazeer（2020）在同等参数与计算量下对比了多种门控变体，SwiGLU 与 GEGLU 持续优于 ReLU 与 GELU。
 prerequisites: [feed-forward-network, relu]
-related: [parameter, layer]
+related: [parameter, layer, mixture-of-experts]
 introducedIn: 03-modern-architecture/rmsnorm-prenorm-and-swiglu
 sources:
   - title: GLU Variants Improve Transformer
