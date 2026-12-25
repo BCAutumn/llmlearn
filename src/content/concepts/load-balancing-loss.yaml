@@ -3,7 +3,7 @@ en: Auxiliary Load-Balancing Loss
 aliases: [辅助负载均衡损失, LBL]
 summary: 加在主交叉熵旁的辅助惩罚项，迫使路由器将词元较均匀地分配给全部专家。
 body: |
-  Switch Transformer 提出的经典**负载均衡损失**写作 $L_{\text{aux}} = \alpha \cdot E \sum_{i=1}^E f_i P_i$，其中 $f_i$ 是批次内实际派给第 $i$ 个专家的词元比例，$P_i$ 是路由器分配给第 $i$ 个专家的平均概率。当派发比例与平均路由概率对齐（$f_i = P_i$）时，式子化为 $\alpha E \sum f_i^2$，由柯西—施瓦茨不等式可知在完全均匀 $f_i = 1/E$ 处严格取得最小值 $\alpha$；若全部词元坍缩到一个专家，则飙升至 $\alpha E$。
+  Switch Transformer 提出的经典**负载均衡损失**写作 $L_{\text{aux}} = \alpha \cdot E \sum_{i=1}^E f_i P_i$，其中 $f_i$ 是批次内实际派给第 $i$ 个专家的词元比例，$P_i$ 是路由器分配给第 $i$ 个专家的平均概率。当派发比例与平均路由概率对齐（$f_i = P_i$）且完全均匀时，指标 $E \sum f_i P_i$ 取参考值 $1.0$（损失为 $\alpha$）；若全部词元坍缩到一个专家，则飙升至 $\alpha E$。需要注意，若 $f_i$ 与 $P_i$ 脱节，该乘积也可低于 $1.0$，因此 $1.0$ 是均匀对齐时的参考值而非任意 $(f, P)$ 下的严格数学下界。
 
   尽管 $f_i$ 本身是不可导的计数比例，它与可导的 $P_i$ 相乘后便能给过载专家施加负梯度。该损失的系数 $\alpha$ 需要谨慎拿捏：过小压不住坍缩，过大则与语言建模主目标互相拉扯；此外按微批而非全局批次计算还容易强迫单条专业序列强行分散、损伤专家分工。
 prerequisites: [loss-function, router, routing-collapse]

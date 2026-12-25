@@ -1027,7 +1027,26 @@ test.describe('第 5 章：预训练', () => {
     await expect(readout).toContainText('进位计算规律');
   });
 
-  test('5.2 规模定律：拖动 IsoFLOP 参数量并切换过训练视角', async ({ page }) => {
+  test('5.2 一条训练样本如何变成一次参数更新：验证 8 词元打包损失 2.83 困惑度与两词梯度下降', async ({
+    page,
+  }) => {
+    await page.goto('/learn/05-pretraining/sample-to-update/');
+    const kpis = page.locator('.lab-tsw__kpis');
+    await expect(kpis).toContainText('6 / 8');
+    await expect(kpis).toContainText('9.00 bits');
+    await expect(kpis).toContainText('2.83');
+
+    const tabs = page.getByRole('group', { name: '切换单样本训练步骤视图' });
+    await (
+      await hydrated(
+        tabs.getByRole('button', { name: '2. 一次梯度下降如何抬高正确词概率', exact: true }),
+      )
+    ).click();
+    await expect(kpis).toContainText('−0.75');
+    await expect(kpis).toContainText('41.4%');
+  });
+
+  test('5.3 规模定律：拖动 IsoFLOP 参数量、验证固定模型持续下降与过训练视角', async ({ page }) => {
     await page.goto('/learn/05-pretraining/scaling-laws/');
     const readout = page.locator('.lab-scl__readout');
 
@@ -1035,11 +1054,13 @@ test.describe('第 5 章：预训练', () => {
     const slider = page.getByRole('slider', { name: '模型参数量 N' });
     await (await hydrated(slider)).fill('10.86');
     await expect(readout).toContainText('谷底');
-    await page.getByRole('button', { name: '2. 为什么现代模型“过训练”？' }).click();
+    await page.getByRole('button', { name: '2. 固定模型 N（持续增数据）' }).click();
+    await expect(readout).toContainText('单调下降');
+    await page.getByRole('button', { name: '3. 真实模型 D/N 演进' }).click();
     await expect(readout).toContainText('1,868');
   });
 
-  test('5.3 算力账单：切换序列长度到 128K 观察注意力算力占比反超', async ({ page }) => {
+  test('5.4 算力账单：切换序列长度到 128K 观察注意力算力占比反超', async ({ page }) => {
     await page.goto('/learn/05-pretraining/compute-and-flops/');
     const readout = page.locator('.lab-cbc__readout');
 
@@ -1048,7 +1069,7 @@ test.describe('第 5 章：预训练', () => {
     await expect(readout).toContainText('131,072');
   });
 
-  test('5.4 训练显存墙：切换推理与训练及激活重计算模式验证显存变化', async ({ page }) => {
+  test('5.5 训练显存墙：切换推理与训练及激活重计算模式验证显存变化', async ({ page }) => {
     await page.goto('/learn/05-pretraining/training-memory-wall/');
     const summary = page.locator('.lab-tmem__summary');
     const workload = page.getByRole('group', { name: '切换推理或训练负载' });
@@ -1064,25 +1085,49 @@ test.describe('第 5 章：预训练', () => {
     await expect(summary).toContainText('可装入单张 80 GiB H100');
   });
 
-  test('5.5 分布式训练：切换 ZeRO/4D 预设、张量并行手算与流水线调度气泡对比', async ({ page }) => {
-    await page.goto('/learn/05-pretraining/distributed-training/');
+  test('5.6 数据并行与 ZeRO：验证 4 卡集合通信手算与 8 卡 ZeRO-3 显存压降', async ({ page }) => {
+    await page.goto('/learn/05-pretraining/data-parallel-and-zero/');
     const parReadout = page.locator('.lab-par__readout');
-    const presets = page.getByRole('group', { name: '选择经典集群配置' });
+    await expect(parReadout).toContainText('[2, 4, 6, 8]');
 
-    await expect(parReadout).toContainText('119.7 GiB');
+    const commSteps = page.getByRole('group', { name: '选择集合通信步骤' });
     await (
-      await hydrated(presets.getByRole('button', { name: '8 卡跑 8B（ZeRO-3）', exact: true }))
+      await hydrated(
+        commSteps.getByRole('button', {
+          name: '2. 四参数 Reduce-Scatter（ZeRO 前半步）',
+          exact: true,
+        }),
+      )
     ).click();
+    await expect(parReadout).toContainText('[5, 4, 2, 4]');
+
+    const tabs = page.getByRole('group', { name: '切换分布式并行视图' });
+    await tabs
+      .getByRole('button', { name: '2. 数据并行与 ZeRO-1/2/3 显存拆解', exact: true })
+      .click();
+    await expect(parReadout).toContainText('119.7 GiB');
+    const presets = page.getByRole('group', { name: '选择经典集群配置' });
+    await presets.getByRole('button', { name: '8 卡跑 8B（ZeRO-3）', exact: true }).click();
     await expect(parReadout).toContainText('15.0 GiB');
+  });
+
+  test('5.7 模型并行与多维并行：验证张量并行 [5, 4]、16,384 卡 4D 预设与 1F1B 流水线气泡', async ({
+    page,
+  }) => {
+    await page.goto('/learn/05-pretraining/model-and-4d-parallelism/');
+    const parReadout = page.locator('.lab-par__readout');
+    await (
+      await hydrated(page.getByRole('button', { name: '4. 单次 All-Reduce', exact: true }))
+    ).click();
+    await expect(parReadout).toContainText('[5, 4]');
+
+    const tabs = page.getByRole('group', { name: '切换分布式并行视图' });
+    await tabs.getByRole('button', { name: '2. 4D 并行集群显存账单', exact: true }).click();
+    const presets = page.getByRole('group', { name: '选择经典集群配置' });
     await presets
       .getByRole('button', { name: 'Llama 3 405B · 128K（16,384 卡）', exact: true })
       .click();
     await expect(page.locator('.lab-par__kpis')).toContainText('16,384');
-
-    const tabs = page.getByRole('group', { name: '切换分布式并行视图' });
-    await tabs.getByRole('button', { name: '2. 张量并行分块手算', exact: true }).click();
-    await page.getByRole('button', { name: '4. 单次 All-Reduce', exact: true }).click();
-    await expect(parReadout).toContainText('[5, 4]');
 
     const pipeModes = page.getByRole('group', { name: '选择流水线并行调度策略' });
     const pipeKpis = page.locator('.lab-pipe__kpis');
@@ -1096,7 +1141,7 @@ test.describe('第 5 章：预训练', () => {
     await expect(pipeKpis).toContainText('15.8%');
   });
 
-  test('5.6 混合精度与稳定性：检查 FP16 上溢、BF16 吞噬曲线与万卡自动/人工恢复对比', async ({
+  test('5.8 混合精度与稳定性：检查 FP16 上溢/次正规/归零、BF16 吞噬与万卡容错恢复', async ({
     page,
   }) => {
     await page.goto('/learn/05-pretraining/mixed-precision-and-stability/');
@@ -1106,9 +1151,9 @@ test.describe('第 5 章：预训练', () => {
 
     const cases = page.getByRole('group', { name: '选择典型测试数值' });
     await (
-      await hydrated(cases.getByRole('button', { name: '较大激活 500', exact: true }))
+      await hydrated(cases.getByRole('button', { name: '极小梯度 1e-8', exact: true }))
     ).click();
-    await expect(fplRows).toContainText('溢出 NaN');
+    await expect(fplRows).toContainText('下溢归零');
 
     const tabs = page.getByRole('group', { name: '切换混合精度实验视图' });
     await tabs.getByRole('button', { name: '2. 权重微调“吞噬”实验', exact: true }).click();
@@ -1125,10 +1170,12 @@ test.describe('第 5 章：预训练', () => {
     await expect(cfsKpis).toContainText('45.6%');
   });
 
-  test('5.7 优化与中期训练：切换 WSD/余弦、梯度裁剪几何与临界批次阶段对比', async ({ page }) => {
+  test('5.9 优化与中期训练：验证 WSD 主干分叉、梯度裁剪几何与临界批次阶段对比', async ({
+    page,
+  }) => {
     await page.goto('/learn/05-pretraining/optimization-and-midtraining/');
     const lrcReadout = page.locator('.lab-lrc__readout');
-    await expect(lrcReadout).toContainText('150%');
+    await expect(lrcReadout).toContainText('分叉结构');
 
     const optTabs = page.getByRole('group', { name: '切换优化调度实验视图' });
     await (
@@ -1151,7 +1198,7 @@ test.describe('第 5 章：预训练', () => {
     await expect(bntKpis).toContainText('噪声主导区');
   });
 
-  test('5.8 长上下文扩展：对比顺序切分 7 倍因果失衡与 Zig-Zag 完美均衡', async ({ page }) => {
+  test('5.10 长上下文扩展：对比顺序切分 7 倍因果失衡与 Zig-Zag 完美均衡', async ({ page }) => {
     await page.goto('/learn/05-pretraining/long-context-and-summary/');
     const cplKpis = page.locator('.lab-cpl__kpis');
     await expect(cplKpis).toContainText('7.0×');
@@ -1191,10 +1238,11 @@ test.describe('第 6 章：混合专家（MoE）', () => {
     await expect(kpis).toContainText('2.4%');
   });
 
-  test('6.2 路由器怎么派活：验证 Top-1 梯度陷阱与 Switch 恢复梯度', async ({ page }) => {
+  test('6.2 路由器打分、门控与梯度：验证完整残差合成与 Top-1 梯度陷阱', async ({ page }) => {
     await page.goto('/learn/06-moe/router-and-gating/');
     const status = page.locator('.lab-mrs__status');
     await expect(status).toContainText('路由梯度：畅通');
+    await expect(status).toContainText('0.926');
 
     const topKGroup = page.getByRole('group', { name: '选择激活专家数量 Top-K' });
     await (
@@ -1209,31 +1257,62 @@ test.describe('第 6 章：混合专家（MoE）', () => {
     await expect(status).toContainText('路由梯度：畅通');
   });
 
-  test('6.3 负载均衡：验证严重坍缩丢词与动态偏置仿真对比', async ({ page }) => {
+  test('6.3 一批词元如何经过 MoE 层：验证 [6,5,3,2] 分桶、容量=4 丢 3 份与两卡 EP 跨卡 7 份', async ({
+    page,
+  }) => {
+    await page.goto('/learn/06-moe/batch-through-moe/');
+    const kpis = page.locator('.lab-mbf__kpis');
+    await expect(kpis).toContainText('[6, 5, 3, 2]');
+
+    const cap = page.getByRole('group', { name: '切换专家容量上限' });
+    await (
+      await hydrated(cap.getByRole('button', { name: '静态容量上限 = 4（观察丢词）', exact: true }))
+    ).click();
+    await expect(kpis).toContainText('3 / 16 份');
+
+    await cap.getByRole('button', { name: '无丢词（动态分组）', exact: true }).click();
+    const gpus = page.getByRole('group', { name: '切换单卡与两卡专家并行' });
+    await gpus
+      .getByRole('button', { name: '两卡 EP（卡 0 管 E1/E2 · 卡 1 管 E3/E4）', exact: true })
+      .click();
+    await expect(kpis).toContainText('7 份往返');
+  });
+
+  test('6.4 负载均衡：验证 f≠P 反例 0.885 < 1.00、坍缩丢词与机制示意曲线', async ({ page }) => {
     await page.goto('/learn/06-moe/load-balancing-and-capacity/');
     const kpis = page.locator('.lab-lbl__kpis');
     await expect(kpis).toContainText('32 词元/专家');
 
     const presets = page.getByRole('group', { name: '选择专家负载分配场景' });
     await (
-      await hydrated(presets.getByRole('button', { name: '严重坍缩 [88, 6, 4, 2]', exact: true }))
+      await hydrated(
+        presets.getByRole('button', { name: 'f ≠ P 反例（2 专家 4 词：0.885 < 1）', exact: true }),
+      )
     ).click();
+    await expect(kpis).toContainText('0.885');
+
+    await presets.getByRole('button', { name: '严重坍缩 [88, 6, 4, 2]', exact: true }).click();
     await expect(kpis).toContainText('56%');
 
     const tabs = page.getByRole('group', { name: '切换负载均衡实验视图' });
     await tabs
-      .getByRole('button', { name: '2. 坍缩 vs. 辅助损失 vs. 动态偏置 bᵢ', exact: true })
+      .getByRole('button', {
+        name: '2. 坍缩 vs. 辅助损失 vs. 动态偏置 bᵢ（机理示意）',
+        exact: true,
+      })
       .click();
-    await expect(page.locator('.lab-lbl__readout')).toContainText('垄断超八成词元');
+    await expect(page.locator('.lab-lbl__caveat')).toContainText('机制示意');
 
     const strategies = page.getByRole('group', { name: '选择负载均衡策略' });
     await strategies
       .getByRole('button', { name: '4. 无辅助损失动态偏置 bᵢ（DeepSeek-V3）', exact: true })
       .click();
-    await expect(page.locator('.lab-lbl__readout')).toContainText('无辅助损失动态偏置策略');
+    await expect(page.locator('.lab-lbl__readout')).toContainText('无辅助损失动态偏置');
   });
 
-  test('6.4 细粒度专家与共享专家：切换切分倍数 m 与共享专家数验证组合爆炸', async ({ page }) => {
+  test('6.5 细粒度专家与共享专家：切换切分倍数 m 与共享专家数验证组合空间变化', async ({
+    page,
+  }) => {
     await page.goto('/learn/06-moe/fine-grained-and-shared-experts/');
     const kpis = page.locator('.lab-fgc__kpis');
     await expect(kpis).toContainText('28 种');
@@ -1249,16 +1328,20 @@ test.describe('第 6 章：混合专家（MoE）', () => {
     await expect(kpis).toContainText('1 共享 + 31 选 7');
   });
 
-  test('6.5 系统账单：切换精度与并发批次验证唤醒曲线，切换跨节点 M=4 与 UltraEP', async ({
-    page,
-  }) => {
+  test('6.6 系统账单：验证每输出词元权重读取下降、跨节点 M=4 与 UltraEP', async ({ page }) => {
     await page.goto('/learn/06-moe/memory-ep-and-inference/');
     const kpis = page.locator('.lab-msc__kpis');
     await expect(kpis).toContainText('3.1%');
 
+    const models = page.getByRole('group', { name: '选择推理分析模型' });
+    await (
+      await hydrated(models.getByRole('button', { name: 'Mixtral 8×7B（8 选 2）', exact: true }))
+    ).click();
+    await expect(kpis).toContainText('24.0 GiB/词元');
+
     const slider = page.getByRole('slider', { name: '并发批次 B' });
-    await (await hydrated(slider)).fill('7');
-    await expect(kpis).toContainText('98.3%');
+    await slider.fill('4'); // B = 16
+    await expect(kpis).toContainText('5.38 GiB/词元');
 
     const tabs = page.getByRole('group', { name: '切换 MoE 系统账单视图' });
     await tabs
@@ -1273,20 +1356,20 @@ test.describe('第 6 章：混合专家（MoE）', () => {
     await expect(page.locator('.lab-msc__readout')).toContainText('热点动态双副本');
   });
 
-  test('6.6 稳定性、稀疏升级与总结：切换单卡小集微调与大集群验证稠密 vs MoE 反转', async ({
-    page,
-  }) => {
+  test('6.7 稳定性、稀疏升级与选型：验证单张 H100 标为物理不可行而非误导高分', async ({ page }) => {
     await page.goto('/learn/06-moe/stability-upcycling-and-summary/');
     const readout = page.locator('.lab-mtw__readout');
     await expect(readout).toContainText('细粒度高稀疏 MoE');
 
     const hw = page.getByRole('group', { name: '选择目标硬件显存规模' });
     await (
-      await hydrated(hw.getByRole('button', { name: '消费级单卡（24 GiB）', exact: true }))
+      await hydrated(hw.getByRole('button', { name: '单张 H100（80 GiB）', exact: true }))
     ).click();
+    await expect(page.locator('.lab-mtw__cards')).toContainText('物理不可行 / 不建议');
+
     const regime = page.getByRole('group', { name: '选择训练与微调阶段' });
     await regime.getByRole('button', { name: '极小领域集垂直微调', exact: true }).click();
-    await expect(readout).toContainText('优先选择稠密模型');
+    await expect(readout).toContainText('优先选择稠密基座');
   });
 });
 

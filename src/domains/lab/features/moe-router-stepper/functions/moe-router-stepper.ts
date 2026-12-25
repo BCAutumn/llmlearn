@@ -48,7 +48,7 @@ export const TOP_K_OPTIONS = [
 export const GATING_MODE_OPTIONS = [
   { key: 'softmax-all', label: '全专家 Softmax 不重归一（Switch/OLMoE）' },
   { key: 'softmax-topk', label: 'Top-K 内重归一 Softmax（Mixtral/Qwen3）' },
-  { key: 'sigmoid', label: '独立 Sigmoid 归一化（DeepSeek）' },
+  { key: 'sigmoid', label: '独立 Sigmoid 归一化（DeepSeek 风格简化版）' },
 ] as const;
 
 export const GATE_MULTIPLY_OPTIONS = [

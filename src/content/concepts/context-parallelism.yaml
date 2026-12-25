@@ -3,7 +3,7 @@ en: context parallelism (CP) & Ring Attention
 aliases: [上下文并行, Ring Attention, Zig-Zag 注意力]
 summary: 沿着超长输入序列的词元维度把单条样本切分给多张 GPU，通过环形传接或收集键值对协同计算精确自注意力，并用首尾配对（Zig-Zag）消除因果掩码导致的负载失衡。
 body: |
-  当预训练序列从 8K 拉长到 128K 时，即便单层权重经[[tensor-parallelism]]切开，单条超长序列的前向激活显存（5.4 节）依然可能超出单张显卡容量。**上下文并行**（CP）将单条长序列沿词元位置切成多片分给不同 GPU，每张卡只存自己那一段的查询 $Q$ 和激活，通过环形轮传键值块（Ring Attention，Liu 等，2024）或 All-Gather 收集 KV 完成精确[[self-attention]]。
+  当预训练序列从 8K 拉长到 128K 时，即便单层权重经[[tensor-parallelism]]切开，单条超长序列的前向激活显存（5.5 节）依然可能超出单张显卡容量。**上下文并行**（CP）将单条长序列沿词元位置切成多片分给不同 GPU，每张卡只存自己那一段的查询 $Q$ 和激活，通过环形轮传键值块（Ring Attention，Liu 等，2024）或 All-Gather 收集 KV 完成精确[[self-attention]]。
 
   因为解码器采用下三角[[masking|因果掩码]]，若按顺序连续切分序列，排在末尾的 GPU 必须回头看完整篇长文，计算量是第一张卡的 $2\cdot \text{CP} - 1$ 倍（如 4 卡达 7 倍）。Brandon 等（2023）的 Striped Attention 率先通过条带交错打破失衡；现代工程实现（如 `ring-flash-attention` 与 Llama 3 / Megatron-Core CP）常采用保留连续分块局部性的 **Zig-Zag 首尾配对**，把序列切成 $2\cdot \text{CP}$ 片后对称配对分给每张卡，将所有卡的因果下三角面积拉平到 1.0× 均衡。
 prerequisites: [self-attention, masking, tensor-parallelism]

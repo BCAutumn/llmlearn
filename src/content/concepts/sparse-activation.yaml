@@ -5,7 +5,7 @@ summary: 每次前向和反向只唤醒全模型参数的一小部分参与乘�
 body: |
   稠密模型每处理一个[[token|词元]]都要动用 100% 的参数，训练总算力近似为 $6 N D$。**稀疏激活**把模型的参数分成总参数量 $N_{\text{total}}$ 与单词元激活参数量 $N_{\text{active}}$ 两个账本：每条词元只流经注意力层、词表和被路由器挑中的少数专家，训练算力因而降为约 $6 N_{\text{active}} D$。
 
-  例如 DeepSeek-V3 总参数 671B、每词元激活约 37B（约 5.6%），MiniMax-M4 总参数 2.74T、每词元激活 66B（约 2.4%）。稀疏激活大幅降低了单词元浮点算力，但全部 $N_{\text{total}}$ 参数仍必须常驻显存。
+  例如 DeepSeek-V3 总参数 671B、每词元激活约 37B（约 5.6%），MiniMax-M4 总参数 2.74T、每词元激活 66B（约 2.4%）。稀疏激活大幅降低了单词元主导浮点算力，但在高吞吐低延迟部署下通常仍需将全部 $N_{\text{total}}$ 权重常驻显存（显存不足时虽可借助 CPU 卸载按需加载，但会显著牺牲延迟与吞吐）。
 prerequisites: [mixture-of-experts, flops]
 related: [mixture-of-experts, top-k-routing, fine-grained-experts, scaling-laws, flops]
 introducedIn: 06-moe/dense-to-sparse-moe

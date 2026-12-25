@@ -542,7 +542,8 @@ export interface LoadBalanceMetrics {
   readonly meanProbs: readonly number[];
   readonly alpha: number;
   readonly auxLoss: number;
-  readonly minAuxLoss: number;
+  /** 完全均匀且 f = P 时的参考损失 α（注意：当 f ≠ P 时 E·Σf_iP_i 可小于 1，故此值为均匀参考值而非严格下界）。 */
+  readonly uniformRefAuxLoss: number;
   readonly maxAuxLoss: number;
   /** 不含系数 α 的原始归一化指标 E · Σ f_i P_i（理想均匀 = 1.0，完全坍缩 = E）。 */
   readonly imbalanceIndex: number;
@@ -592,7 +593,7 @@ export function computeLoadBalanceMetrics(
     meanProbs: normProbs,
     alpha,
     auxLoss,
-    minAuxLoss: alpha,
+    uniformRefAuxLoss: alpha,
     maxAuxLoss: alpha * numExperts,
     imbalanceIndex,
     capacityFactor,
@@ -801,6 +802,8 @@ export interface InferenceBatchProfile {
   readonly totalRoutedExperts: number;
   readonly totalWeightGiB: number;
   readonly bytesReadGiB: number;
+  /** 本批次平均每生成一个输出词元分摊到的权重读取量（bytesReadGiB / batchSize）。 */
+  readonly avgBytesReadPerTokenGiB: number;
   readonly readWeightRatio: number;
   /** 单次解码步（每条序列吐 1 词元）的总浮点运算量（GFLOPs）。 */
   readonly batchFlopsG: number;
@@ -847,6 +850,7 @@ export function computeInferenceBatchProfile(
     totalRoutedExperts: spec.routedExperts,
     totalWeightGiB: totalWeightBytes / BYTES_PER_GIB,
     bytesReadGiB: bytesRead / BYTES_PER_GIB,
+    avgBytesReadPerTokenGiB: batchSize > 0 ? bytesRead / batchSize / BYTES_PER_GIB : 0,
     readWeightRatio: totalWeightBytes > 0 ? Math.min(1, bytesRead / totalWeightBytes) : 0,
     batchFlopsG,
     arithmeticIntensity,

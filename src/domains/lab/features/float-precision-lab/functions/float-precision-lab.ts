@@ -68,7 +68,15 @@ export const FLOAT_TEST_CASES = [
     value: 1e-6,
     displayInput: '1 × 10⁻⁶',
     takeaway:
-      'FP8 两种格式面对 10⁻⁶ 全部下溢归零，FP16 掉入精度严重缩水的次正规区间；BF16 依靠 8 位指数保持在正规区，无需像 FP16 那样手动调损失缩放。',
+      'FP8 两种格式面对 10⁻⁶ 下溢归零；FP16 虽低于最小正规正数 6.10×10⁻⁵，但仍可借次正规数表示为约 1.013×10⁻⁶（有效精度缩水）；BF16 依靠 8 位指数保持在正规区。',
+  },
+  {
+    key: 'grad-1e8',
+    label: '极小梯度 1e-8',
+    value: 1e-8,
+    displayInput: '1 × 10⁻⁸',
+    takeaway:
+      '10⁻⁸ 跌破了 FP16 的最小次正规正数 5.96×10⁻⁸，此时 FP16 才会彻底下溢归零；BF16 与 FP32 依然稳稳落在正规区间。',
   },
 ] as const satisfies readonly FloatTestCase[];
 

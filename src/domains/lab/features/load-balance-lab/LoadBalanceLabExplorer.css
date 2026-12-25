@@ -90,7 +90,7 @@
 
 .lab-lbl__bar-row {
   display: grid;
-  grid-template-columns: 4.2em minmax(0, 1fr) 7.5em;
+  grid-template-columns: 4.2em minmax(0, 1fr) 12.5em;
   align-items: center;
   gap: var(--space-2);
   font-size: var(--text-xs);
@@ -173,4 +173,15 @@
 
 .lab-lbl__readout b {
   font-weight: 650;
+}
+
+.lab-lbl__caveat {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-rule);
+  border-left: 3px solid var(--ink-q);
+  border-radius: var(--radius-m);
+  background: var(--color-surface);
+  font-size: var(--text-xs);
+  line-height: 1.7;
+  color: var(--color-ink-2);
 }

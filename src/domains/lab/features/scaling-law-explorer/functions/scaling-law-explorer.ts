@@ -4,12 +4,13 @@ import {
   REAL_SCALING_MODELS,
 } from '../../../shared/math/pretraining';
 
-export type ScalingTab = 'isoflop' | 'overtrain';
+export type ScalingTab = 'isoflop' | 'fixed-n' | 'overtrain';
 export type CostPerspective = 'train-only' | 'lifecycle';
 
 export const SCALING_TABS = [
-  { key: 'isoflop', label: '1. 固定算力 IsoFLOP 曲线' },
-  { key: 'overtrain', label: '2. 为什么现代模型“过训练”？' },
+  { key: 'isoflop', label: '1. 固定算力 C（U 型曲线）' },
+  { key: 'fixed-n', label: '2. 固定模型 N（持续增数据）' },
+  { key: 'overtrain', label: '3. 真实模型 D/N 演进' },
 ] as const;
 
 export const COST_PERSPECTIVES = [
@@ -41,7 +42,7 @@ export const COMPUTE_PRESETS = [
     computeFlops: 5.76e23,
     minLogN: 9.8,
     maxLogN: 11.7,
-    note: 'Gopher 用这份预算训了 280B×300B，Chinchilla 改配 70B×1.4T（Besiroglu 2024 精确拟合最优点在 ~72B×1.33T），同算力下损失明显更低。',
+    note: '同一算力预算下，280B 只能配约 343B 词元，70B 可配约 1.37T，8B 可配 12T（Besiroglu 2024 精确拟合最优点在 ~72.3B × 1.33T，约 18.4 词元/参数）。',
   },
   {
     key: 'llama3',
@@ -49,12 +50,47 @@ export const COMPUTE_PRESETS = [
     computeFlops: 3.8e25,
     minLogN: 10.7,
     maxLogN: 12.6,
-    note: '超大规模前沿预算：纯训练算力最优约 ~619B×10.2T；Llama 3 选择 405B×15.6T（略偏“过训练”），兼顾推理部署效率。',
+    note: '超大规模前沿预算：纯训练算力最优约 ~619B × 10.2T；Llama 3 选择 405B × 15.6T，兼顾后续推理部署效率。',
   },
 ] as const satisfies readonly ComputeBudgetPreset[];
 
+export interface FixedModelPreset {
+  readonly key: string;
+  readonly label: string;
+  readonly params: number;
+  readonly minLogD: number;
+  readonly maxLogD: number;
+  readonly defaultLogD: number;
+  readonly realTokensD: number;
+  readonly realName: string;
+}
+
+/** 固定模型大小 N 时继续扩大数据量 D：展示 Chinchilla 20× 参考点不是停止点，损失仍单调下降。 */
+export const FIXED_MODEL_PRESETS = [
+  {
+    key: '8b',
+    label: '固定 8B 模型（参考 Llama 3 8B）',
+    params: 8e9,
+    minLogD: 10.5, // ~31.6B
+    maxLogD: 13.2, // ~15.8T
+    defaultLogD: Math.log10(15e12),
+    realTokensD: 15e12,
+    realName: 'Llama 3 8B（15T）',
+  },
+  {
+    key: '70b',
+    label: '固定 70B 模型（参考 Chinchilla / Llama 3 70B）',
+    params: 70e9,
+    minLogD: 11.0, // 100B
+    maxLogD: 13.3, // ~20T
+    defaultLogD: Math.log10(1.4e12),
+    realTokensD: 15e12,
+    realName: 'Llama 3 70B（15T）',
+  },
+] as const satisfies readonly FixedModelPreset[];
+
 export function isScalingTab(key: string): key is ScalingTab {
-  return key === 'isoflop' || key === 'overtrain';
+  return key === 'isoflop' || key === 'fixed-n' || key === 'overtrain';
 }
 
 export function isCostPerspective(key: string): key is CostPerspective {
@@ -63,6 +99,10 @@ export function isCostPerspective(key: string): key is CostPerspective {
 
 export function budgetPresetByKey(key: string): ComputeBudgetPreset {
   return COMPUTE_PRESETS.find((p) => p.key === key) ?? COMPUTE_PRESETS[1];
+}
+
+export function fixedModelByKey(key: string): FixedModelPreset {
+  return FIXED_MODEL_PRESETS.find((p) => p.key === key) ?? FIXED_MODEL_PRESETS[0];
 }
 
 export function sampleIsoflopCurve(
@@ -77,6 +117,41 @@ export function sampleIsoflopCurve(
     pts.push({ x: logN, y: chinchillaLoss(n, d) });
   }
   return pts;
+}
+
+/** 固定模型参数量 N，沿对数数据量 log10(D) 采样拟合损失曲线（严格单调递减，边际收益递减）。 */
+export function sampleFixedModelCurve(
+  preset: FixedModelPreset,
+  steps = 80,
+): readonly { readonly x: number; readonly y: number }[] {
+  const pts: { readonly x: number; readonly y: number }[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const logD = preset.minLogD + ((preset.maxLogD - preset.minLogD) * i) / steps;
+    const d = Math.pow(10, logD);
+    pts.push({ x: logD, y: chinchillaLoss(preset.params, d) });
+  }
+  return pts;
+}
+
+export function evaluateFixedModelData(preset: FixedModelPreset, logD: number) {
+  const tokens = Math.pow(10, logD);
+  const ratio = tokens / preset.params;
+  const computeFlops = 6 * preset.params * tokens;
+  const loss = chinchillaLoss(preset.params, tokens);
+  const ref20Tokens = 20 * preset.params;
+  const ref20Loss = chinchillaLoss(preset.params, ref20Tokens);
+  const gainVs20x = ref20Loss - loss;
+
+  return {
+    params: preset.params,
+    tokens,
+    ratio,
+    computeFlops,
+    loss,
+    ref20Tokens,
+    ref20Loss,
+    gainVs20x,
+  };
 }
 
 export function formatParamCompact(n: number): string {

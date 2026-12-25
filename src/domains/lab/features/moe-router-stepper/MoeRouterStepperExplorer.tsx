@@ -151,8 +151,10 @@ export function MoeRouterStepperExplorer() {
       >
         <div className="lab-mrs__status-head">
           <span>
-            合成输出 y = [{formatNumber(res.combinedOutput[0], 2)},{' '}
-            {formatNumber(res.combinedOutput[1], 2)}]（执行了 {topK} / 4 个专家）
+            合成输出 y = [{formatNumber(res.combinedOutput[0], 3)},{' '}
+            {formatNumber(res.combinedOutput[1], 3)}] · 残差 x + y = [
+            {formatNumber(x0 + res.combinedOutput[0], 3)},{' '}
+            {formatNumber(x1 + res.combinedOutput[1], 3)}]（激活 {topK} / 4 专家）
           </span>
           <strong>{res.hasRouterGradient ? '路由梯度：畅通' : '路由梯度：归零断裂'}</strong>
         </div>

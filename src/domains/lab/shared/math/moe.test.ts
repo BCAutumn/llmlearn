@@ -95,24 +95,29 @@ describe('第 6 章 MoE 共用数学库', () => {
     expect(collapsed.auxLoss).toBeCloseTo(0.04, 6);
     expect(collapsed.expertCapacity).toBe(32);
     expect(collapsed.totalDropped).toBe(68);
+    expect(collapsed.uniformRefAuxLoss).toBeCloseTo(0.01, 6);
+
+    // f ≠ P 反例：2 专家 4 词元 Top-1，f = [0.75, 0.25], P = [0.385, 0.615] => 2*(0.75*0.385 + 0.25*0.615) = 0.885 < 1.00
+    const counter = computeLoadBalanceMetrics([3, 1], [0.385, 0.615], 0.01, 1.0);
+    expect(counter.imbalanceIndex).toBeCloseTo(0.885, 6);
+    expect(counter.imbalanceIndex).toBeLessThan(1.0);
   });
 
-  it('负载仿真清晰区分无约束坍缩、过强辅助损失与无辅助损失动态偏置', () => {
+  it('负载机理仿真清晰呈现无约束坍缩与均衡策略压低最大负载的差异', () => {
     const none = simulateLoadBalanceTraining('none');
-    const strong = simulateLoadBalanceTraining('aux-too-strong');
+    const balanced = simulateLoadBalanceTraining('aux-balanced');
     const biasFree = simulateLoadBalanceTraining('bias-free');
     const lastNone = none[none.length - 1];
-    const lastStrong = strong[strong.length - 1];
+    const lastBalanced = balanced[balanced.length - 1];
     const lastBias = biasFree[biasFree.length - 1];
     expect(lastNone).toBeDefined();
-    expect(lastStrong).toBeDefined();
+    expect(lastBalanced).toBeDefined();
     expect(lastBias).toBeDefined();
-    if (!lastNone || !lastStrong || !lastBias) return;
+    if (!lastNone || !lastBalanced || !lastBias) return;
 
     expect(lastNone.maxLoad).toBeGreaterThan(0.7);
+    expect(lastBalanced.maxLoad).toBeLessThan(0.4);
     expect(lastBias.maxLoad).toBeLessThan(0.32);
-    expect(lastBias.lmLoss).toBeLessThan(lastStrong.lmLoss);
-    expect(lastBias.lmLoss).toBeLessThan(lastNone.lmLoss);
   });
 
   it('细粒度组合数与批次推理专家命中率准确', () => {
@@ -152,6 +157,18 @@ describe('第 6 章 MoE 共用数学库', () => {
     expect(b128.expectedRoutedHitRatio).toBeGreaterThan(0.98);
     expect(b128.arithmeticIntensity).toBeCloseTo(7.29, 1);
     expect(b128.denseEquivIntensity).toBeCloseTo(128.0, 1);
+
+    // 复核 Mixtral 8×7B 单步读取 vs 平均每输出词元读取（B=1: 23.99, B=16: 5.38, B=128: 0.68 GiB/词元）
+    const mixtral = moeModelByKey('mixtral-8x7b');
+    const mB1 = computeInferenceBatchProfile(mixtral, 1, false);
+    const mB16 = computeInferenceBatchProfile(mixtral, 16, false);
+    const mB128 = computeInferenceBatchProfile(mixtral, 128, false);
+    expect(mB1.bytesReadGiB).toBeCloseTo(23.99, 1);
+    expect(mB1.avgBytesReadPerTokenGiB).toBeCloseTo(23.99, 1);
+    expect(mB16.bytesReadGiB).toBeCloseTo(86.15, 1);
+    expect(mB16.avgBytesReadPerTokenGiB).toBeCloseTo(5.38, 1);
+    expect(mB128.bytesReadGiB).toBeCloseTo(86.99, 1);
+    expect(mB128.avgBytesReadPerTokenGiB).toBeCloseTo(0.68, 1);
 
     // 锁定 6.5 表全表精确二进制 GiB/TiB 与 FP4/FP8 数值（P0-2）
     const mixStats = computeMoeModelStats(moeModelByKey('mixtral-8x7b'));

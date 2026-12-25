@@ -3,6 +3,7 @@ import {
   buildTpWalkthroughSteps,
   CLUSTER_PRESETS,
   clusterModelByKey,
+  COLLECTIVE_COMM_STEPS,
   evaluateClusterPlan,
 } from './parallelism-explorer';
 
@@ -71,5 +72,11 @@ describe('parallelism-explorer 逻辑', () => {
     const steps = buildTpWalkthroughSteps();
     expect(steps).toHaveLength(4);
     expect(steps[3].summary).toContain('[5, 4]');
+  });
+
+  it('4 卡集合通信 3 步手算演示包含 All-Reduce [2,4,6,8]→5 与 Reduce-Scatter / All-Gather', () => {
+    expect(COLLECTIVE_COMM_STEPS).toHaveLength(3);
+    expect(COLLECTIVE_COMM_STEPS[0]?.summary).toContain('[2, 4, 6, 8]');
+    expect(COLLECTIVE_COMM_STEPS[1]?.summary).toContain('[5, 4, 2, 4]');
   });
 });

@@ -9,11 +9,15 @@ import {
   COMPUTE_PRESETS,
   COST_PERSPECTIVES,
   evaluateAllocation,
+  evaluateFixedModelData,
+  FIXED_MODEL_PRESETS,
+  fixedModelByKey,
   formatParamCompact,
   formatTokenCompact,
   isCostPerspective,
   isScalingTab,
   realModelRatioBars,
+  sampleFixedModelCurve,
   sampleIsoflopCurve,
   SCALING_TABS,
   type CostPerspective,
@@ -21,11 +25,13 @@ import {
 } from './functions/scaling-law-explorer';
 import './ScalingLawExplorer.css';
 
-/** 5.2 规模定律交互实验：固定算力 IsoFLOP U 型曲线 + 真实模型 D/N 演变与推理成本视角。 */
+/** 5.3 规模定律交互实验：固定算力 U 型曲线 vs 固定模型持续增数据单调下降 + 真实模型 D/N 演进。 */
 export function ScalingLawExplorer() {
   const [tab, setTab] = useState<ScalingTab>('isoflop');
   const [presetKey, setPresetKey] = useState<string>('chinchilla');
-  const [logN, setLogN] = useState<number>(Math.log10(280e9)); // 默认落在 Gopher 280B，让读者亲手拖到 70B 谷底
+  const [logN, setLogN] = useState<number>(Math.log10(280e9));
+  const [fixedKey, setFixedKey] = useState<string>('8b');
+  const [logD, setLogD] = useState<number>(Math.log10(15e12));
   const [perspective, setPerspective] = useState<CostPerspective>('lifecycle');
 
   const preset = budgetPresetByKey(presetKey);
@@ -43,6 +49,23 @@ export function ScalingLawExplorer() {
   const xTicks: number[] = [];
   for (let t = Math.ceil(preset.minLogN * 2) / 2; t <= preset.maxLogN; t += 0.5) {
     xTicks.push(Number(t.toFixed(1)));
+  }
+
+  // 固定模型大小 N 时的单调下降曲线
+  const fixedPreset = fixedModelByKey(fixedKey);
+  const clampedLogD = Math.max(fixedPreset.minLogD, Math.min(fixedPreset.maxLogD, logD));
+  const fixedCurve = useMemo(() => sampleFixedModelCurve(fixedPreset, 80), [fixedPreset]);
+  const fixedRes = evaluateFixedModelData(fixedPreset, clampedLogD);
+  const ref20LogD = Math.log10(fixedRes.ref20Tokens);
+  const fMinLoss = Math.min(...fixedCurve.map((p) => p.y));
+  const fMaxLoss = Math.max(...fixedCurve.map((p) => p.y));
+  const fyMin = Math.floor((fMinLoss - 0.04) * 20) / 20;
+  const fyMax = Math.ceil((fMaxLoss + 0.06) * 20) / 20;
+  const fyMid = Number(((fyMin + fyMax) / 2).toFixed(2));
+
+  const fxTicks: number[] = [];
+  for (let t = Math.ceil(fixedPreset.minLogD * 2) / 2; t <= fixedPreset.maxLogD; t += 0.5) {
+    fxTicks.push(Number(t.toFixed(1)));
   }
 
   return (
@@ -120,7 +143,7 @@ export function ScalingLawExplorer() {
                 points: curve,
                 variant: 'main',
                 label: {
-                  text: 'IsoFLOP 曲线',
+                  text: '固定算力 U 型曲线',
                   at: curve[10] ?? { x: preset.minLogN, y: yMax },
                   placement: 'right',
                 },
@@ -151,6 +174,106 @@ export function ScalingLawExplorer() {
               {formatParamCompact(res.opt.params)} 参数 × {formatTokenCompact(res.opt.tokens)} 词元
             </b>
             （约 {formatNumber(res.opt.tokensPerParam, 1)} 词元/参数）。{preset.note}
+          </p>
+        </>
+      ) : tab === 'fixed-n' ? (
+        <>
+          <div className="lab-scl__controls">
+            <ToggleGroup
+              aria-label="选择固定模型大小 N"
+              options={FIXED_MODEL_PRESETS.map((p) => ({ key: p.key, label: p.label }))}
+              value={fixedPreset.key}
+              onChange={(key) => {
+                const next = fixedModelByKey(key);
+                setFixedKey(next.key);
+                setLogD(next.defaultLogD);
+              }}
+            />
+            <Slider
+              label="训练词元量 D"
+              labelWidth="7em"
+              min={fixedPreset.minLogD}
+              max={fixedPreset.maxLogD}
+              step={0.02}
+              value={clampedLogD}
+              valueText={formatTokenCompact(fixedRes.tokens)}
+              onChange={setLogD}
+            />
+          </div>
+
+          <div className="lab-scl__stats" aria-live="polite">
+            <span>
+              固定模型 N = <b>{formatParamCompact(fixedRes.params)}</b>
+            </span>
+            <span>
+              当前训练词元 D = <b>{formatTokenCompact(fixedRes.tokens)}</b>
+            </span>
+            <span>
+              数据/参数比 D/N = <b>{formatNumber(fixedRes.ratio, 1)}×</b>
+            </span>
+            <span>
+              拟合验证损失 L = <b>{formatNumber(fixedRes.loss, 3)}</b>（相对 20× 处{' '}
+              {fixedRes.gainVs20x >= 0
+                ? `再降 ${formatNumber(fixedRes.gainVs20x, 3)}`
+                : `高 ${formatNumber(-fixedRes.gainVs20x, 3)}`}
+              ）
+            </span>
+          </div>
+
+          <LinePlot
+            aria-label="固定模型大小 N 下，验证损失随训练词元量 D 持续单调下降的曲线"
+            height={235}
+            marginLeft={48}
+            x={{
+              domain: [fixedPreset.minLogD, fixedPreset.maxLogD],
+              ticks: fxTicks,
+              format: (v) => formatTokenCompact(Math.pow(10, v)),
+              label: '训练词元量 D（对数标尺，总算力 C 随 D 增加）',
+            }}
+            y={{
+              domain: [fyMin, fyMax],
+              ticks: [fyMin, fyMid, fyMax],
+              format: (v) => formatNumber(v, 2),
+              label: '拟合验证损失 L',
+            }}
+            series={[
+              {
+                key: 'fixed-n',
+                points: fixedCurve,
+                variant: 'main',
+                label: {
+                  text: `固定 ${formatParamCompact(fixedPreset.params)} 持续下降`,
+                  at: fixedCurve[12] ?? { x: fixedPreset.minLogD, y: fyMax },
+                  placement: 'right',
+                },
+              },
+            ]}
+            markers={[
+              {
+                key: 'ref20',
+                point: { x: ref20LogD, y: fixedRes.ref20Loss },
+                emphasis: 'muted',
+                label: `20× 参考点 (${formatTokenCompact(fixedRes.ref20Tokens)})`,
+                placement: ['above', 'right'],
+              },
+              {
+                key: 'curr-d',
+                point: { x: clampedLogD, y: fixedRes.loss },
+                emphasis: 'strong',
+                label: `${formatTokenCompact(fixedRes.tokens)} · L=${formatNumber(fixedRes.loss, 3)}`,
+                placement: ['below', 'left', 'above'],
+                guides: true,
+              },
+            ]}
+          />
+
+          <p className="lab-scl__readout" aria-live="polite">
+            注意与标签 1 的根本差别：当模型参数量固定为{' '}
+            <b>{formatParamCompact(fixedPreset.params)}</b> 时，只要持续喂入更多不重复的新数据，
+            <b>L(N, D) 会沿着曲线单调下降</b>（只是边际收益逐渐递减）。<b>20× 词元/参数</b>
+            （本模型约 <b>{formatTokenCompact(fixedRes.ref20Tokens)}</b>
+            ）是“给定总算力最省训练费的配比参考”，<b>绝不是这个模型应该停训的上限</b>
+            ；继续喂到万亿词元属于“过训练（overtraining）”，换来的是更低损失与更省推理成本，不同于在重复小数据集上死背导致的“过拟合（overfitting）”。
           </p>
         </>
       ) : (

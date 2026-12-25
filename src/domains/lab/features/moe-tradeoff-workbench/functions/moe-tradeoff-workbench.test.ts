@@ -6,56 +6,59 @@ import {
   SERVING_OPTIONS,
 } from './moe-tradeoff-workbench';
 
-describe('6.6 稠密 vs MoE 选型权衡工作台逻辑', () => {
-  it('多机集群海量从零预训练与高并发下，细粒度 MoE 综合评分最高', () => {
+describe('6.7 稠密 vs MoE 工程可行性与瓶颈核对工作台逻辑', () => {
+  it('多机集群海量从零预训练与高并发下，细粒度 MoE 标为优先可行', () => {
     const res = evaluateMoeTradeoff('cluster', 'api-b128', 'scratch-large');
-    const dense = res.cards.find((c) => c.key === 'dense');
     const fine = res.cards.find((c) => c.key === 'fine-moe');
-    expect(dense && fine).toBeTruthy();
-    if (!dense || !fine) return;
-    expect(fine.score).toBeGreaterThan(dense.score);
-    expect(fine.tag).toBe('推荐');
-    expect(res.winnerKey).toBe('fine-moe');
+    expect(fine?.feasibility).toBe('feasible-preferred');
+    expect(fine?.badge).toBe('优先可行');
   });
 
-  it('极小领域集微调下即便在多机集群，稠密模型仍严格领先且卡片与结论一致（P0-9）', () => {
-    const res = evaluateMoeTradeoff('cluster', 'api-b128', 'small-finetune');
-    const dense = res.cards.find((c) => c.key === 'dense');
-    const fine = res.cards.find((c) => c.key === 'fine-moe');
-    expect(dense && fine).toBeTruthy();
-    if (!dense || !fine) return;
-    expect(dense.score).toBeGreaterThan(fine.score);
-    expect(dense.tag).toBe('推荐');
-    expect(fine.tag).not.toBe('推荐');
-    expect(res.winnerKey).toBe('dense');
-    expect(res.summary).toContain('优先选择稠密模型');
-  });
-
-  it('消费级 24 GiB 单卡在任意场景下都不会把细粒度旗舰 MoE 标为推荐（P0-9）', () => {
-    for (const serving of SERVING_OPTIONS) {
-      for (const regime of REGIME_OPTIONS) {
-        const res = evaluateMoeTradeoff('single-24g', serving.key, regime.key);
+  it('单张 24 GiB 或 80 GiB H100 上海量从零预训练时，大 MoE 必须标为物理不可行（修复旧版 96 分误导）', () => {
+    for (const hw of ['single-24g', 'single-80g'] as const) {
+      for (const sv of SERVING_OPTIONS) {
+        const res = evaluateMoeTradeoff(hw, sv.key, 'scratch-large');
+        const coarse = res.cards.find((c) => c.key === 'coarse-moe');
         const fine = res.cards.find((c) => c.key === 'fine-moe');
-        expect(fine?.tag).not.toBe('推荐');
-        expect(res.winnerKey).toBe('dense');
+        expect(coarse?.feasibility).toBe('infeasible');
+        expect(fine?.feasibility).toBe('infeasible');
+        expect(res.summary).toContain('物理');
       }
     }
   });
 
-  it('全部 36 组组合中三类架构各有胜出场景，且最高分卡片与底部结论绝不矛盾', () => {
-    const winners = new Set<string>();
+  it('单机 8 卡（640 GiB）从零训练时明确标注受显存限制，不把旗舰 671B MoE 标为优先可行', () => {
+    const res = evaluateMoeTradeoff('node-8x80g', 'api-b128', 'scratch-large');
+    const fine = res.cards.find((c) => c.key === 'fine-moe');
+    expect(fine?.feasibility).toBe('constrained');
+    expect(fine?.constraint).toContain('9.77 TiB');
+  });
+
+  it('极小领域集微调下无论何种硬件，稠密模型为优先可行、细粒度 MoE 为不建议', () => {
+    for (const hw of HARDWARE_OPTIONS) {
+      for (const sv of SERVING_OPTIONS) {
+        const res = evaluateMoeTradeoff(hw.key, sv.key, 'small-finetune');
+        const dense = res.cards.find((c) => c.key === 'dense');
+        const fine = res.cards.find((c) => c.key === 'fine-moe');
+        expect(dense?.feasibility).toBe('feasible-preferred');
+        expect(fine?.feasibility).toBe('infeasible');
+      }
+    }
+  });
+
+  it('全部 36 组组合均返回 3 张完整评估卡且带明确约束与瓶颈说明', () => {
     for (const hw of HARDWARE_OPTIONS) {
       for (const sv of SERVING_OPTIONS) {
         for (const rg of REGIME_OPTIONS) {
           const res = evaluateMoeTradeoff(hw.key, sv.key, rg.key);
-          winners.add(res.winnerKey);
-          const topCard = [...res.cards].sort((a, b) => b.score - a.score)[0];
-          expect(topCard?.key).toBe(res.winnerKey);
+          expect(res.cards).toHaveLength(3);
+          expect(res.summary.length).toBeGreaterThan(20);
+          for (const card of res.cards) {
+            expect(card.constraint.length).toBeGreaterThan(10);
+            expect(card.bottleneck.length).toBeGreaterThan(10);
+          }
         }
       }
     }
-    expect(winners.has('dense')).toBe(true);
-    expect(winners.has('coarse-moe')).toBe(true);
-    expect(winners.has('fine-moe')).toBe(true);
   });
 });

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildLrScheduleComparison,
+  buildWsdBranchCurve,
   chinchillaLoss,
   chinchillaOptimalAllocation,
   compareGradientClipping,
@@ -265,6 +266,13 @@ describe('pretraining 第 5 章共用数学函数', () => {
     const atOne = ext.find((pt) => Math.abs(pt.progress - 1.0) < 0.02);
     expect(atOne?.cosine).toBeCloseTo(0.1, 1);
     expect(atOne?.wsd).toBeCloseTo(1.0, 2);
+
+    // WSD 原 100% 存盘分叉：起点在 0.85（lr = 1.0），终点在 1.0（lr = 0.0）
+    const origBranch = buildWsdBranchCurve(1.0, 0.15);
+    expect(origBranch[0]?.progress).toBeCloseTo(0.85, 6);
+    expect(origBranch[0]?.lr).toBeCloseTo(1.0, 6);
+    expect(origBranch[origBranch.length - 1]?.progress).toBeCloseTo(1.0, 6);
+    expect(origBranch[origBranch.length - 1]?.lr).toBeCloseTo(0.0, 6);
 
     // [3, 4] 模长 5，阈值 c = 1.0：全局裁剪得 [0.6, 0.8]（模长 1.0，方向零偏转），逐分量截断得 [1, 1]（偏转 ~8.13°）
     const clip = compareGradientClipping(3, 4, 1.0);

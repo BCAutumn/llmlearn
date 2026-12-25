@@ -1,5 +1,12 @@
 ---
 import { ParallelismExplorer } from './ParallelismExplorer';
+import type { ParallelismMode } from './functions/parallelism-explorer';
+
+interface Props {
+  mode?: ParallelismMode;
+}
+
+const { mode = 'all' } = Astro.props;
 ---
 
-<ParallelismExplorer client:visible />
+<ParallelismExplorer client:visible mode={mode} />

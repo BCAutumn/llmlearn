@@ -5,7 +5,7 @@ summary: 把已预训练好的稠密模型前馈层复制多份初始化为专�
 body: |
   从零开始预训练一座大型 MoE 模型动辄消耗数百万 GPU 卡时。**稀疏升级**（Komatsuzaki 等，2022）提供了一条复用已有算力的捷径：直接拿一个已经训练成熟的稠密模型检查点，把它的词表、注意力和归一化权重原样保留，将每层的[[feed-forward-network|前馈网络]]复制 $E$ 份作为初始专家，再随机初始化一个轻量[[router|路由器]]，随后在额外数据上继续预训练。
 
-  在训练初期，所有专家副本完全相同，模型无缝继承了原稠密模型的语言能力；随着后续训练推进，不同专家在路由分流下逐渐分化。稀疏升级能用远低于从零训练的算力快速跨越冷启动，但在超长词元预算下，其最终性能上限是否追平从零训练的细粒度 MoE，仍取决于升级架构设计与续训规模。
+  在训练初期，所有专家副本完全相同；只有当选中专家的**门控权重之和为 1**（例如 Top-K 内部重新归一化，见 Komatsuzaki 等 2022 附录 B.7）且无容量丢词时，第 0 步输出才严格等价于原稠密前馈层。随着后续训练推进，不同专家因收到不同词元而获得不同梯度，打破对称性并逐步分化。稀疏升级在中小续训预算下极具性价比，但例如 OLMoE（2024）在其实验设定下观察到，约 500B–600B 词元后从零训练细粒度 MoE 开始追平并反超稀疏升级模型。
 prerequisites: [mixture-of-experts, pretraining, feed-forward-network]
 related: [mixture-of-experts, fine-grained-experts, router, scaling-laws]
 introducedIn: 06-moe/stability-upcycling-and-summary

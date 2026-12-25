@@ -3,6 +3,7 @@ import { Slider } from '../../../../design-system/controls/Slider';
 import { ToggleGroup } from '../../../../design-system/controls/ToggleGroup';
 import { LinePlot } from '../../../../design-system/viz/LinePlot';
 import {
+  buildOriginalWsdBranch,
   buildSchedulePlot,
   evaluateClip,
   GRADIENT_PRESETS,
@@ -29,7 +30,7 @@ function toSvgY(y: number): number {
   return SVG_H - PAD_B - (y / MAX_COORD) * (SVG_H - PAD_T - PAD_B);
 }
 
-/** 5.7 学习率调度（余弦 vs. WSD）与 2D 梯度裁剪几何对比交互实验。 */
+/** 5.9 学习率调度（余弦 vs. WSD 主干分叉续训）与 2D 梯度裁剪几何对比交互实验。 */
 export function LrScheduleAndClipLabExplorer() {
   const [tab, setTab] = useState<OptLabTab>('schedule');
   const [horizonKey, setHorizonKey] = useState<string>('1.5');
@@ -45,6 +46,11 @@ export function LrScheduleAndClipLabExplorer() {
   const schedulePts = buildSchedulePlot(horizon, wsdDecayPct);
   const wsdSeries = schedulePts.map((pt) => ({ x: pt.progress * 100, y: pt.wsd }));
   const cosSeries = schedulePts.map((pt) => ({ x: pt.progress * 100, y: pt.cosine }));
+  const origBranchPts = buildOriginalWsdBranch(wsdDecayPct).map((pt) => ({
+    x: pt.progress * 100,
+    y: pt.lr,
+  }));
+  const origForkPct = 100 - wsdDecayPct;
   const decayStartPct = Math.round(horizon * (100 - wsdDecayPct));
   const ptAt100 = schedulePts.reduce((best, pt) =>
     Math.abs(pt.progress - 1.0) < Math.abs(best.progress - 1.0) ? pt : best,
@@ -103,11 +109,11 @@ export function LrScheduleAndClipLabExplorer() {
               <b className="lab-lrc__kpi-val">{Math.round(horizon * 100)}%（原计划 = 100%）</b>
             </div>
             <div className="lab-lrc__kpi">
-              <span className="lab-lrc__kpi-label">WSD 恒定巡航区间</span>
+              <span className="lab-lrc__kpi-label">WSD 恒定主干巡航</span>
               <b className="lab-lrc__kpi-val">5% – {decayStartPct}%</b>
             </div>
             <div className="lab-lrc__kpi">
-              <span className="lab-lrc__kpi-label">100% 处余弦 vs. WSD</span>
+              <span className="lab-lrc__kpi-label">100% 处余弦 vs. WSD 主干</span>
               <b className="lab-lrc__kpi-val">
                 {ptAt100.cosine.toFixed(2)} η_max vs. {ptAt100.wsd.toFixed(2)} η_max
               </b>
@@ -115,8 +121,8 @@ export function LrScheduleAndClipLabExplorer() {
           </div>
 
           <LinePlot
-            aria-label="WSD 学习率调度与固定周期余弦衰减曲线对比"
-            height={220}
+            aria-label="WSD 主干分叉退火与固定周期余弦衰减曲线对比"
+            height={225}
             marginLeft={48}
             x={{
               domain: [0, horizon * 100],
@@ -125,7 +131,7 @@ export function LrScheduleAndClipLabExplorer() {
               label: '训练进度（相对原计划）',
             }}
             y={{
-              domain: [0, 1.12],
+              domain: [0, 1.14],
               ticks: [0, 0.5, 1.0],
               format: (v) => `${v.toFixed(1)}×`,
               label: '相对峰值学习率',
@@ -136,38 +142,84 @@ export function LrScheduleAndClipLabExplorer() {
                 variant: 'main',
                 points: wsdSeries,
                 label: {
-                  text: 'WSD（可分叉退火）',
+                  text: horizon > 1 ? 'WSD 主干 → 150% 分叉' : 'WSD（恒定巡航 + 退火）',
                   at: wsdSeries[45] ?? { x: 45, y: 1.0 },
                   placement: 'above',
                 },
               },
+              ...(horizon > 1
+                ? [
+                    {
+                      key: 'wsd-orig-branch',
+                      variant: 'reference' as const,
+                      points: origBranchPts,
+                      label: {
+                        text: `原 100% 分叉（从 ${origForkPct}% 存盘分出）`,
+                        at: origBranchPts[Math.floor(origBranchPts.length / 2)] ?? {
+                          x: 92,
+                          y: 0.5,
+                        },
+                        placement: 'right' as const,
+                      },
+                    },
+                  ]
+                : []),
               {
                 key: 'cosine',
                 variant: 'reference',
                 points: cosSeries,
                 label: {
                   text: '余弦（锁死 100%）',
-                  at: cosSeries[55] ?? { x: 55, y: 0.5 },
+                  at: cosSeries[40] ?? { x: 40, y: 0.5 },
                   placement: 'below',
                 },
               },
             ]}
+            markers={
+              horizon > 1
+                ? [
+                    {
+                      key: 'fork-100',
+                      point: { x: origForkPct, y: 1.0 },
+                      emphasis: 'muted',
+                      label: `${origForkPct}% 主干存盘`,
+                      placement: ['below', 'left'],
+                    },
+                    {
+                      key: 'fork-150',
+                      point: { x: decayStartPct, y: 1.0 },
+                      emphasis: 'strong',
+                      label: `${decayStartPct}% 新退火起点`,
+                      placement: ['above', 'left'],
+                    },
+                  ]
+                : [
+                    {
+                      key: 'fork-single',
+                      point: { x: origForkPct, y: 1.0 },
+                      emphasis: 'strong',
+                      label: `退火起点 ${origForkPct}%`,
+                      placement: ['below', 'left'],
+                    },
+                  ]
+            }
           />
 
           <p className="lab-lrc__readout" aria-live="polite">
             {horizon > 1 ? (
               <>
-                临时决定多喂 50% 词元时，按原计划 100% 锁定的<b>余弦调度</b>早在 100% 处就跌至谷底
-                0.10×，很难继续高效吸收新知识；而 <b>WSD 调度</b>主干一直维持 1.0×
-                高位巡航，只需把退火窗口顺延到最后的 <b>{wsdDecayPct}%</b>（{decayStartPct}%–150%
-                ），即可无缝续训并同时切入高密度数学/代码数据进行中期退火。
+                注意看图里的<b>分叉结构</b>：追加预算并不会“改写已经跑过的 95% 历史”！团队平时让{' '}
+                <b>WSD 恒定主干</b>一直维持 1.0× 高位巡航并定期存盘：原计划 100% 交付版是从{' '}
+                <b>{origForkPct}%</b> 主干存盘点分叉出去单独退火的；追加 50% 词元预算后，只需从主干
+                继续往前推进到 <b>{decayStartPct}%</b> 再分叉出新退火版本。相比之下，按 100% 锁死的
+                <b>余弦调度</b>早已在 100% 处贴底 0.10×，很难无缝续训。
               </>
             ) : (
               <>
-                当训练预算提前完全确定（100% 结束）时，余弦衰减平滑下降，而 WSD 在 5%–
-                {decayStartPct}% 保持高位巡航，仅在最后 <b>{wsdDecayPct}%</b> 快速退火降落——Hägele
-                等（2024）证明两者在相同预算下最终验证损失几乎持平，但 WSD
-                省去了重跑不同步数的巨大成本。
+                当训练预算提前确定（100% 结束）时，余弦衰减全程平滑下降，而 WSD 在 5%–
+                {origForkPct}% 保持高位巡航，仅在最后 <b>{wsdDecayPct}%</b> 快速退火降落——Hägele
+                等（2024）的对照实验显示，两者在相同预算下最终验证损失十分接近，而 WSD
+                保留了随时从主干存盘点分叉续训的灵活性。
               </>
             )}
           </p>
@@ -264,7 +316,6 @@ export function LrScheduleAndClipLabExplorer() {
                 </marker>
               </defs>
 
-              {/* 坐标轴 */}
               <line x1={ox} y1={oy} x2={toSvgX(MAX_COORD)} y2={oy} className="lab-lrc__axis" />
               <line x1={ox} y1={oy} x2={ox} y2={toSvgY(MAX_COORD)} className="lab-lrc__axis" />
               {[1, 2, 3, 4, 5].map((tick) => (
@@ -288,7 +339,6 @@ export function LrScheduleAndClipLabExplorer() {
                 </g>
               ))}
 
-              {/* 逐分量截断正方形边界与全局 L2 裁剪圆弧边界 */}
               <rect
                 x={ox}
                 y={toSvgY(clip.threshold)}
@@ -306,7 +356,6 @@ export function LrScheduleAndClipLabExplorer() {
                 strokeWidth={1.4}
               />
 
-              {/* 原始梯度 */}
               <line
                 x1={ox}
                 y1={oy}
@@ -326,7 +375,6 @@ export function LrScheduleAndClipLabExplorer() {
                 原梯度 g
               </text>
 
-              {/* 逐分量截断向量 */}
               <line
                 x1={ox}
                 y1={oy}
@@ -337,7 +385,6 @@ export function LrScheduleAndClipLabExplorer() {
                 markerEnd={`url(#${arrowBase}-elem)`}
               />
 
-              {/* 全局 L2 范数裁剪向量 */}
               <line
                 x1={ox}
                 y1={oy}

@@ -5,11 +5,97 @@ import {
   type ZeroStage,
 } from '../../../shared/math/pretraining';
 
-export type ParallelismTab = 'zero-4d' | 'tp-math';
+export type ParallelismMode = 'all' | 'dp' | 'mp';
+export type ParallelismTab = 'comm-math' | 'zero-4d' | 'tp-math';
 
-export const PARALLELISM_TABS = [
+export const PARALLELISM_TABS_ALL = [
   { key: 'zero-4d', label: '1. ZeRO 与 4D 并行显存' },
-  { key: 'tp-math', label: '2. 张量并行分块手算' },
+  { key: 'comm-math', label: '2. 4 卡集合通信手算' },
+  { key: 'tp-math', label: '3. 张量并行分块手算' },
+] as const;
+
+export const PARALLELISM_TABS_DP = [
+  { key: 'comm-math', label: '1. 4 卡集合通信手算（All-Reduce / Reduce-Scatter）' },
+  { key: 'zero-4d', label: '2. 数据并行与 ZeRO-1/2/3 显存拆解' },
+] as const;
+
+export const PARALLELISM_TABS_MP = [
+  { key: 'tp-math', label: '1. 张量并行分块手算' },
+  { key: 'zero-4d', label: '2. 4D 并行集群显存账单' },
+] as const;
+
+export interface CollectiveStep {
+  readonly key: string;
+  readonly label: string;
+  readonly opName: string;
+  readonly gpuRows: readonly {
+    readonly gpu: string;
+    readonly values: string;
+    readonly role: string;
+  }[];
+  readonly summary: string;
+}
+
+/**
+ * 4 卡集合通信教学手算：先演示 1 个参数的 All-Reduce（[2, 4, 6, 8] → 和 20 → 均值 5），
+ * 再扩展到 4 个参数演示 ZeRO 的 Reduce-Scatter 与 All-Gather。
+ */
+export const COLLECTIVE_COMM_STEPS: readonly CollectiveStep[] = [
+  {
+    key: 'all-reduce',
+    label: '1. 单参数 All-Reduce',
+    opName: '基线 DP：所有卡拿相同平均梯度',
+    gpuRows: [
+      { gpu: 'GPU 0', values: '本地梯度 = 2  →  All-Reduce 平均 = 5', role: '更新完整副本 w' },
+      { gpu: 'GPU 1', values: '本地梯度 = 4  →  All-Reduce 平均 = 5', role: '更新完整副本 w' },
+      { gpu: 'GPU 2', values: '本地梯度 = 6  →  All-Reduce 平均 = 5', role: '更新完整副本 w' },
+      { gpu: 'GPU 3', values: '本地梯度 = 8  →  All-Reduce 平均 = 5', role: '更新完整副本 w' },
+    ],
+    summary:
+      '四张卡各自算得单参数梯度 [2, 4, 6, 8]；All-Reduce 求和得 20、除以 4 得 5，再发回全部四张卡，于是每张卡用完全相同的平均梯度 5 同步更新各自那份权重副本。',
+  },
+  {
+    key: 'reduce-scatter',
+    label: '2. 四参数 Reduce-Scatter（ZeRO 前半步）',
+    opName: 'ZeRO-1/2：各卡只收自己保管的那 1/4 平均梯度',
+    gpuRows: [
+      {
+        gpu: 'GPU 0',
+        values: '本地 [2, 1, 4, 3] → 只收 w₁ 平均 = 5',
+        role: '只存 w₁ 优化器并更新 w₁',
+      },
+      {
+        gpu: 'GPU 1',
+        values: '本地 [4, 3, 2, 1] → 只收 w₂ 平均 = 4',
+        role: '只存 w₂ 优化器并更新 w₂',
+      },
+      {
+        gpu: 'GPU 2',
+        values: '本地 [6, 5, 0, 5] → 只收 w₃ 平均 = 2',
+        role: '只存 w₃ 优化器并更新 w₃',
+      },
+      {
+        gpu: 'GPU 3',
+        values: '本地 [8, 7, 2, 7] → 只收 w₄ 平均 = 4',
+        role: '只存 w₄ 优化器并更新 w₄',
+      },
+    ],
+    summary:
+      '把参数扩展到 4 个 [w₁, w₂, w₃, w₄]：Reduce-Scatter 对各列分别求平均（[5, 4, 2, 4]），但只把第 k 列结果交给负责保管 w_k 的第 k 张卡，每张卡的优化器状态和梯度显存瞬间缩到 1/4。',
+  },
+  {
+    key: 'all-gather',
+    label: '3. 更新后 All-Gather（ZeRO 后半步）',
+    opName: '各卡拼齐最新完整权重，总通信仍为 2Ψ',
+    gpuRows: [
+      { gpu: 'GPU 0', values: '广播新 w₁′ → 收齐 [w₁′, w₂′, w₃′, w₄′]', role: '准备下一步前向' },
+      { gpu: 'GPU 1', values: '广播新 w₂′ → 收齐 [w₁′, w₂′, w₃′, w₄′]', role: '准备下一步前向' },
+      { gpu: 'GPU 2', values: '广播新 w₃′ → 收齐 [w₁′, w₂′, w₃′, w₄′]', role: '准备下一步前向' },
+      { gpu: 'GPU 3', values: '广播新 w₄′ → 收齐 [w₁′, w₂′, w₃′, w₄′]', role: '准备下一步前向' },
+    ],
+    summary:
+      '每张卡用自己那 1/4 优化器更新完对应的权重分片后，做一次 All-Gather 拼回完整新权重（ZeRO-3 则等到前向算到该层时再现借现还）。由于环形 All-Reduce 本身就是 Reduce-Scatter + All-Gather，ZeRO-1/2 几乎不增加任何总通信量。',
+  },
 ] as const;
 
 export interface ClusterModelSpec {
@@ -141,7 +227,7 @@ export function buildTpWalkthroughSteps(): readonly [
       gpu0Text: `ReLU([${v.z1[0]}, ${v.z1[1]}]) = [${v.h1[0]}, ${v.h1[1]}]`,
       gpu1Text: `ReLU([${v.z2[0]}, ${v.z2[1]}]) = [${v.h2[0]}, ${v.h2[1]}]`,
       summary:
-        '因为 ReLU / GeLU / SiLU 是逐元素运算，每一列互不干扰，两张卡直接本地激活，省下一次昂贵的跨卡同步！',
+        '因为 ReLU / GeLU / SiLU 是逐元素运算，每一列互不干扰，两张卡直接本地激活，省下一次昂贵的跨卡同步。',
     },
     {
       key: 'step3',
@@ -158,13 +244,13 @@ export function buildTpWalkthroughSteps(): readonly [
       commBadge: '1 次 All-Reduce 求和',
       gpu0Text: `收齐部分和：[${v.y1Partial[0]}, ${v.y1Partial[1]}] + [${v.y2Partial[0]}, ${v.y2Partial[1]}] = [${v.tpOutput[0]}, ${v.tpOutput[1]}]`,
       gpu1Text: `收齐部分和：[${v.y1Partial[0]}, ${v.y1Partial[1]}] + [${v.y2Partial[0]}, ${v.y2Partial[1]}] = [${v.tpOutput[0]}, ${v.tpOutput[1]}]`,
-      summary: `整块前馈层只需末尾 1 次 All-Reduce 相加，结果 [${v.tpOutput[0]}, ${v.tpOutput[1]}] 与单卡全量计算 [${v.singleGpuOutput[0]}, ${v.singleGpuOutput[1]}] 分毫不差。`,
+      summary: `整块前馈层只需末尾 1 次 All-Reduce 相加，结果 [${v.tpOutput[0]}, ${v.tpOutput[1]}] 与单卡全量计算 [${v.singleGpuOutput[0]}, ${v.singleGpuOutput[1]}] 完全一致。`,
     },
   ];
 }
 
 export function isParallelismTab(key: string): key is ParallelismTab {
-  return key === 'zero-4d' || key === 'tp-math';
+  return key === 'zero-4d' || key === 'comm-math' || key === 'tp-math';
 }
 
 export function parseZeroStage(key: string): ZeroStage {

@@ -58,6 +58,7 @@ import MinHashDemo from '../../domains/lab/features/minhash-demo/MinHashDemo.ast
 import DataAblationLab from '../../domains/lab/features/data-ablation-lab/DataAblationLab.astro';
 import SequencePackingMask from '../../domains/lab/features/sequence-packing-mask/SequencePackingMask.astro';
 import CompressionPredictor from '../../domains/lab/features/compression-predictor/CompressionPredictor.astro';
+import TrainingStepWalkthrough from '../../domains/lab/features/training-step-walkthrough/TrainingStepWalkthrough.astro';
 import ScalingLawExplorer from '../../domains/lab/features/scaling-law-explorer/ScalingLawExplorer.astro';
 import ComputeBudgetCalc from '../../domains/lab/features/compute-budget-calc/ComputeBudgetCalc.astro';
 import TrainingMemoryBreakdown from '../../domains/lab/features/training-memory-breakdown/TrainingMemoryBreakdown.astro';
@@ -70,6 +71,7 @@ import BatchNoiseTradeoff from '../../domains/lab/features/batch-noise-tradeoff/
 import ContextParallelLab from '../../domains/lab/features/context-parallel-lab/ContextParallelLab.astro';
 import MoeParamAnatomy from '../../domains/lab/features/moe-param-anatomy/MoeParamAnatomy.astro';
 import MoeRouterStepper from '../../domains/lab/features/moe-router-stepper/MoeRouterStepper.astro';
+import MoeBatchFlow from '../../domains/lab/features/moe-batch-flow/MoeBatchFlow.astro';
 import LoadBalanceLab from '../../domains/lab/features/load-balance-lab/LoadBalanceLab.astro';
 import FineGrainedCombinatorics from '../../domains/lab/features/fine-grained-combinatorics/FineGrainedCombinatorics.astro';
 import MoeSystemCostLab from '../../domains/lab/features/moe-system-cost-lab/MoeSystemCostLab.astro';
@@ -159,6 +161,7 @@ export const mdxComponents = {
   DataAblationLab,
   SequencePackingMask,
   CompressionPredictor,
+  TrainingStepWalkthrough,
   ScalingLawExplorer,
   ComputeBudgetCalc,
   TrainingMemoryBreakdown,
@@ -171,6 +174,7 @@ export const mdxComponents = {
   ContextParallelLab,
   MoeParamAnatomy,
   MoeRouterStepper,
+  MoeBatchFlow,
   LoadBalanceLab,
   FineGrainedCombinatorics,
   MoeSystemCostLab,

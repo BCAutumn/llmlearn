@@ -108,22 +108,24 @@
 | `<DataAblationLab />`                                                               | 交互实验：固定预算数据消融多维权衡，以及混入双倍预算对照 E 制造的假结论陷阱                    |
 | `<SequencePackingMask />`                                                           | 交互实验：单篇补齐、直接拼接与 Llama 3 跨文档隔离掩码的可见性矩阵、损失位置与利用率            |
 | `<CompressionPredictor />`                                                          | 交互实验：三档预测器在四类语境下的候选概率、交叉熵（nats）、压缩比特（bits）与困惑度           |
-| `<ScalingLawExplorer />`                                                            | 交互实验：Chinchilla（Besiroglu 复现拟合）IsoFLOP U 型曲线及现代推理导向过训练演变             |
+| `<TrainingStepWalkthrough />`                                                       | 交互实验：8 词元打包序列逐位损失与困惑度核对（含文档边界掩码），及两词输出层梯度下降步进       |
+| `<ScalingLawExplorer />`                                                            | 交互实验：固定算力 IsoFLOP U 型曲线、固定模型 N 持续增数据单调下降及真实模型 D/N 演进          |
 | `<ComputeBudgetCalc />`                                                             | 交互实验：6ND 与长上下文注意力 12LSd·D 算力拆解，按 H100 卡数与 MFU 核算训练天数               |
 | `<TrainingMemoryBreakdown />`                                                       | 交互实验：推理权重 vs. 混合精度 AdamW 四笔显存账单（16 字节/参数 + 激活重计算）                |
-| `<ParallelismExplorer />`                                                           | 交互实验：ZeRO-1/2/3 与 4D 并行单卡静态显存拆解（含 Llama 3 16,384 卡预设）及张量并行分块手算  |
+| `<ParallelismExplorer />`（支持 `mode="dp"` / `"mp"`）                              | 交互实验：4 卡集合通信手算、ZeRO-1/2/3 与 4D 并行静态显存拆解及张量并行分块手算                |
 | `<PipelineBubbleSim />`                                                             | 交互实验：朴素串行、GPipe、1F1B 与交错 1F1B 流水线并行甘特图，直观对比气泡率与峰值激活         |
-| `<FloatPrecisionLab />`                                                             | 交互实验：FP32/BF16/FP16/FP8 五种浮点比特分配、上下溢检测与 BF16 微小更新吞噬轨迹对比          |
+| `<FloatPrecisionLab />`                                                             | 交互实验：FP32/BF16/FP16/FP8 比特分配、次正规/下溢归零检测与 BF16 微小更新吞噬轨迹对比         |
 | `<ClusterFaultSim />`                                                               | 交互实验：按 Llama 3 实测故障率估算 8 卡到 32K 卡 MTBF、存盘回滚与自动重拉对有效训练时间的影响 |
-| `<LrScheduleAndClipLab />`                                                          | 交互实验：余弦衰减 vs. WSD 续训分叉曲线对比，及全局 L2 范数裁剪与逐分量截断的 2D 几何对照      |
+| `<LrScheduleAndClipLab />`                                                          | 交互实验：余弦衰减 vs. WSD 主干双分叉续训曲线，及全局 L2 范数裁剪与逐分量截断的 2D 几何对照    |
 | `<BatchNoiseTradeoff />`                                                            | 交互实验：McCandlish 临界批次时间—算力帕累托权衡，演示训练推进中 B_crit 增大与批次预热逻辑     |
 | `<ContextParallelLab />`                                                            | 交互实验：上下文并行因果下三角注意力矩阵分配，对比顺序切分（7×/15×失衡）与 Zig-Zag 首尾均衡    |
 | `<MoeParamAnatomy />`                                                               | 交互实验：6 款真实 MoE 模型（Mixtral 至 MiniMax-M4）总参、激活参、路由器占比与权重显存剪刀差   |
-| `<MoeRouterStepper />`                                                              | 交互实验：4 专家微型路由器步进手算，对比 Top-1/Top-2、Softmax/Sigmoid 与路由梯度通断           |
-| `<LoadBalanceLab />`                                                                | 交互实验：Switch 负载均衡损失与容量因子丢词 + 多步仿真对比坍缩、辅助损失与动态偏置 bᵢ          |
-| `<FineGrainedCombinatorics />`                                                      | 交互实验：恒定总参/激活算力下的细粒度切分倍数 m、共享专家配比与真实模型组合规模对数对照        |
-| `<MoeSystemCostLab />`                                                              | 交互实验：并发批次 B 唤醒专家比例与算术强度悖论，及 DeepSeek-V3 8 节点 EP/M=4 与 UltraEP 拓扑  |
-| `<MoeTradeoffWorkbench />`                                                          | 交互实验：按显存上限、推理并发与训练微调阶段对比稠密、粗粒度 MoE 与细粒度 MoE 的工程选型权衡   |
+| `<MoeRouterStepper />`                                                              | 交互实验：4 专家微型路由器步进手算，核对输出合成 y、残差 x+y 与路由梯度通断                    |
+| `<MoeBatchFlow />`                                                                  | 交互实验：8 词元 4 专家 Top-2 完整批处理（路由→分组派发→批算→回收），支持容量上限与两卡 EP     |
+| `<LoadBalanceLab />`                                                                | 交互实验：Switch 负载均衡损失、f ≠ P（0.885 < 1）反例与容量丢词，及多步机理示意仿真            |
+| `<FineGrainedCombinatorics />`                                                      | 交互实验：恒定总参/激活算力下的细粒度切分倍数 m、共享专家配比与真实模型组合空间对数对照        |
+| `<MoeSystemCostLab />`                                                              | 交互实验：并发批次 B 单步读取、平均每输出词元读取与算术强度，及 DeepSeek-V3 8 节点 EP/M=4 拓扑 |
+| `<MoeTradeoffWorkbench />`                                                          | 交互实验：按显存硬约束先核验可行性，再对比稠密、粗粒度 MoE 与细粒度 MoE 的适用规模与主要瓶颈   |
 | `<BaseVsInstructLab />`                                                             | 交互实验：预训练基座续写 vs. 指令模型回答对照，及 7 词元损失掩码与全序列损失（Shi 2024）手算   |
 | `<ChatTemplateInspector />`                                                         | 交互实验：Llama 3、Qwen3 ChatML 与工具调用一维词元流、逐轮 0/1 掩码与漏停机/错配故障模拟       |
 | `<SftDataRecipeLab />`                                                              | 交互实验：LIMA 至 DeepSeek-V3 五套 SFT 配方对数对照，及拒绝采样 pass@K 与模仿风格/推理剪刀差   |

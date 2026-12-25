@@ -10,7 +10,7 @@ body: |
   - **ZeRO-3 / FSDP**（连工作权重一起切）：所有静态状态全部按 $N_d$ 均分，单卡静态显存降至 $16\Psi / N_d$ 字节，每层计算前临时通过 All-Gather 拼出完整权重、用完即释放；总通信量增至 $3\Psi$ 个参数元素（BF16 下约 $6\Psi$ 字节，增加 50%），且能与计算重叠。PyTorch 的 FSDP 是这一思想的原生实现（Llama 3 实践中也在显存充裕时选择前向后不重分片权重，换回 $2\Psi$ 通信量）。
 prerequisites: [data-parallelism, optimizer-states, all-reduce]
 related: [tensor-parallelism, pipeline-parallelism, expert-parallelism]
-introducedIn: 05-pretraining/distributed-training
+introducedIn: 05-pretraining/data-parallel-and-zero
 sources:
   - title: 'ZeRO: Memory Optimizations Toward Training Trillion Parameter Models（Rajbhandari 等，2020）'
     url: https://arxiv.org/abs/1910.02054

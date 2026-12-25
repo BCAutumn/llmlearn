@@ -7,7 +7,7 @@ body: |
 
   $$\mathcal{L}_z = \frac{c_z}{T}\sum_{x \in B}\left(\log \sum_{i=1}^{E} e^{h_{x,i}}\right)^2$$
 
-  它与第 5.6 节 PaLM 锚定词表输出端的 z-loss 数学形式相同，但作用在每层路由器打分上（典型系数 $c_z$ 约 $10^{-3}$，略高于 PaLM 输出端常用的 $10^{-4}$），并常与**路由器保持 FP32 选择性精度**配合使用，在几乎不损失模型质量的前提下大幅提升 MoE 训练稳定性。
+  它与第 5.8 节 PaLM 锚定词表输出端的 z-loss 数学形式相同，但作用在每层路由器打分上（典型系数 $c_z$ 约 $10^{-3}$，略高于 PaLM 输出端常用的 $10^{-4}$），并常与 Switch Transformer（表 2）最早提出的**路由器保持 FP32 选择性精度**配合使用，在几乎不损失模型质量的前提下大幅提升 MoE 训练稳定性。
 prerequisites: [router, loss-spike, softmax]
 related: [router, loss-spike, qk-norm, mixed-precision, load-balancing-loss]
 introducedIn: 06-moe/stability-upcycling-and-summary

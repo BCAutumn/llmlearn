@@ -5,7 +5,7 @@ summary: 当显存装不下一整大步训练所需的全部序列时，把它�
 body: |
   大规模[[pretraining]]往往需要数百万词元的大全局批次来稳定[[gradient-descent]]方向，但单张 GPU 一次装下大微批会让前向激活显存瞬间爆表。
 
-  梯度累积利用求导的线性性质：把一个大逻辑批次拆成 $K$ 个小微批次，依次执行前向和反向传播并把算出的梯度持续累加到同一块梯度缓存中，跑完 $K$ 次后再除以 $K$ 并执行一次优化器参数更新。它在数学上与一次性跑大微批等价（忽略批归一化等跨样本层，现代大模型使用的是逐词元 RMSNorm/LayerNorm，因此严格等价），把峰值激活显存降为原来的 $1/K$。
+  梯度累积利用求导的线性性质：在**同一套未更新权重**上，把一个大逻辑批次拆成 $K$ 个小微批次，依次执行前向和反向传播并把梯度持续累加到同一块梯度缓存中，全部跑完后再统一执行一次优化器更新，从而将峰值激活显存降为原来的 $1/K$。需要注意一个重要前提：当各微批参与损失计算的**有效词元数**严格相等时，可以直接除以微批次数 $K$；若各微批有效词元数不等（如存在填充或损失掩码），则必须按各微批有效词元数加权平均，否则会放大短样本中单个词元的梯度权重（Hugging Face，2024）。
 prerequisites: [gradient-descent, optimizer-states]
 related: [activation-checkpointing, pretraining]
 introducedIn: 05-pretraining/training-memory-wall
@@ -13,3 +13,6 @@ sources:
   - title: 'ZeRO: Memory Optimizations Toward Training Trillion Parameter Models（Rajbhandari 等，2020）'
     url: https://arxiv.org/abs/1910.02054
     locator: §3 激活显存与微批拆分背景
+  - title: 'Fixing Gradient Accumulation in Transformers（Hugging Face，2024）'
+    url: https://huggingface.co/blog/gradient_accumulation
+    locator: 有效损失词元数不等时的加权梯度累积分析与修复

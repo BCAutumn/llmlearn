@@ -10,7 +10,7 @@ body: |
   - **Reduce-Scatter**（归约散射）：把各卡算出的完整梯度按块求和，但每张卡只保留属于自己负责的那一片。
 prerequisites: [matrix, gradient-descent]
 related: [data-parallelism, zero-sharding, tensor-parallelism, all-to-all]
-introducedIn: 05-pretraining/distributed-training
+introducedIn: 05-pretraining/data-parallel-and-zero
 sources:
   - title: 'ZeRO: Memory Optimizations Toward Training Trillion Parameter Models（Rajbhandari 等，2020）'
     url: https://arxiv.org/abs/1910.02054

@@ -31,6 +31,12 @@
   background: var(--ink-v-wash);
 }
 
+.lab-mtw__card--blocked {
+  border-style: dashed;
+  border-color: var(--div-pos);
+  opacity: 0.85;
+}
+
 .lab-mtw__card-head {
   display: flex;
   justify-content: space-between;

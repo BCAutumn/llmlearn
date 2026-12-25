@@ -17,11 +17,12 @@ import {
 } from './functions/load-balance-lab';
 import './LoadBalanceLabExplorer.css';
 
-/** 6.3 负载均衡实验室：Switch 辅助损失/容量丢词 + 多步动态偏置平衡仿真。 */
+/** 6.4 负载均衡实验室：Switch 辅助损失、f≠P 反例与容量丢词 + 多步机制示意仿真。 */
 export function LoadBalanceLabExplorer() {
   const [tab, setTab] = useState<LoadBalanceTab>('capacity');
   const [presetKey, setPresetKey] = useState<string>('mild');
-  const [counts, setCounts] = useState<readonly [number, number, number, number]>([40, 25, 20, 15]);
+  const [counts, setCounts] = useState<readonly number[]>([40, 25, 20, 15]);
+  const [explicitProbs, setExplicitProbs] = useState<readonly number[] | undefined>(undefined);
   const [alpha, setAlpha] = useState<number>(0.01);
   const [cf, setCf] = useState<number>(1.25);
   const [strategy, setStrategy] = useState<BalanceStrategyKey>('none');
@@ -31,14 +32,20 @@ export function LoadBalanceLabExplorer() {
     if (!found) return;
     setPresetKey(found.key);
     setCounts(found.counts);
+    setExplicitProbs(found.explicitMeanProbs);
   };
 
-  const capRes = evaluateCapacityScenario(counts, alpha, cf);
+  const activePreset = LOAD_PRESETS.find((p) => p.key === presetKey);
+  const isTwoExpertCounterexample = presetKey === 'mismatch-counterexample';
+  const capRes = evaluateCapacityScenario(counts, alpha, cf, explicitProbs);
   const { activeSummary, allFinal } = runStrategyComparison(strategy);
-  const noneSummary = allFinal.find((s) => s.key === 'none') ?? activeSummary;
   const biasSummary = allFinal.find((s) => s.key === 'bias-free') ?? activeSummary;
 
-  const maxBarTokens = Math.max(50, ...counts, capRes.expertCapacity);
+  const maxBarTokens = Math.max(
+    isTwoExpertCounterexample ? 4 : 50,
+    ...counts,
+    capRes.expertCapacity,
+  );
 
   return (
     <div className="lab-lbl">
@@ -67,19 +74,22 @@ export function LoadBalanceLabExplorer() {
               onChange={(k) => setAlpha(Number(k))}
             />
             <div className="lab-lbl__sliders">
-              <Slider
-                label="专家 1 词元数"
-                labelWidth="6.5em"
-                min={25}
-                max={94}
-                step={1}
-                value={counts[0]}
-                valueText={`${counts[0]} 词元`}
-                onChange={(v) => {
-                  setCounts(buildCountsFromExpert0(v));
-                  setPresetKey('');
-                }}
-              />
+              {!isTwoExpertCounterexample && (
+                <Slider
+                  label="专家 1 词元数"
+                  labelWidth="6.5em"
+                  min={25}
+                  max={94}
+                  step={1}
+                  value={counts[0] ?? 40}
+                  valueText={`${counts[0] ?? 40} 词元`}
+                  onChange={(v) => {
+                    setCounts(buildCountsFromExpert0(v));
+                    setExplicitProbs(undefined);
+                    setPresetKey('');
+                  }}
+                />
+              )}
               <Slider
                 label="容量因子 CF"
                 labelWidth="6.5em"
@@ -95,12 +105,14 @@ export function LoadBalanceLabExplorer() {
 
           <div className="lab-lbl__kpis" aria-live="polite">
             <div className="lab-lbl__kpi">
-              <span className="lab-lbl__kpi-label">不均衡度 E·ΣfᵢPᵢ（1.00 最优）</span>
-              <b className="lab-lbl__kpi-val">{capRes.imbalanceIndex.toFixed(2)} / 4.00</b>
+              <span className="lab-lbl__kpi-label">指标 E·ΣfᵢPᵢ（均匀参考 = 1.00）</span>
+              <b className="lab-lbl__kpi-val">
+                {capRes.imbalanceIndex.toFixed(3)} / {capRes.numExperts}.00
+              </b>
             </div>
             <div className="lab-lbl__kpi">
               <span className="lab-lbl__kpi-label">辅助损失 L_aux</span>
-              <b className="lab-lbl__kpi-val">{capRes.auxLoss.toFixed(4)}</b>
+              <b className="lab-lbl__kpi-val">{capRes.auxLoss.toFixed(5)}</b>
             </div>
             <div className="lab-lbl__kpi">
               <span className="lab-lbl__kpi-label">单专家容量上限</span>
@@ -118,7 +130,8 @@ export function LoadBalanceLabExplorer() {
           <div className="lab-lbl__chart-box" aria-live="polite">
             <div className="lab-lbl__cap-header">
               <span>
-                批次共 100 个词元分派给 4 个专家（虚线 = 容量上限 {capRes.expertCapacity}）
+                批次共 {capRes.totalTokens} 个词元分派给 {capRes.numExperts} 个专家（虚线 = 容量上限{' '}
+                {capRes.expertCapacity}）
               </span>
               <span className="lab-lbl__legend">
                 <i className="lab-lbl__swatch lab-lbl__swatch--ok" />
@@ -134,9 +147,17 @@ export function LoadBalanceLabExplorer() {
                 const keptPct = (kept / maxBarTokens) * 100;
                 const dropPct = (dropped / maxBarTokens) * 100;
                 const capPct = (capRes.expertCapacity / maxBarTokens) * 100;
+                const fi = capRes.fractions[idx] ?? 0;
+                const pi = capRes.meanProbs[idx] ?? 0;
                 return (
                   <div key={idx} className="lab-lbl__bar-row">
-                    <span className="lab-lbl__bar-name">专家 {idx + 1}</span>
+                    <span className="lab-lbl__bar-name">
+                      {isTwoExpertCounterexample
+                        ? idx === 0
+                          ? '专家 A'
+                          : '专家 B'
+                        : `专家 ${idx + 1}`}
+                    </span>
                     <div className="lab-lbl__bar-track">
                       <div className="lab-lbl__bar-kept" style={{ width: `${keptPct}%` }} />
                       {dropped > 0 ? (
@@ -149,7 +170,8 @@ export function LoadBalanceLabExplorer() {
                       />
                     </div>
                     <span className="lab-lbl__bar-num">
-                      {c} 词{dropped > 0 ? `（丢 ${dropped}）` : ''}
+                      f={fi.toFixed(2)} · P={pi.toFixed(3)}
+                      {dropped > 0 ? `（丢${dropped}）` : ''}
                     </span>
                   </div>
                 );
@@ -158,15 +180,27 @@ export function LoadBalanceLabExplorer() {
           </div>
 
           <p className="lab-lbl__readout" aria-live="polite">
-            当前配置下 4 个专家分得 <b>[{counts.join(', ')}]</b> 个词元，单专家容量上限为{' '}
-            <b>{capRes.expertCapacity}</b>，共丢弃 <b>{capRes.totalDropped}</b> 个词元（丢弃率{' '}
-            <b>{(capRes.dropRate * 100).toFixed(0)}%</b>），同时有{' '}
-            <b>{(capRes.paddingWasteRate * 100).toFixed(0)}%</b> 的静态槽位被空填浪费。提高 CF
-            可减少丢词但增加空算，根治仍需让路由器学会把负载压向 25% 均线。
+            {activePreset ? (
+              activePreset.note
+            ) : (
+              <>
+                当前配置下 {capRes.numExperts} 个专家分得 <b>[{counts.join(', ')}]</b>{' '}
+                个词元，单专家容量上限为 <b>{capRes.expertCapacity}</b>，共丢弃{' '}
+                <b>{capRes.totalDropped}</b> 个词元（丢弃率{' '}
+                <b>{(capRes.dropRate * 100).toFixed(0)}%</b>），同时有{' '}
+                <b>{(capRes.paddingWasteRate * 100).toFixed(0)}%</b> 的静态槽位被空填浪费。提高 CF
+                可减少丢词但增加空算。
+              </>
+            )}
           </p>
         </>
       ) : (
         <>
+          <div className="lab-lbl__caveat" role="note">
+            机制示意仿真说明：以下曲线基于简化动力学模型生成（其中强辅助损失的干扰项为示意模型设定），仅用于直观演示“马太坍缩
+            / 梯度拔河 / 偏置解耦”三类机制，不能据此推断不同算法在真实预训练中的绝对排名。
+          </div>
+
           <div className="lab-lbl__controls">
             <ToggleGroup
               aria-label="选择负载均衡策略"
@@ -180,24 +214,14 @@ export function LoadBalanceLabExplorer() {
 
           <div className="lab-lbl__kpis" aria-live="polite">
             <div className="lab-lbl__kpi">
-              <span className="lab-lbl__kpi-label">第 50 步最热专家负载</span>
+              <span className="lab-lbl__kpi-label">第 50 步最热专家负载（示意）</span>
               <b className="lab-lbl__kpi-val">
                 {(activeSummary.finalMaxLoad * 100).toFixed(1)}%（理想 25.0%）
               </b>
             </div>
             <div className="lab-lbl__kpi">
-              <span className="lab-lbl__kpi-label">第 50 步主语言模型损失</span>
+              <span className="lab-lbl__kpi-label">第 50 步主语言模型损失（示意）</span>
               <b className="lab-lbl__kpi-val">{activeSummary.finalLmLoss.toFixed(3)}</b>
-            </div>
-            <div className="lab-lbl__kpi">
-              <span className="lab-lbl__kpi-label">
-                {strategy === 'none' ? '相对动态偏置的损失恶化' : '相对无均衡的损失改善'}
-              </span>
-              <b className="lab-lbl__kpi-val">
-                {strategy === 'none'
-                  ? `+${(activeSummary.finalLmLoss - biasSummary.finalLmLoss).toFixed(3)}`
-                  : (noneSummary.finalLmLoss - activeSummary.finalLmLoss).toFixed(3)}
-              </b>
             </div>
           </div>
 
@@ -247,7 +271,7 @@ export function LoadBalanceLabExplorer() {
 
             <div className="lab-lbl__plot-card">
               <div className="lab-lbl__plot-title">
-                主语言模型损失曲线（虚线 = 无辅助损失动态偏置对照）
+                主语言模型损失曲线（示意模型，虚线 = 动态偏置对照）
               </div>
               <LinePlot
                 aria-label="主语言模型损失随训练步数演变"

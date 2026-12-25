@@ -14,7 +14,7 @@ import {
 } from './functions/moe-tradeoff-workbench';
 import './MoeTradeoffWorkbenchExplorer.css';
 
-/** 6.6 稠密 vs 粗粒度 MoE vs 细粒度 MoE 工程选型权衡工作台。 */
+/** 6.7 稠密 vs 粗粒度 MoE vs 细粒度 MoE 工程可行性与瓶颈核对工作台（取消主观百分制，先核验物理约束）。 */
 export function MoeTradeoffWorkbenchExplorer() {
   const [hardware, setHardware] = useState<HardwareTier>('cluster');
   const [serving, setServing] = useState<ServingLoad>('api-b128');
@@ -55,42 +55,45 @@ export function MoeTradeoffWorkbenchExplorer() {
         {res.cards.map((card) => (
           <div
             key={card.key}
-            className={`lab-mtw__card ${card.tag === '推荐' ? 'lab-mtw__card--top' : ''}`}
+            className={`lab-mtw__card ${
+              card.feasibility === 'feasible-preferred'
+                ? 'lab-mtw__card--top'
+                : card.feasibility === 'infeasible'
+                  ? 'lab-mtw__card--blocked'
+                  : ''
+            }`}
           >
             <div className="lab-mtw__card-head">
               <div>
                 <strong>{card.name}</strong>
-                <div className="lab-mtw__example">{card.example}</div>
+                <div className="lab-mtw__example">{card.realisticScale}</div>
               </div>
               <span
                 className={`lab-mtw__badge ${
-                  card.tag === '推荐'
+                  card.feasibility === 'feasible-preferred'
                     ? 'lab-mtw__badge--top'
-                    : card.tag === '谨慎评估'
+                    : card.feasibility === 'infeasible'
                       ? 'lab-mtw__badge--warn'
                       : ''
                 }`}
               >
-                {card.tag} · {card.score}
+                {card.badge}
               </span>
             </div>
-            <div className="lab-mtw__meter" aria-hidden="true">
-              <div className="lab-mtw__meter-fill" style={{ width: `${card.score}%` }} />
-            </div>
             <p className="lab-mtw__item">
-              <b>主要优势：</b>
-              {card.pros}
+              <b>可行性与显存约束：</b>
+              {card.constraint}
             </p>
             <p className="lab-mtw__item">
-              <b>核心代价：</b>
-              {card.risk}
+              <b>主要工程瓶颈：</b>
+              {card.bottleneck}
             </p>
           </div>
         ))}
       </div>
 
       <p className="lab-mtw__readout" aria-live="polite">
-        <b>选型结论（教学示意评分）：</b>
+        <b>可行性与选型核对：</b>
         {res.summary}
       </p>
     </div>

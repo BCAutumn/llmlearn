@@ -20,6 +20,7 @@ import './MoeSystemCostLabExplorer.css';
 
 function formatGiB(gib: number): string {
   if (gib >= 1024) return `${(gib / 1024).toFixed(2)} TiB`;
+  if (gib < 10) return `${gib.toFixed(2)} GiB`;
   return `${gib.toFixed(1)} GiB`;
 }
 
@@ -91,12 +92,15 @@ export function MoeSystemCostLabExplorer() {
               </b>
             </div>
             <div className="lab-msc__kpi">
-              <span className="lab-msc__kpi-label">MoE 算术强度</span>
-              <b className="lab-msc__kpi-val">{profile.arithmeticIntensity.toFixed(1)} FLOPs/B</b>
+              <span className="lab-msc__kpi-label">平均每输出词元读取</span>
+              <b className="lab-msc__kpi-val">{formatGiB(profile.avgBytesReadPerTokenGiB)}/词元</b>
             </div>
             <div className="lab-msc__kpi">
-              <span className="lab-msc__kpi-label">同总参稠密算术强度</span>
-              <b className="lab-msc__kpi-val">{profile.denseEquivIntensity.toFixed(1)} FLOPs/B</b>
+              <span className="lab-msc__kpi-label">MoE / 同总参稠密算术强度</span>
+              <b className="lab-msc__kpi-val">
+                {profile.arithmeticIntensity.toFixed(1)} vs.{' '}
+                {profile.denseEquivIntensity.toFixed(1)} FLOPs/B
+              </b>
             </div>
           </div>
 
@@ -142,15 +146,17 @@ export function MoeSystemCostLabExplorer() {
           <p className="lab-msc__readout" aria-live="polite">
             在并发批次 <b>B = {batchSize}</b> 下，<b>{profile.modelName}</b> 单步需从显存搬运约{' '}
             <b>{formatGiB(profile.bytesReadGiB)}</b> 权重（占常驻总权重的{' '}
-            <b>{(profile.readWeightRatio * 100).toFixed(1)}%</b>），算术强度约{' '}
-            <b>{profile.arithmeticIntensity.toFixed(1)} FLOPs/Byte</b>（对比同总参稠密模型的{' '}
+            <b>{(profile.readWeightRatio * 100).toFixed(1)}%</b>），但因同步吐出 {batchSize}{' '}
+            个词元，<b>平均每词元分摊读取已降至 {formatGiB(profile.avgBytesReadPerTokenGiB)}</b>
+            ，吞吐仍在随并发提升。同时须看清另一面：MoE 算术强度仅{' '}
+            <b>
+              {profile.arithmeticIntensity.toFixed(1)} FLOPs/Byte
+            </b>，明显低于同总参稠密模型的{' '}
             <b>{profile.denseEquivIntensity.toFixed(1)} FLOPs/Byte</b>
             {precision === 'fp4-fp8'
-              ? '；按权重压缩存储、计算前反量化回 BF16 执行矩阵乘估算，搬运量压至约 1/4 使算术强度相应提升约 4 倍，对照 H100 BF16 拐点约 295 FLOPs/Byte'
-              : '；H100 BF16 算力饱和拐点约 295 FLOPs/Byte'}
-            ）。单用户（B=1）时 MoE
-            只读少量激活权重，响应明显快于同总参稠密模型；高并发时几乎所有专家都被读了一遍，却只算激活参数的乘加，因此更依赖大批量与大
-            EP 分摊访存。
+              ? '（按权重压缩存储、计算前反量化回 BF16 执行矩阵乘估算，搬运量压至约 1/4 使算术强度相应提升约 4 倍，对照 H100 BF16 拐点约 295 FLOPs/Byte）'
+              : '（H100 BF16 算力饱和拐点约 295 FLOPs/Byte）'}
+            ——因此高并发 MoE 服务仍需更大批量、KV 缓存优化与大 EP 来提高权重复用率。
           </p>
         </>
       ) : (
@@ -185,7 +191,7 @@ export function MoeSystemCostLabExplorer() {
               </b>
             </div>
             <div className="lab-msc__kpi">
-              <span className="lab-msc__kpi-label">受限池内精确期望命中节点</span>
+              <span className="lab-msc__kpi-label">均匀抽样教学模型期望命中</span>
               <b className="lab-msc__kpi-val">{epRes.expectedNodesHit.toFixed(2)} / 8 节点</b>
             </div>
             <div className="lab-msc__kpi">

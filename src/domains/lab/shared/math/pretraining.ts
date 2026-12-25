@@ -1123,6 +1123,29 @@ export function buildLrScheduleComparison(
   return out;
 }
 
+/**
+ * 构造一条从 WSD 恒定巡航主干分叉出去的退火分支（起点在 branchEnd * (1 - decayFrac)，终点在 branchEnd 降到 0）。
+ * 用于在续训图中直观说明：追加预算时并不是“改写过去的 95% 学习率历史”，而是沿着主干继续巡航，再于新终点分叉退火。
+ */
+export function buildWsdBranchCurve(
+  branchEnd: number,
+  wsdDecayFraction: number,
+  steps = 24,
+): readonly { readonly progress: number; readonly lr: number }[] {
+  const end = Math.max(0.2, branchEnd);
+  const decayFrac = Math.max(0.05, Math.min(0.4, wsdDecayFraction));
+  const decayStart = end * (1 - decayFrac);
+  const out: { readonly progress: number; readonly lr: number }[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const ratio = i / steps;
+    out.push({
+      progress: decayStart + ratio * (end - decayStart),
+      lr: Math.max(0, 1 - ratio),
+    });
+  }
+  return out;
+}
+
 export interface GradientClipComparison {
   readonly raw: readonly [number, number];
   readonly rawNorm: number;
