@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   evaluateAllFormats,
+  evaluateLossScaling,
   FLOAT_TEST_CASES,
   runSwampingComparison,
   statusLabel,
@@ -23,5 +24,20 @@ describe('float-precision-lab 逻辑', () => {
   it('步长低于 0.0039 时纯 BF16 停滞，步长 0.005 时恢复更新', () => {
     expect(runSwampingComparison(0.002).bf16Stalled).toBe(true);
     expect(runSwampingComparison(0.005).bf16Stalled).toBe(false);
+  });
+
+  it('FP16 损失缩放：S=1 下溢归零，S=8192 命中安全窗口，S=32768 大梯度爆表溢出', () => {
+    const underflow = evaluateLossScaling(-8, 0);
+    expect(underflow.verdict).toBe('underflow');
+    expect(underflow.recoveredTiny).toBe(0);
+
+    const sweet = evaluateLossScaling(-8, 13);
+    expect(sweet.verdict).toBe('sweet-spot');
+    expect(sweet.relativeErrorPct).not.toBeNull();
+    expect(sweet.relativeErrorPct ?? 100).toBeLessThan(0.1);
+
+    const overflow = evaluateLossScaling(-8, 15);
+    expect(overflow.verdict).toBe('overflow');
+    expect(overflow.recoveredTiny).toBeNull();
   });
 });

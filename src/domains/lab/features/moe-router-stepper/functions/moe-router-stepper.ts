@@ -52,8 +52,13 @@ export const GATING_MODE_OPTIONS = [
 ] as const;
 
 export const GATE_MULTIPLY_OPTIONS = [
-  { key: 'on', label: '输出乘回门控 gᵢ（保留梯度）' },
-  { key: 'off', label: '仅硬挑专家等权输出（无梯度）' },
+  { key: 'on', label: '输出乘回门控 gᵢ（音量旋钮）' },
+  { key: 'off', label: '仅硬挑专家等权输出（电灯开关）' },
+] as const;
+
+export const EXPERT_DIVERSITY_OPTIONS = [
+  { key: 'differentiated', label: '已分化专家（默认）' },
+  { key: 'identical', label: '对称相同专家（全输出 [2, 3]）' },
 ] as const;
 
 export function parseTopK(key: string): 1 | 2 | 4 {
@@ -72,8 +77,54 @@ export function runRouterDemo(
   topK: 1 | 2 | 4,
   mode: RouterGatingMode,
   multiplyGate: boolean,
+  identicalExperts = false,
 ): RouterStepResult {
-  return computeRouterStep([x0, x1], topK, mode, multiplyGate);
+  const base = computeRouterStep([x0, x1], topK, mode, multiplyGate);
+  if (!identicalExperts) return base;
+
+  // 复现 6.2 陷阱二与 6.7 稀疏升级第 0 步：全部专家输出完全相同的 [2, 3]
+  const identicalOutputs: readonly (readonly [number, number])[] = [
+    [2, 3],
+    [2, 3],
+    [2, 3],
+    [2, 3],
+  ];
+  let sumWeight = 0;
+  for (const idx of base.selectedIndices) {
+    sumWeight += multiplyGate ? (base.gateWeights[idx] ?? 0) : 1 / topK;
+  }
+  const combinedOutput: readonly [number, number] = [2 * sumWeight, 3 * sumWeight];
+
+  if (!multiplyGate) {
+    return {
+      ...base,
+      expertOutputs: identicalOutputs,
+      combinedOutput,
+    };
+  }
+
+  // 当选中门控系数之和恒为 1（Top-K 内重归一 / Sigmoid 归一 / 全选 Softmax）时，
+  // y = (∑gᵢ)·[2, 3] = [2, 3] 与门控权重完全无关，主任务对路由器梯度对称归零
+  const weightSumConstantOne = mode === 'softmax-topk' || mode === 'sigmoid' || topK === 4;
+
+  if (weightSumConstantOne) {
+    return {
+      ...base,
+      expertOutputs: identicalOutputs,
+      combinedOutput: [2, 3],
+      hasRouterGradient: false,
+      gradientReason:
+        '陷阱二（对称死锁）：所有专家均输出完全相同的 [2, 3] 且选中门控之和恒为 1，无论怎么拖动输入改变各专家打分，合成输出永远焊死在 [2.000, 3.000]——旋钮虽可求导但差值 E₁ − E₂ = 0，主任务对路由器梯度依然归零！',
+    };
+  }
+
+  return {
+    ...base,
+    expertOutputs: identicalOutputs,
+    combinedOutput,
+    hasRouterGradient: true,
+    gradientReason: `不二次归一化时选中概率之和为 ${sumWeight.toFixed(3)} < 1，合成输出缩水为 [${combinedOutput[0].toFixed(3)}, ${combinedOutput[1].toFixed(3)}]（不再等于 [2, 3]）。这既保留了尺度变化梯度，也正好演示了第 6.7 节稀疏升级若不重归一为何第 0 步不等价。`,
+  };
 }
 
 export { TOY_FOUR_EXPERTS };

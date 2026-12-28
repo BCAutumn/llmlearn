@@ -3,6 +3,7 @@ import { Slider } from '../../../../design-system/controls/Slider';
 import { ToggleGroup } from '../../../../design-system/controls/ToggleGroup';
 import { LinePlot } from '../../../../design-system/viz/LinePlot';
 import {
+  ADAMW_PRESETS,
   buildOriginalWsdBranch,
   buildSchedulePlot,
   evaluateClip,
@@ -10,6 +11,7 @@ import {
   HORIZON_CHOICES,
   isOptLabTab,
   OPT_LAB_TABS,
+  simulateAdamWVsL2,
   type OptLabTab,
 } from './functions/lr-schedule-and-clip';
 import './LrScheduleAndClipLabExplorer.css';
@@ -40,6 +42,11 @@ export function LrScheduleAndClipLabExplorer() {
   const [gx, setGx] = useState<number>(3.0);
   const [gy, setGy] = useState<number>(4.0);
   const [threshold, setThreshold] = useState<number>(1.0);
+
+  const [adamPresetKey, setAdamPresetKey] = useState<string>('zero-task');
+  const [decayLambda, setDecayLambda] = useState<number>(0.1);
+  const [adamLr, setAdamLr] = useState<number>(0.01);
+  const [taskGradAmp, setTaskGradAmp] = useState<number>(0);
   const arrowBase = useId();
 
   const horizon = horizonKey === '1.5' ? 1.5 : 1.0;
@@ -70,6 +77,25 @@ export function LrScheduleAndClipLabExplorer() {
     setGy(found.gy);
     setThreshold(found.threshold);
   };
+
+  const applyAdamPreset = (key: string) => {
+    const found = ADAMW_PRESETS.find((p) => p.key === key);
+    if (!found) return;
+    setAdamPresetKey(found.key);
+    setAdamLr(found.lr);
+    setDecayLambda(found.decayLambda);
+    setTaskGradAmp(found.taskGradAmp);
+  };
+
+  const adamSim = simulateAdamWVsL2(adamLr, decayLambda, taskGradAmp);
+  const l2Pts = adamSim.points.map((p) => ({ x: p.step, y: p.adamL2 }));
+  const adamWPts = adamSim.points.map((p) => ({ x: p.step, y: p.adamW }));
+  const adamYMin = Math.max(
+    0,
+    Math.floor((Math.min(adamSim.finalL2, adamSim.finalAdamW, adamSim.finalTarget) - 0.04) * 20) /
+      20,
+  );
+  const adamYMax = Math.min(1.06, Math.ceil((Math.max(1.0, adamSim.finalL2) + 0.03) * 20) / 20);
 
   return (
     <div className="lab-lrc">
@@ -224,7 +250,7 @@ export function LrScheduleAndClipLabExplorer() {
             )}
           </p>
         </>
-      ) : (
+      ) : tab === 'clip' ? (
         <>
           <div className="lab-lrc__controls">
             <ToggleGroup
@@ -458,6 +484,138 @@ export function LrScheduleAndClipLabExplorer() {
                 {clip.threshold.toFixed(1)}
                 ，全局梯度裁剪完全不介入，让正常训练按原步长推进。试着切到“偏斜尖峰 [1,
                 4]”观察两种裁剪的方向差异。
+              </>
+            )}
+          </p>
+        </>
+      ) : (
+        <>
+          <div className="lab-lrc__controls">
+            <ToggleGroup
+              aria-label="选择任务梯度情景"
+              options={ADAMW_PRESETS.map((p) => ({ key: p.key, label: p.label }))}
+              value={adamPresetKey}
+              onChange={applyAdamPreset}
+            />
+            <div className="lab-lrc__sliders">
+              <Slider
+                label="衰减系数 λ"
+                labelWidth="6.8em"
+                min={0.02}
+                max={0.5}
+                step={0.02}
+                value={decayLambda}
+                valueText={decayLambda.toFixed(2)}
+                onChange={(v) => {
+                  setDecayLambda(v);
+                  setAdamPresetKey('');
+                }}
+              />
+              <Slider
+                label="学习率 η"
+                labelWidth="6.8em"
+                min={0.005}
+                max={0.03}
+                step={0.005}
+                value={adamLr}
+                valueText={adamLr.toFixed(3)}
+                onChange={(v) => {
+                  setAdamLr(v);
+                  setAdamPresetKey('');
+                }}
+              />
+              <Slider
+                label="任务梯度幅值"
+                labelWidth="6.8em"
+                min={0}
+                max={2.0}
+                step={0.2}
+                value={taskGradAmp}
+                valueText={taskGradAmp === 0 ? '0（纯衰减）' : `±${taskGradAmp.toFixed(1)}`}
+                onChange={(v) => {
+                  setTaskGradAmp(v);
+                  setAdamPresetKey('');
+                }}
+              />
+            </div>
+          </div>
+
+          <div className="lab-lrc__kpis" aria-live="polite">
+            <div className="lab-lrc__kpi">
+              <span className="lab-lrc__kpi-label">第 1 步后：Adam + L2</span>
+              <b className="lab-lrc__kpi-val">{adamSim.step1L2.toFixed(4)}</b>
+            </div>
+            <div className="lab-lrc__kpi">
+              <span className="lab-lrc__kpi-label">第 1 步后：AdamW</span>
+              <b className="lab-lrc__kpi-val">{adamSim.step1AdamW.toFixed(4)}</b>
+            </div>
+            <div className="lab-lrc__kpi">
+              <span className="lab-lrc__kpi-label">25 步后：Adam + L2</span>
+              <b className="lab-lrc__kpi-val">{adamSim.finalL2.toFixed(4)}</b>
+            </div>
+            <div className="lab-lrc__kpi">
+              <span className="lab-lrc__kpi-label">
+                25 步后：AdamW（目标 {adamSim.finalTarget.toFixed(4)}）
+              </span>
+              <b className="lab-lrc__kpi-val">{adamSim.finalAdamW.toFixed(4)}</b>
+            </div>
+          </div>
+
+          <LinePlot
+            aria-label="初值 1.0 在 25 步内 Adam+L2 正则与解耦 AdamW 的权重衰减轨迹对比"
+            height={220}
+            marginLeft={50}
+            x={{
+              domain: [0, 25],
+              ticks: [0, 5, 10, 15, 20, 25],
+              label: '更新步数 t',
+            }}
+            y={{
+              domain: [adamYMin, adamYMax],
+              ticks: [adamYMin, Number(((adamYMin + 1.0) / 2).toFixed(2)), 1.0],
+              format: (v) => v.toFixed(2),
+              label: '权重值 w',
+            }}
+            series={[
+              {
+                key: 'adamw',
+                variant: 'main',
+                points: adamWPts,
+                label: {
+                  text: 'AdamW（按 ηλ 精准解耦衰减）',
+                  at: adamWPts[18] ?? { x: 18, y: 0.98 },
+                  placement: 'above',
+                },
+              },
+              {
+                key: 'adaml2',
+                variant: 'reference',
+                points: l2Pts,
+                label: {
+                  text: 'Adam + L2（混入自适应分母）',
+                  at: l2Pts[16] ?? { x: 16, y: 0.85 },
+                  placement: 'below',
+                },
+              },
+            ]}
+          />
+
+          <p className="lab-lrc__readout" aria-live="polite">
+            {taskGradAmp === 0 ? (
+              <>
+                任务梯度为 0 时，试着来回拖动 <b>衰减系数 λ</b>（从 0.02 拖到 0.50）：你会发现{' '}
+                <b>Adam + L2</b> 的曲线<b>纹丝不动</b>（第 1 步永远卡在{' '}
+                <b>{adamSim.step1L2.toFixed(4)}</b>，25 步后一律掉到{' '}
+                <b>{adamSim.finalL2.toFixed(4)}</b>）——因为分子分母里的 λ 被自适应除法彻底约掉了！而{' '}
+                <b>AdamW</b> 严格按 1 − ηλ = {(1 - adamLr * decayLambda).toFixed(4)} 每步精准收缩。
+              </>
+            ) : (
+              <>
+                加入 ±{taskGradAmp.toFixed(1)} 的零均值任务梯度波动后，二阶矩分母 √v̂ 变大，顺带把{' '}
+                <b>Adam + L2</b> 的正则项一起除小了（25 步后停在 <b>{adamSim.finalL2.toFixed(4)}</b>
+                ）；而 <b>AdamW</b> 无论任务梯度是大是小，都稳稳按设定比例收敛到{' '}
+                <b>{adamSim.finalAdamW.toFixed(4)}</b>（贴近理论目标{' '}
+                {adamSim.finalTarget.toFixed(4)}）。
               </>
             )}
           </p>

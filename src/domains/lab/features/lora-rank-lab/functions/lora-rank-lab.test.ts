@@ -22,4 +22,14 @@ describe('lora-rank-lab 逻辑测试', () => {
     expect(formatParamsShort(llama8b.active.trainableParams)).toBe('41.94M');
     expect(llama8b.active.trainableSharePct).toBeCloseTo(0.522, 2);
   });
+
+  it('独立调节 α 时，第 0 步梯度范数与微调后增量矩阵均按 α/r 线性缩放，而双零模式仍死锁', () => {
+    const a2 = runToyLoraDemo(2, 'b-zero-a-gauss', 2);
+    const a8 = runToyLoraDemo(2, 'b-zero-a-gauss', 8);
+    expect(a8.gradNormB / a2.gradNormB).toBeCloseTo(4, 5);
+
+    const dead8 = runToyLoraDemo(2, 'both-zero', 8);
+    expect(dead8.gradientAlive).toBe(false);
+    expect(dead8.gradNormB).toBe(0);
+  });
 });

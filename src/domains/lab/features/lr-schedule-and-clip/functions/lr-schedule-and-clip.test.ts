@@ -4,6 +4,7 @@ import {
   buildSchedulePlot,
   evaluateClip,
   GRADIENT_PRESETS,
+  simulateAdamWVsL2,
 } from './lr-schedule-and-clip';
 
 describe('lr-schedule-and-clip 逻辑', () => {
@@ -27,5 +28,16 @@ describe('lr-schedule-and-clip 逻辑', () => {
     expect(res.triggered).toBe(true);
     expect(res.globalNorm).toBeCloseTo(1.0, 5);
     expect(res.elementAngleErrorDeg).toBeGreaterThan(30);
+  });
+
+  it('任务梯度为 0 时复现正文手算：Adam+L2 约 0.990 且对 λ 不敏感，AdamW 精确 0.999', () => {
+    const base = simulateAdamWVsL2(0.01, 0.1, 0);
+    expect(base.step1L2).toBeCloseTo(0.99, 5);
+    expect(base.step1AdamW).toBeCloseTo(0.999, 5);
+
+    // 把 λ 改成 0.50，Adam+L2 第一步依然被自适应除法约成 0.990，而 AdamW 精准变为 0.995
+    const strong = simulateAdamWVsL2(0.01, 0.5, 0);
+    expect(strong.step1L2).toBeCloseTo(0.99, 5);
+    expect(strong.step1AdamW).toBeCloseTo(0.995, 5);
   });
 });

@@ -6,11 +6,12 @@ import {
   type FloatQuantizeResult,
 } from '../../../shared/math/pretraining';
 
-export type FloatLabTab = 'bits' | 'swamp';
+export type FloatLabTab = 'bits' | 'swamp' | 'loss-scale';
 
 export const FLOAT_LAB_TABS = [
   { key: 'bits', label: '1. 比特分配与溢出/下溢' },
   { key: 'swamp', label: '2. 权重微调“吞噬”实验' },
+  { key: 'loss-scale', label: '3. FP16 损失缩放安全窗口' },
 ] as const;
 
 export const DISPLAY_FORMATS = [
@@ -81,7 +82,87 @@ export const FLOAT_TEST_CASES = [
 ] as const satisfies readonly FloatTestCase[];
 
 export function isFloatLabTab(key: string): key is FloatLabTab {
-  return key === 'bits' || key === 'swamp';
+  return key === 'bits' || key === 'swamp' || key === 'loss-scale';
+}
+
+export interface LossScalePreset {
+  readonly key: string;
+  readonly label: string;
+  readonly tinyGradExp: number;
+  readonly scalePow: number;
+}
+
+export const LOSS_SCALE_PRESETS = [
+  { key: 'no-scale', label: '不缩放 S = 1×（下溢归零）', tinyGradExp: -8, scalePow: 0 },
+  { key: 'sweet', label: '安全窗口 S = 8,192×（精准护送）', tinyGradExp: -8, scalePow: 13 },
+  { key: 'overflow', label: '倍率过大 S = 32,768×（大梯度爆表）', tinyGradExp: -8, scalePow: 15 },
+] as const satisfies readonly LossScalePreset[];
+
+export type LossScaleVerdict = 'underflow' | 'subnormal' | 'sweet-spot' | 'overflow';
+
+export interface LossScaleResult {
+  readonly tinyGrad: number;
+  readonly largeGrad: number;
+  readonly scale: number;
+  readonly rawTinyFp16: FloatQuantizeResult;
+  readonly scaledTinyFp16: FloatQuantizeResult;
+  readonly scaledLargeFp16: FloatQuantizeResult;
+  /** 除以 S 还原回 FP32 后的小梯度；若大梯度上溢则该步被迫跳过（null）。 */
+  readonly recoveredTiny: number | null;
+  readonly relativeErrorPct: number | null;
+  readonly verdict: LossScaleVerdict;
+}
+
+/**
+ * 模拟 FP16 损失缩放的“双边约束”：
+ * 缩放倍率 S 太小则微小梯度落入次正规区或下溢归零；
+ * S 太大则同网络中原本较大的梯度（默认取 2.0）会超过 65,504 上溢为 Infinity，触发动态降倍率跳步。
+ */
+export function evaluateLossScaling(
+  tinyGradExp: number,
+  scalePow: number,
+  largeGrad = 2.0,
+): LossScaleResult {
+  const tinyGrad = Math.pow(10, tinyGradExp);
+  const scale = Math.pow(2, scalePow);
+  const rawTinyFp16 = quantizeFloatFormat(tinyGrad, 'fp16');
+  const scaledTinyFp16 = quantizeFloatFormat(tinyGrad * scale, 'fp16');
+  const scaledLargeFp16 = quantizeFloatFormat(largeGrad * scale, 'fp16');
+
+  if (scaledLargeFp16.status === 'overflow' || scaledTinyFp16.status === 'overflow') {
+    return {
+      tinyGrad,
+      largeGrad,
+      scale,
+      rawTinyFp16,
+      scaledTinyFp16,
+      scaledLargeFp16,
+      recoveredTiny: null,
+      relativeErrorPct: null,
+      verdict: 'overflow',
+    };
+  }
+
+  const recoveredTiny = scaledTinyFp16.quantized / scale;
+  const relativeErrorPct = (Math.abs(recoveredTiny - tinyGrad) / tinyGrad) * 100;
+  const verdict: LossScaleVerdict =
+    scaledTinyFp16.status === 'underflow'
+      ? 'underflow'
+      : scaledTinyFp16.status === 'subnormal'
+        ? 'subnormal'
+        : 'sweet-spot';
+
+  return {
+    tinyGrad,
+    largeGrad,
+    scale,
+    rawTinyFp16,
+    scaledTinyFp16,
+    scaledLargeFp16,
+    recoveredTiny,
+    relativeErrorPct,
+    verdict,
+  };
 }
 
 export function floatCaseByKey(key: string): FloatTestCase {

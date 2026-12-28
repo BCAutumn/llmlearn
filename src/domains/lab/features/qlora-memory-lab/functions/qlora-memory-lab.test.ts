@@ -4,6 +4,7 @@ import {
   getNf4Benchmark,
   getQloraComparison,
   NF4_QUANT_LEVELS,
+  simulateOutlierCrushing,
   UNIFORM_INT4_LEVELS,
 } from './qlora-memory-lab';
 
@@ -26,5 +27,16 @@ describe('qlora-memory-lab 逻辑测试', () => {
     const nf4Snap = findNearestLevel(nearZero, NF4_QUANT_LEVELS);
     const int4Snap = findNearestLevel(nearZero, UNIFORM_INT4_LEVELS);
     expect(nf4Snap.absErr).toBeLessThan(int4Snap.absErr);
+  });
+
+  it('离群首富挤压实验：无离群值时两者相等，首富达到 10.0 时整矩阵误差暴涨约 9 倍且多数普通权重归零', () => {
+    const calm = simulateOutlierCrushing(0.5);
+    expect(calm.errorInflationRatio).toBeCloseTo(1, 5);
+    expect(calm.blockUniqueBuckets).toBe(6);
+
+    const extreme = simulateOutlierCrushing(10.0);
+    expect(extreme.wholeCrushedToZero).toBeGreaterThanOrEqual(4);
+    expect(extreme.blockUniqueBuckets).toBe(6);
+    expect(extreme.errorInflationRatio).toBeGreaterThan(8);
   });
 });

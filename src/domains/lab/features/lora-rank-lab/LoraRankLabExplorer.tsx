@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Slider } from '../../../../design-system/controls/Slider';
 import { ToggleGroup } from '../../../../design-system/controls/ToggleGroup';
 import { ValueBars } from '../../../../design-system/viz/ValueBars';
 import {
@@ -66,13 +67,14 @@ function MatrixCard({
 export function LoraRankLabExplorer() {
   const [tab, setTab] = useState<LoraLabTab>('toy-matrix');
   const [toyRank, setToyRank] = useState<1 | 2 | 4>(1);
+  const [toyAlpha, setToyAlpha] = useState<number>(2);
   const [initMode, setInitMode] = useState<LoraInitMode>('b-zero-a-gauss');
 
   const [modelKey, setModelKey] = useState<LoraModelKey>('llama3-8b');
   const [scope, setScope] = useState<LoraTargetScope>('all-linear');
   const [realRank, setRealRank] = useState<number>(16);
 
-  const toy = runToyLoraDemo(toyRank, initMode);
+  const toy = runToyLoraDemo(toyRank, initMode, toyAlpha);
   const outputDiff = Math.sqrt(
     toy.yMerged.reduce((acc, y, i) => {
       const d = y - (toy.yBase[i] ?? 0);
@@ -113,6 +115,16 @@ export function LoraRankLabExplorer() {
                 if (isLoraInitMode(k)) setInitMode(k);
               }}
             />
+            <Slider
+              label="缩放超参 α"
+              labelWidth="6.4em"
+              min={1}
+              max={8}
+              step={1}
+              value={toyAlpha}
+              valueText={`α = ${toyAlpha}（倍率 α/r = ${(toyAlpha / toyRank).toFixed(2)}×）`}
+              onChange={setToyAlpha}
+            />
           </div>
 
           <div className="lab-lrl__kpis" aria-live="polite">
@@ -151,10 +163,10 @@ export function LoraRankLabExplorer() {
 
           <p className="lab-lrl__readout" aria-live="polite">
             {initMode === 'b-zero-a-gauss'
-              ? `第 0 步把 B 设为全零、A 随机初始化：此时 ΔW 严格为全零矩阵（‖y − y₀‖ = 0.000），完整保留预训练基座初始能力；同时反向传播 ∂L/∂B = (α/r)·g_y·(Ax)ᵀ 的范数为 ${toy.gradNormB.toFixed(2)} ≠ 0，第 1 步就能打破对称并启动学习。注意在 4×4 玩具矩阵里 r = 1 仅省一半参数，而放到真实 d = 4,096 矩阵里 r = 16 可把参数压至 2×4096×16 / 4096² ≈ 0.78%。`
+              ? `第 0 步把 B 设为全零、A 随机初始化：此时 ΔW 严格为全零矩阵（‖y − y₀‖ = 0.000），完整保留预训练基座初始能力；同时反向梯度 ∂L/∂B 范数为 ${toy.gradNormB.toFixed(2)} ≠ 0（随缩放倍率 α/r = ${(toyAlpha / toyRank).toFixed(2)}× 成比例变化），第 1 步即可打破对称启动学习。试着固定 α 不动、切换 r = 1 → 4，观察 α/r 自动缩小抵消多通路叠加；或拖动 α 直接放大步幅。`
               : initMode === 'both-zero'
-                ? '如果把 A 和 B 同时初始化为全零：Ax = 0 且 Bᵀg_y = 0，导致 ∂L/∂B 与 ∂L/∂A 同步归零，梯度彻底死锁，整条旁路永远学不到任何更新。'
-                : `微调结束后，直接按矩阵加法把 W₀ + (α/r)BA 合并成一张同尺寸 4×4 权重（当前输出偏移 ${outputDiff.toFixed(3)}）。部署推理时彻底消失旁路计算，延迟与原模型严格一致。`}
+                ? `如果把 A 和 B 同时初始化为全零：哪怕把缩放超参 α 拉满到 ${toyAlpha}，乘积 Ax = 0 与 Bᵀg_y = 0 仍同时成立，导致 ∂L/∂B 与 ∂L/∂A 同步归零死锁，整条旁路永远学不到任何更新。`
+                : `微调结束后，直接按矩阵加法把 W₀ + (${toyAlpha}/${toyRank})·BA 合并成一张同尺寸 4×4 权重（当前输出偏移 ${outputDiff.toFixed(3)}；拖动 α 可直接观察增量矩阵与输出偏移等比例放大）。部署推理时彻底消失旁路计算，延迟与原模型严格一致。`}
           </p>
         </>
       ) : (

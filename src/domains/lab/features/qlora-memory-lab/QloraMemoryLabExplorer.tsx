@@ -10,9 +10,11 @@ import {
   isQloraModelChoice,
   isQloraTab,
   NF4_QUANT_LEVELS,
+  OUTLIER_PRESETS,
   QLORA_MODEL_OPTIONS,
   QLORA_RANK_OPTIONS,
   QLORA_TAB_OPTIONS,
+  simulateOutlierCrushing,
   UNIFORM_INT4_LEVELS,
   type QloraModelChoice,
   type QloraTab,
@@ -34,6 +36,8 @@ export function QloraMemoryLabExplorer() {
   const [modelKey, setModelKey] = useState<QloraModelChoice>('llama1-65b');
   const [rank, setRank] = useState<number>(64);
   const [probeWeight, setProbeWeight] = useState<number>(0.16);
+  const [outlierPresetKey, setOutlierPresetKey] = useState<string>('extreme');
+  const [outlierMag, setOutlierMag] = useState<number>(10.0);
 
   const cmp = getQloraComparison(modelKey, rank);
   const methods = [cmp.full, cmp.lora, cmp.qlora] as const;
@@ -42,6 +46,14 @@ export function QloraMemoryLabExplorer() {
   const bench = getNf4Benchmark();
   const nf4Probe = findNearestLevel(probeWeight, NF4_QUANT_LEVELS);
   const int4Probe = findNearestLevel(probeWeight, UNIFORM_INT4_LEVELS);
+  const outlier = simulateOutlierCrushing(outlierMag);
+
+  const applyOutlierPreset = (key: string) => {
+    const found = OUTLIER_PRESETS.find((p) => p.key === key);
+    if (!found) return;
+    setOutlierPresetKey(found.key);
+    setOutlierMag(found.magnitude);
+  };
 
   const toPct = (v: number): number => ((v + 1) / 2) * 100;
 
@@ -165,7 +177,7 @@ export function QloraMemoryLabExplorer() {
             （压缩 <b>{(cmp.full.totalGiB / cmp.qlora.totalGiB).toFixed(1)}×</b>）。
           </p>
         </>
-      ) : (
+      ) : tab === 'nf4' ? (
         <>
           <div className="lab-qml__sliders">
             <Slider
@@ -259,6 +271,101 @@ export function QloraMemoryLabExplorer() {
             （远细于等距 16 档的 <b>0.133</b>）。在 ±3σ 截断正态近似下，NF4 相对等距 16
             档均匀量化的均方误差降幅约 <b>{bench.mseReductionPct.toFixed(1)}%</b>
             （按真实块大小 64 的正态块 absmax 抽样估算，降幅约 14%–16%）。
+          </p>
+        </>
+      ) : (
+        <>
+          <div className="lab-qml__controls">
+            <ToggleGroup
+              aria-label="选择离群首富权重情景"
+              options={OUTLIER_PRESETS.map((p) => ({ key: p.key, label: p.label }))}
+              value={outlierPresetKey}
+              onChange={applyOutlierPreset}
+            />
+            <Slider
+              label="离群首富权重幅值"
+              labelWidth="8.8em"
+              min={0.5}
+              max={10.0}
+              step={0.5}
+              value={outlierMag}
+              valueText={`${outlierMag.toFixed(1)}（普通权重最大仅 0.5）`}
+              onChange={(v) => {
+                setOutlierMag(v);
+                setOutlierPresetKey('');
+              }}
+            />
+          </div>
+
+          <div className="lab-qml__kpis" aria-live="polite">
+            <div className="lab-qml__kpi">
+              <span className="lab-qml__kpi-label">整矩阵统一缩放平均误差</span>
+              <b className="lab-qml__kpi-val">
+                {outlier.wholeMeanAbsErr.toFixed(3)}（放大 {outlier.errorInflationRatio.toFixed(1)}
+                ×）
+              </b>
+            </div>
+            <div className="lab-qml__kpi">
+              <span className="lab-qml__kpi-label">每 64 权重分块缩放（普通块）</span>
+              <b className="lab-qml__kpi-val">
+                {outlier.blockMeanAbsErr.toFixed(3)}（恒定不受影响）
+              </b>
+            </div>
+            <div className="lab-qml__kpi">
+              <span className="lab-qml__kpi-label">6 个普通权重被压扁成 0 的个数</span>
+              <b className="lab-qml__kpi-val">
+                整矩阵 {outlier.wholeCrushedToZero} / 6 · 分块 0 / 6
+              </b>
+            </div>
+          </div>
+
+          <div className="lab-qml__outlier-table-wrap" aria-live="polite">
+            <table className="lab-qml__outlier-table">
+              <thead>
+                <tr>
+                  <th>普通原权重</th>
+                  <th>整矩阵共用尺子（{outlier.wholeScale.toFixed(1)}）</th>
+                  <th>整矩阵误差</th>
+                  <th>分块独立尺子（{outlier.blockScale.toFixed(1)}）</th>
+                  <th>分块误差</th>
+                </tr>
+              </thead>
+              <tbody>
+                {outlier.rows.map((row) => (
+                  <tr key={row.original}>
+                    <td>{fmtSigned(row.original, 2)}</td>
+                    <td className={row.wholeDequant === 0 ? 'lab-qml__cell-warn' : ''}>
+                      {fmtSigned(row.wholeDequant, 3)}
+                      {row.wholeDequant === 0 ? '（归零！）' : ''}
+                    </td>
+                    <td>{row.wholeErr.toFixed(3)}</td>
+                    <td>{fmtSigned(row.blockDequant, 3)}</td>
+                    <td>{row.blockErr.toFixed(3)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <p className="lab-qml__readout" aria-live="polite">
+            {outlierMag <= 0.5 ? (
+              <>
+                当矩阵里没有离群大权重时（最大仅
+                0.5），整矩阵缩放与分块缩放使用同一把尺子，误差完全一样。试着向右拖动滑块，往矩阵里塞进一个幅值{' '}
+                <b>3.0</b> 或 <b>10.0</b> 的“离群首富权重”，观察 6 个普通权重怎样瞬间被压扁！
+              </>
+            ) : (
+              <>
+                只因为矩阵别处混进了 1 个幅值 <b>{outlierMag.toFixed(1)}</b>{' '}
+                的“离群首富”，整矩阵共用一把尺子被迫把 6 个普通权重全部除以{' '}
+                <b>{outlier.wholeScale.toFixed(1)}</b>：其中 <b>{outlier.wholeCrushedToZero} 个</b>
+                直接被压成精确 <b>0.000</b>、总共只剩 <b>{outlier.wholeUniqueBuckets}</b>{' '}
+                个可区分档位，平均误差暴涨 <b>{outlier.errorInflationRatio.toFixed(1)} 倍</b>！而
+                QLoRA 每 64 个权重独立发尺子（再用双重量化把尺子开销从 0.500 压到 0.127
+                bit/参），把首富的干扰死死锁在他自己那 1 小队里，其余普通块保住了全部{' '}
+                <b>{outlier.blockUniqueBuckets}</b> 个清晰档位。
+              </>
+            )}
           </p>
         </>
       )}

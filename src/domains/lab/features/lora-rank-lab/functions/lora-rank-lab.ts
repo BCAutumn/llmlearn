@@ -78,9 +78,13 @@ export function formatParamsShort(n: number): string {
   return String(n);
 }
 
-export function runToyLoraDemo(rank: 1 | 2 | 4, initMode: LoraInitMode): ToyLoraMatrixResult {
-  // 设 α = 2r，保证缩放系数 α/r = 2 恒定，与主流实战习惯一致
-  return computeToyLoraMatrix(rank, rank * 2, initMode);
+export function runToyLoraDemo(
+  rank: 1 | 2 | 4,
+  initMode: LoraInitMode,
+  alpha: number = rank * 2,
+): ToyLoraMatrixResult {
+  // 允许读者独立调节缩放超参 α 与秩 r，直观体验“固定 α 求平均”与“同步设 α = 2r”两种做法
+  return computeToyLoraMatrix(rank, alpha, initMode);
 }
 
 export function runRealLoraComparison(

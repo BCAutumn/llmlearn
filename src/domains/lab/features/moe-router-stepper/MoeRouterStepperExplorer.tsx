@@ -4,6 +4,7 @@ import { ToggleGroup } from '../../../../design-system/controls/ToggleGroup';
 import { formatNumber } from '../../../../design-system/viz/format';
 import { type RouterGatingMode } from '../../shared/math/moe';
 import {
+  EXPERT_DIVERSITY_OPTIONS,
   GATE_MULTIPLY_OPTIONS,
   GATING_MODE_OPTIONS,
   isGatingMode,
@@ -23,6 +24,7 @@ export function MoeRouterStepperExplorer() {
   const [topK, setTopK] = useState<1 | 2 | 4>(2);
   const [mode, setMode] = useState<RouterGatingMode>('softmax-topk');
   const [multiplyGate, setMultiplyGate] = useState<boolean>(true);
+  const [identicalExperts, setIdenticalExperts] = useState<boolean>(false);
 
   const applyPreset = (key: string) => {
     const found = ROUTER_TOKEN_PRESETS.find((p) => p.key === key);
@@ -32,7 +34,7 @@ export function MoeRouterStepperExplorer() {
     setX1(found.vector[1]);
   };
 
-  const res = runRouterDemo(x0, x1, topK, mode, multiplyGate);
+  const res = runRouterDemo(x0, x1, topK, mode, multiplyGate, identicalExperts);
   const selectedSet = new Set(res.selectedIndices);
 
   return (
@@ -92,6 +94,12 @@ export function MoeRouterStepperExplorer() {
             options={GATE_MULTIPLY_OPTIONS}
             value={multiplyGate ? 'on' : 'off'}
             onChange={(k) => setMultiplyGate(k === 'on')}
+          />
+          <ToggleGroup
+            aria-label="切换专家分化状态或对称相同专家"
+            options={EXPERT_DIVERSITY_OPTIONS}
+            value={identicalExperts ? 'identical' : 'differentiated'}
+            onChange={(k) => setIdenticalExperts(k === 'identical')}
           />
         </div>
       </div>
