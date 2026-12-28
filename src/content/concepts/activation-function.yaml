@@ -1,0 +1,11 @@
+name: 激活函数与非线性
+en: activation function & nonlinearity
+aliases: [激活函数, 非线性, 线性变换]
+summary: 夹在两次矩阵乘法之间的“拐弯”函数（如 ReLU、Swish、GELU）。没有它，叠再多层矩阵乘法也等价于乘一次大矩阵，学不出复杂规律。
+body: |
+  只做乘法和加法（也就是乘一个[[matrix]]再加一个平移偏置）叫线性变换：画在图上永远是直的，两层线性变换接在一起 $W_2(W_1 x) = (W_2 W_1) x$，总能合并成一张矩阵，叠 100 层也不会比 1 层更有表达力。
+
+  激活函数负责在层与层之间人为制造“折痕”或弯曲（非线性）：例如[[relu|ReLU]]把负数归零、正数照留，就像把一条直线折出一个拐角；现代大模型常用的 Swish/SiLU 与 GELU 是把尖锐拐角打磨圆滑的版本。把成千上万道不同方向的折痕叠起来，神经网络就能拟合极其复杂的语言规律。
+prerequisites: [matrix-multiplication]
+related: [relu, feed-forward-network, swiglu]
+introducedIn: 02-attention/residual-layernorm-ffn

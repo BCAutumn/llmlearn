@@ -1,0 +1,11 @@
+name: 矩阵的秩与低秩分解
+en: matrix rank & low-rank decomposition
+aliases: [矩阵的秩, 秩, 低秩, 低内在维度]
+summary: 矩阵的秩衡量一张大表里真正互相独立、不能由别的行拼出来的“基础模板”有多少条；如果秩很小，整张大表就能拆成两张极瘦的小矩阵相乘来存。
+body: |
+  想象一张 $1,000 \times 1,000$ 的百万数字大表：如果它的每一行其实都是“同一条基础行向量”分别乘以不同倍数得来的（比如第 2 行是第 1 行的 2 倍、第 3 行是 0.5 倍），这张表里独立信息只有 1 条，它的秩（rank）就是 1。存下这 100 万个数根本不必写满全表——只需存“1 条长 1,000 的基础行”和“1,000 个倍数”（共 2,000 个数），两者相乘就能严丝合缝还原整张百万大表。
+
+  推而广之，秩为 $r$ 的 $d \times d$ 矩阵可以精确拆成 $d \times r$ 和 $r \times d$ 两张瘦长矩阵的乘积（低秩分解），参数量从 $d^2$ 骤降到 $2dr$。[[lora|LoRA]] 正是利用了“微调带来的权重改变量 $\Delta W$ 往往近似低秩”这一规律，只训练这两张极瘦的小矩阵来省下九成以上的显存。
+prerequisites: [matrix, matrix-multiplication]
+related: [lora, parameter-efficient-fine-tuning]
+introducedIn: 07-sft/lora-and-low-rank-math

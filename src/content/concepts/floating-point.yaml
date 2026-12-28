@@ -1,0 +1,11 @@
+name: 浮点数与精度格式
+en: floating-point precision
+aliases: [浮点数, FP32, BF16, FP16, FP8, Inf, NaN]
+summary: 计算机存小数的方式，类似二进制版科学计数法：一部分比特记量级（指数），一部分比特记有效数字（尾数）。位数越少越省显存、算得越快，但刻度越粗。
+body: |
+  每个浮点数拆成三段：符号位（0 正 1 负）、指数位（决定能表示多大/多小的范围）、尾数位（决定相邻刻度有多细）。常见四档格式如下：
+
+  全精度 FP32 占 4 字节（32 位），刻度最细，常用来存主权重账本；半精度 BF16 占 2 字节，保留了和 FP32 一样的 8 位指数（量程极宽、不易爆表），但尾数砍到 7 位（刻度较粗），是现代大模型训练的主力计算格式；FP16 同样占 2 字节，尾数更细（10 位）但指数只有 5 位，大于 65,504 就会上溢爆表成 Inf（无穷大），一旦算出 Inf − Inf 就会变成非法值 NaN（Not a Number，不是数）并迅速污染整张网络。前沿训练还会把部分矩阵进一步压到 1 字节的 FP8 或半字节的 FP4。
+prerequisites: [bit-and-byte]
+related: [mixed-precision, quantization, vram-and-bandwidth]
+introducedIn: 05-pretraining/mixed-precision-and-stability

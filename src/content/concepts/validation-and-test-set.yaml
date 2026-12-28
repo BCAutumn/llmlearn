@@ -1,0 +1,11 @@
+name: 训练集、验证集与测试集
+en: train / validation / test split
+aliases: [验证集, 开发集, 测试集, 留出集]
+summary: 评估模型时必须把数据严格分成三份：训练集用来学参数，验证集用来调方案，测试集封存到最后当正式考卷。
+body: |
+  就像备考要分清三套卷子：训练集是平时反复刷的练习册，模型通过它更新参数；验证集（论文里也常叫开发集或留出集）是模拟考卷，不参与参数更新，专门用来比较不同数据配方、层数或学习率哪个更好；测试集是只能考一次的正式高考卷，用来汇报最终成绩。
+
+  为什么要把模拟考和高考卷分开？因为哪怕你没把考题塞进训练集，只要你盯着同一份考卷反复改配方、挑分数最高的那版，方案就会在不知不觉中迎合这份考卷的偶然习惯（统计学叫选择偏差），换一套新题照样露馅。
+prerequisites: []
+related: [overfitting, ablation-study, data-contamination]
+introducedIn: 04-pretraining-data/evaluating-data-impact

@@ -1,11 +1,11 @@
 name: Adam
 en: Adam
-aliases: [Adam 优化器]
-summary: 一种梯度下降的改进：给每个参数各算一个自适应的步长，梯度一直大的参数步子小，梯度一直小的参数步子大。
+aliases: [Adam 优化器, 偏置修正]
+summary: 一种梯度下降的改进：给每个参数单独维护梯度方向与历史幅度的滑动平均，梯度一直大的参数步子自动缩小，梯度一直小的参数步子自动放大。
 body: |
-  Adam 对每个参数维护两个滑动平均：梯度的平均 $m$（衰减系数 $\beta_1$）和梯度平方的平均 $v$（衰减系数 $\beta_2$），修正从 0 起步造成的偏小后，按 $w \leftarrow w - \alpha\, \hat{m}/(\sqrt{\hat{v}} + \epsilon)$ 更新，其中 $\alpha$ 是学习率、$\epsilon$ 是防止除以 0 的极小正数。每一步的步长大致不超过 $\alpha$。
+  Adam 对每个参数维护两个从 0 起步的滑动平均：梯度的平均 $m$（衰减系数 $\beta_1$）和梯度平方的平均 $v$（衰减系数 $\beta_2$）。因为 $m, v$ 从 0 开始，前几步会严重偏小——比如第 1 步 $m_1 = (1-\beta_1)g$ 只有真实梯度的十分之一——所以要各除以 $(1-\beta^t)$ 把它还原回来（叫偏置修正，记作 $\hat{m}, \hat{v}$）。
 
-  名字来自 adaptive moment estimation。Transformer 论文用它训练，取 $\beta_1 = 0.9$、$\beta_2 = 0.98$、$\epsilon = 10^{-9}$。
+  拿第 1 步手算一下就会发现奇妙之处：设 $g = -0.4$，修正后 $\hat{m}_1 = g = -0.4$，$\hat{v}_1 = g^2 = 0.16$，开根号 $\sqrt{\hat{v}_1} = |g| = 0.4$，于是 $\hat{m}_1 / \sqrt{\hat{v}_1} = -1$——无论原始梯度是 $-0.4$ 还是 $15$，第 1 步都只留正负方向、稳稳迈出大小为学习率 $\eta$ 的一步。最终更新式为 $w \leftarrow w - \eta\,\hat{m}/(\sqrt{\hat{v}} + \epsilon)$，其中 $\epsilon$ 是防止除以 0 的极小正数。Transformer 论文取 $\beta_1 = 0.9$、$\beta_2 = 0.98$、$\epsilon = 10^{-9}$。
 prerequisites: [gradient-descent, learning-rate]
 related: [gradient-descent, weight-decay, optimizer-states]
 introducedIn: 02-attention/training

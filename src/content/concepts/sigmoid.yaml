@@ -1,0 +1,11 @@
+name: Sigmoid 函数
+en: sigmoid function
+aliases: [Sigmoid, 逻辑斯谛函数]
+summary: 把任意实数打分平滑压进 (0, 1) 区间的 S 型函数 $\sigma(z) = 1 / (1 + e^{-z})$。与 Softmax 抢同一块 100% 蛋糕不同，Sigmoid 给每个选项独立打 0%–100% 的及格分。
+body: |
+  代入几个好算的数字立刻能建立手感：当打分 $z = 0$ 时，$\sigma(0) = 1/(1+1) = 0.5$；当 $z = +2$ 时，$\sigma(2) \approx 0.88$；当 $z = -2$ 时，$\sigma(-2) \approx 0.12$。分数越正越贴近 1，越负越贴近 0，永远平滑可导。
+
+  它和[[softmax|Softmax]]的核心差别在于是否互相挤占：Softmax 强迫所有选项的概率加起来等于 1（像切同一块蛋糕，256 个专家抢一块蛋糕时每人分到都很小且彼此拉扯）；而 Sigmoid 对每个选项各自独立算分，因此既用于二分类（逻辑回归）和[[swiglu|SwiGLU]]门控开关，也被 DeepSeek-V3 等超多专家[[mixture-of-experts|MoE]]用来给每位专家独立算亲和度。
+prerequisites: []
+related: [softmax, swiglu, router]
+introducedIn: 06-moe/router-and-gating

@@ -1,0 +1,15 @@
+name: 卷积与滑动窗口
+en: convolution
+aliases: [卷积, 卷积层, 扩张卷积]
+summary: 用一个固定宽度的小窗口从左到右扫过序列或图像，每次只把窗口里紧挨着的几个元素加权相加，是 Transformer 之前处理图像和文本的经典网络层。
+body: |
+  想象拿着一只宽度为 $k=3$ 的放大镜扫过一句话：每移一格，只看当前词和它左右相邻的词，乘上同一组权重再求和。所有位置可以同时放上放大镜一起算，比[[recurrent-neural-network|循环网络]]更容易并行。
+
+  但普通卷积视野受限于窗口宽度 $k$：想让第 1 个词和第 100 个词互通信息，必须叠很多层，或者改用扩张卷积（把窗口拉稀疏，第 1 层看相邻词、第 2 层隔 $k$ 个词看一次、第 3 层隔 $k^2$ 个词看一次，像跳格子一样让视野按指数扩大）。Transformer 用[[self-attention]]一步直连任意两词，不再需要靠叠窗口传递远距离信息。
+prerequisites: []
+related: [recurrent-neural-network, self-attention, big-o]
+introducedIn: 02-attention/why-this-paper
+sources:
+  - title: Attention Is All You Need
+    url: https://arxiv.org/abs/1706.03762
+    locator: §1 与 §4 表 1

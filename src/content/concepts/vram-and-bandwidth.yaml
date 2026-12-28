@@ -1,0 +1,11 @@
+name: 显存与显存带宽
+en: VRAM & memory bandwidth
+aliases: [显存, HBM, 显存带宽, OOM]
+summary: 显存是显卡自带的高速工作台，专门存放正在算的模型权重和中间结果；显存带宽则是每秒能把多少数据从显存搬进计算核心的通道宽度。
+body: |
+  理解计算机里的三层存储，可以用厨房打比方：硬盘是远处的地下仓库（容量大但很慢），电脑主机内存（CPU RAM）是厨房旁边的备菜桌，显卡显存（高端卡常用高带宽显存 HBM）则是紧挨灶台的高速案板——GPU 算矩阵前，数据必须先放到显存里。显存装不下时程序就会报 OOM（Out of Memory，显存溢出）。
+
+  单次计算花多少时间，不只看厨师切菜有多快（芯片算力 FLOP/s），还看传菜通道有多宽（显存带宽，单位 GB/s 或 TB/s）。大模型逐词生成回答时，每吐一个字都要把几十 GB 的权重完整搬运一遍，瓶颈往往不在算力而在显存带宽。
+prerequisites: [gpu-parallelism, bit-and-byte]
+related: [kv-cache, arithmetic-intensity, optimizer-states]
+introducedIn: 03-modern-architecture/gqa-and-kv-cache

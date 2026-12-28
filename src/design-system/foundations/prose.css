@@ -64,14 +64,30 @@
 }
 
 /* 普通链接：细下划线，悬停加粗 */
-.prose a:not(.term) {
+.prose a:not(.term):not(.section-ref) {
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.22em;
   text-decoration-color: var(--color-ink-3);
 }
 
-.prose a:not(.term):hover {
+.prose a:not(.term):not(.section-ref):hover {
+  text-decoration-color: var(--color-ink);
+}
+
+/* 跨节跳转链接：细虚线 + 微弱胶囊底色，提示读者可直达对应小节复习 */
+.prose a.section-ref {
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.24em;
+  text-decoration-color: var(--color-ink-3);
+  border-radius: 2px;
+  transition: background-color 0.15s var(--ease);
+}
+
+.prose a.section-ref:hover {
+  background: var(--color-surface-2);
   text-decoration-color: var(--color-ink);
 }
 

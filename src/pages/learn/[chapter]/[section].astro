@@ -40,15 +40,20 @@ const { Content, remarkPluginFrontmatter } = await render(entry);
 const referenced = readConceptRefs(remarkPluginFrontmatter);
 const cards = await cardsForPage(curriculum, referenced);
 const { previous, next } = neighboursOf(curriculum, section.id);
-const referencedNames = cards
-  .filter((card) => referenced.includes(card.id))
-  .map((card) => card.name);
+const referencedCards = cards.filter((card) => referenced.includes(card.id));
+const referencedNames = referencedCards.map((card) => card.name);
+const railConcepts = referencedCards.map((card) => ({
+  id: card.id,
+  name: card.name,
+  href: card.href,
+}));
 const sectionHref = (slug: string) => routes.section(chapter.id, slug);
 const railProps = {
   chapter,
   chapterHref: routes.chapter(chapter.id),
   currentSectionId: section.id,
   sectionHref,
+  concepts: railConcepts,
 };
 ---
 

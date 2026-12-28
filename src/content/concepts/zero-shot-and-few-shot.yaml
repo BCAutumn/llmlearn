@@ -1,0 +1,15 @@
+name: 零样本与少样本
+en: zero-shot & few-shot
+aliases: [零样本, 单样本, 少样本, zero-shot, few-shot]
+summary: 使用大模型做新任务时不改任何参数，只在提示词里给 0 个例题（零样本）或给几个示范例题（少样本），就让模型直接作答。
+body: |
+  传统做法是每换一个任务（翻译、情感分类、摘要）就重新收集人工标注数据、拿去更新模型权重（[[fine-tuning|微调]]）。大模型展示出一种新能力：权重完全冻结，只在输入[[prompt|提示]]里写明要求，模型就能直接开做。
+
+  不给任何示范、只写任务说明叫零样本（zero-shot）；给 1 个示范叫单样本（one-shot）；给几个示范叫少样本（few-shot）。注意：即便模型先经过了“多任务指令微调”，只要考试时出的任务类型是微调阶段从未见过的全新任务、且提示里不给例题，这种评测依然称为零样本评测。
+prerequisites: [prompt]
+related: [in-context-learning, fine-tuning, instruction-tuning]
+introducedIn: 03-modern-architecture/why-decoder-only
+sources:
+  - title: Language Models are Few-Shot Learners（Brown 等，2020）
+    url: https://arxiv.org/abs/2005.14165
+    locator: §2 零样本、单样本与少样本评测定义

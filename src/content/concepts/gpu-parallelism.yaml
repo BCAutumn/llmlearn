@@ -1,0 +1,11 @@
+name: GPU 与并行计算
+en: GPU & parallel computing
+aliases: [GPU, 并行计算, 显卡并行, 张量核心]
+summary: GPU 最初为同时渲染屏幕上百万像素而造，内部塞满成千上万个简单计算核心，极擅长把大批矩阵乘加同时一起算完（并行计算）。
+body: |
+  电脑主处理器（CPU）像几位全能专家，擅长按顺序处理复杂分支逻辑；显卡里的图形处理器（GPU）则像一支几千人的算术方阵，每个核心只算简单加减乘，但大家步调一致，一拍就能同时算出几万个乘积。
+
+  大模型最耗时的是巨型[[matrix-multiplication]]，每个输出格子彼此独立，天生适合交给 GPU 里的专用矩阵加速引擎（张量核心，Tensor Core）成批并行算完。Google 自研的 TPU 也是同一思路的专用矩阵芯片。相反，必须等前一步算完才能算下一步的串行流程，会让几千个核心大部分时间原地发呆。
+prerequisites: [matrix-multiplication]
+related: [vram-and-bandwidth, mfu, flops]
+introducedIn: 02-attention/why-this-paper

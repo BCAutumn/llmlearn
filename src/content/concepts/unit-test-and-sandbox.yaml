@@ -1,0 +1,11 @@
+name: 沙箱与单元测试
+en: sandbox & unit test
+aliases: [沙箱, 单元测试]
+summary: 沙箱是与外界隔绝的安全运行隔离间，防止陌生代码搞坏电脑；单元测试是事先写好的自动输入输出检查题，用来客观验证一段代码到底能不能跑对。
+body: |
+  让大模型生成一段 Python 代码，光靠肉眼看着“像模像样”远远不够——哪怕少了一个冒号或算错一个边界条件，程序就会报错或给出错误结果。
+
+  工程上验证代码对错的标准做法有两步：先把代码放进沙箱（一个断网、限时间、限权限的独立小房间，就算代码有死循环或危险指令也伤不到主机），再自动运行一组单元测试（比如测试“算阶乘的函数”输入 0 应返回 1、输入 5 应返回 120）。全部检查题都跑通才算合格，这正是[[synthetic-data|合成数据]]筛选与[[rejection-sampling|拒绝采样]]中验证代码正确性的核心手段。
+prerequisites: []
+related: [synthetic-data, rejection-sampling]
+introducedIn: 04-pretraining-data/synthetic-data

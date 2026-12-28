@@ -1,0 +1,11 @@
+name: 算术强度与访存瓶颈
+en: arithmetic intensity & memory-bound
+aliases: [算术强度, 访存受限, 计算受限, FLOPs/Byte]
+summary: 每从显存搬运 1 字节数据，芯片顺手能做多少次乘加运算（单位 FLOPs/Byte）。算术强度太低时，极快的计算核心只能干等搬数据，陷入访存瓶颈。
+body: |
+  把 GPU 想象成一家厨房：计算核心是手速飞快的大厨（H100 每秒能炒 989 万亿下），[[vram-and-bandwidth|显存带宽]]是传菜小弟（每秒最多端来 3.35 万亿字节食材）。两者一除得到硬件拐点 $989 / 3.35 \approx 295\text{ FLOPs/Byte}$——平均每端来 1 字节，大厨得炒够约 295 下才算满负荷运转。
+
+  单用户逐词生成（批大小 $B = 1$）时，BF16 模型每读 2 字节权重只做 2 次乘加（1 乘 1 加），算术强度只有 1 FLOP/Byte，大厨 99% 的时间都在发呆等菜（访存受限）。把 $B$ 位并发用户拼成一批同时算，权重只搬一次却被复用 $B$ 遍，稠密模型的算术强度立刻涨到 $B$，直到靠近硬件拐点才转为计算受限。
+prerequisites: [vram-and-bandwidth, flops]
+related: [kv-cache, mfu, sparse-activation]
+introducedIn: 06-moe/memory-ep-and-inference

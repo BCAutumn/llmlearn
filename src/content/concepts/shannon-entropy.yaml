@@ -1,0 +1,15 @@
+name: 香农熵与无损压缩
+en: Shannon entropy & lossless compression
+aliases: [香农熵, 信息熵, 算术编码]
+summary: 香农熵衡量一段信息本身最低还能压到多少比特，是任何无损压缩器都不可能突破的理论下限；预测下一个词越准的模型，就能把文本压得越接近这个下限。
+body: |
+  猜一个等概率的硬币正反面，至少要问 1 个“是/否”问题，记作 1 比特；在 32,768 个等概率词里猜一个，每次排掉一半，需要问 15 个问题（$\log_2 32768 = 15$ 比特）。如果模型根据前文能把正确答案的概率提到 $p$，理想编码器（如算术编码，把一整段词打包分摊比特）平均只需 $-\log_2 p$ 比特就能无损还原这个词——比如猜中把握高达 88% 时，均摊只占 $-\log_2 0.88 \approx 0.18$ 比特。
+
+  即便有一位全知全能的神来预测人类下一句话，因为人说话本来就带有自由发挥的不确定性，也无法每次都 100% 猜中。这份无论如何都猜不透的客观底线，就是数据源本身的香农熵。最小化[[cross-entropy|交叉熵损失]]，本质上就是在逼近这个压缩极限。
+prerequisites: [cross-entropy, bit-and-byte]
+related: [perplexity, language-model, pretraining]
+introducedIn: 05-pretraining/next-token-prediction
+sources:
+  - title: Language Modeling Is Compression（Delétang 等，2024）
+    url: https://arxiv.org/abs/2309.10668
+    locator: §2–§3 预测、交叉熵与算术编码压缩等价性

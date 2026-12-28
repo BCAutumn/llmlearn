@@ -1,13 +1,13 @@
 name: 困惑度
 en: perplexity
 aliases: [PPL]
-summary: 把平均损失取指数（以 e 为底）。大致相当于模型平均每一步在几个词元里猜，越低越好，最低是 1。
+summary: 衡量语言模型猜下一个词时有多“拿不准”的指标，大致相当于模型平均每一步要在几个等概率候选词里蒙，越低越好，最低是 1（胸有成竹）。
 body: |
-  如果模型每一步都在 $K$ 个词元里平均地猜，给正确答案的概率是 $1/K$，每步损失 $\ln K$，困惑度正好是 $K$。它也等于各位置概率的几何平均数的倒数。
+  如果模型每一步都在 $K$ 个等概率候选词里蒙，猜中概率是 $1/K$：按自然对数算平均损失是 $\ln K$（单位 nat），取指数 $e^{\ln K} = K$ 就能把候选个数还原回来；按以 2 为底的比特损失算则是 $\log_2 K$ 比特，算 $2^{\text{平均比特损失}}$ 同样还原出 $K$——例如平均损失 1.5 比特，困惑度就是 $2^{1.5} \approx 2.83$，代表平均在不到 3 个词里拿不准。
 
-  困惑度依赖于怎样切分词元：按 BPE 词元算的困惑度，不能和按“词”算的直接比较。Attention 论文 base 模型在开发集上的困惑度是 4.92。
+  注意：困惑度强依赖怎么切分[[token|词元]]——词表大的模型每个词元包的信息多，不能直接拿不同分词器算出的困惑度硬比高低。Attention 论文 base 模型在开发集上的困惑度是 4.92。
 prerequisites: [cross-entropy]
-related: [loss-function, token]
+related: [loss-function, token, shannon-entropy]
 introducedIn: 02-attention/training
 sources:
   - title: Exploring the Limits of Language Modeling

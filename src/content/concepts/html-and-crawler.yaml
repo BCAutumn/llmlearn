@@ -1,0 +1,11 @@
+name: HTML、网页爬虫与 robots.txt
+en: HTML, web crawler & robots.txt
+aliases: [HTML, 网页爬虫, 爬虫, robots.txt, 脚本]
+summary: 网页本质是用尖括号标签排版的文本（HTML），爬虫是自动批量下载网页的程序，robots.txt 则是网站留给爬虫的“允许或谢绝抓取清单”。
+body: |
+  在浏览器里看到的漂亮网页，底层其实是带尖括号记号的纯文本（HTML），例如 <div>首页 | 登录</div> 和 <p>正文内容……</p>：尖括号里的记号负责告诉浏览器哪些是导航盒子、哪些是正文段落，大盒套小盒就形成网页的层级结构；网页里常还夹杂实现弹窗或动画的 Javascript 代码（满屏花括号 {}）。
+
+  网页爬虫就是按链接自动访问并把公开网页存下来的小程序（类似搜索引擎建索引的工具）。网站管理员通常会在网站根目录放一份叫 robots.txt 的纯文本声明，写明哪些目录欢迎抓取、哪些谢绝抓取。需要注意的是，爬虫能下载到公开网页，并不自动等同于获得了拿去训练商用模型的版权或授权。
+prerequisites: []
+related: [common-crawl, data-governance, heuristic-filtering]
+introducedIn: 04-pretraining-data/cleaning-and-filtering

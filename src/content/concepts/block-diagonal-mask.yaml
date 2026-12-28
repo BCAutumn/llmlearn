@@ -1,0 +1,15 @@
+name: 块对角文档隔离掩码
+en: block-diagonal document mask
+aliases: [块对角掩码, 块对角注意力掩码, 文档隔离掩码]
+summary: 把多篇短文档或多段对话首尾拼进同一条长训练序列时，在相邻文档之间拉起的“隔音墙”：后一篇文档里的每个词最多看到本篇开头，绝对看不穿前一篇无关内容。
+body: |
+  为了不浪费 GPU 算力，训练前常把多篇短文档（或几段独立聊天）用结束符拼成一整条定长序列（[[sequence-packing|序列打包]]）。但如果不加隔离，文档 B 里的词在算[[self-attention|自注意力]]时会往前偷看文档 A 的内容，把两篇毫无关系的文章混成“上文”。
+
+  把所有位置的可见关系画成一张方格表（行是正在读的词，列是能看到的词）：在标准[[masking|因果掩码]]的基础上，把文档 B 看向文档 A 的左下角整块区域也填成 $-\infty$。整张表里只剩沿着主对角线排开的一个个独立小三角允许通行，像沿着对角线摆了一串方块，因此得名块对角掩码。它通常还要配合[[loss-masking|损失掩码]]，把上一篇结束符去预测下一篇首词的无意义填空题从计分里剔除。
+prerequisites: [masking, sequence-packing]
+related: [loss-masking, chat-template, self-attention]
+introducedIn: 04-pretraining-data/packing-and-training-samples
+sources:
+  - title: The Llama 3 Herd of Models（Grattafiori 等，2024）
+    url: https://arxiv.org/abs/2407.21783
+    locator: §3.2 跨文档注意力隔离掩码

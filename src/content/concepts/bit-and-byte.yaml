@@ -1,0 +1,11 @@
+name: 比特、字节与 GiB
+en: bit, byte & GiB
+aliases: [比特, 字节, GiB, GB, 数量级]
+summary: 计算机存储的基本换算：1 个二进制位叫 1 比特，8 比特组成 1 字节；显存容量常按 1024 进制算（GiB），大模型参数量常按 1000 进制缩写（M/B/T）。
+body: |
+  1 比特（bit，缩写 b）只存一个 0 或 1；8 个比特打包成 1 字节（Byte，缩写 B），正好能表示 $2^8 = 256$ 种组合（0 到 255）。注意区分大小写：网络带宽常按比特每秒（Gb/s）标，除以 8 才是字节每秒（GB/s）。
+
+  计算机内部习惯按 $2^{10} = 1,024$ 进位：上下文长度里的 8K 常指 $8 \times 1,024 = 8,192$；显存容量里的 $1\text{ GiB} = 1,024^3 \approx 10.74$ 亿字节，比十进制的 $1\text{ GB} = 10^9$ 字节略大约 7.4%。而描述模型参数量和数据规模时，行业通用英文十进制缩写：K = 千（$10^3$）、M = 百万（$10^6$）、B = 十亿（Billion，$10^9$）、T = 万亿（Trillion，$10^{12} = 1,000\text{B}$）。
+prerequisites: []
+related: [floating-point, vram-and-bandwidth, byte-level-bpe]
+introducedIn: 03-modern-architecture/gqa-and-kv-cache

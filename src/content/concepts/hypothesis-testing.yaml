@@ -1,0 +1,11 @@
+name: 假设检验与 p 值
+en: hypothesis testing & p-value
+aliases: [假设检验, 零假设, p 值, 置换检验]
+summary: 统计学里用来判断“眼前这个异常现象，有多大可能纯属巧合”的检验框架；p 值越小，纯属巧合的可能性就越低。
+body: |
+  先把“没发生异常、一切纯属巧合”立为零假设（例如“这枚硬币是公平的”，或“模型从来没背过这套试卷”），再算一个概率——p 值：假如零假设真的成立，单靠运气撞出像眼前这么极端（甚至更极端）结果的概率有多大。
+
+  举个掷硬币例子：假设硬币公平，连抛 5 次全是正面的巧合概率只有 $1/32 \approx 3.1\%$（$p = 0.031$）。因为低于常见警戒线（如 5%），我们就有统计理由怀疑硬币动了手脚。在[[data-contamination|数据污染]]的置换检验中，把原卷和 $K-1$ 份随机打乱顺序的假卷放一起打分，若模型真没背题且题目顺序无关，原卷碰巧拿第 1 名的概率只有 $p = 1/K$。但永远记住：检验的前提假设（如题目顺序可交换）一旦不成立，很小的 p 值也可能是误报。
+prerequisites: [probability-distribution]
+related: [data-contamination, ablation-study]
+introducedIn: 04-pretraining-data/data-contamination

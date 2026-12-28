@@ -5,16 +5,31 @@
  */
 import type { ChapterModel } from '../../definitions/model';
 
+interface RailConceptChip {
+  readonly id: string;
+  readonly name: string;
+  readonly href: string;
+}
+
 interface Props {
   chapter: ChapterModel;
   chapterHref: string;
   currentSectionId: string;
   sectionHref: (slug: string) => string;
+  /** 本节正文引用的概念卡，挂在侧栏下方方便随时点击打开右侧概念面板。 */
+  concepts?: readonly RailConceptChip[] | undefined;
   /** sticky：宽屏左栏，随滚动固定；inline：中窄屏折叠在正文上方。 */
   variant?: 'sticky' | 'inline' | undefined;
 }
 
-const { chapter, chapterHref, currentSectionId, sectionHref, variant = 'sticky' } = Astro.props;
+const {
+  chapter,
+  chapterHref,
+  currentSectionId,
+  sectionHref,
+  concepts = [],
+  variant = 'sticky',
+} = Astro.props;
 ---
 
 <nav class:list={['rail', variant]} aria-label="本章小节">
@@ -37,6 +52,20 @@ const { chapter, chapterHref, currentSectionId, sectionHref, variant = 'sticky' 
     ))}
   </ol>
   {chapter.status !== 'published' && <p class="more">本章仍在写作中，后续小节陆续加入。</p>}
+  {concepts.length > 0 && (
+    <section class="rail-concepts" aria-label="本节概念卡速查">
+      <p class="rail-concepts__label">本节概念（点开侧栏）</p>
+      <ul class="rail-concepts__list">
+        {concepts.map((concept) => (
+          <li>
+            <a class="rail-concept" href={concept.href} data-concept={concept.id}>
+              {concept.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 </nav>
 
 <script>
@@ -62,6 +91,9 @@ const { chapter, chapterHref, currentSectionId, sectionHref, variant = 'sticky' 
   .rail.sticky {
     position: sticky;
     top: calc(var(--header-h) + var(--space-6));
+    max-height: calc(100vh - var(--header-h) - var(--space-8));
+    overflow-y: auto;
+    padding-right: var(--space-2);
   }
 
   .rail.inline .chapter {
@@ -154,5 +186,48 @@ const { chapter, chapterHref, currentSectionId, sectionHref, variant = 'sticky' 
     color: var(--color-ink-3);
     font-size: var(--text-xs);
     line-height: 1.6;
+  }
+
+  .rail-concepts {
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .rail-concepts__label {
+    margin: 0 0 var(--space-2);
+    color: var(--color-ink-3);
+    font-size: var(--text-xs);
+    font-weight: 500;
+  }
+
+  .rail-concepts__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rail-concept {
+    display: inline-block;
+    padding: 2px 8px;
+    border: 1px solid var(--color-rule);
+    border-radius: 999px;
+    color: var(--color-ink-2);
+    font-size: var(--text-xs);
+    line-height: 1.5;
+    text-decoration: none;
+    transition:
+      border-color 0.15s var(--ease),
+      color 0.15s var(--ease),
+      background-color 0.15s var(--ease);
+  }
+
+  .rail-concept:hover {
+    border-color: var(--color-ink);
+    color: var(--color-ink);
+    background: var(--color-surface);
   }
 </style>

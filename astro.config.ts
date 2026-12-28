@@ -4,7 +4,9 @@ import react from '@astrojs/react';
 import { defineConfig } from 'astro/config';
 import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
-import { conceptPath } from './src/app/routing/paths';
+import { conceptPath, sectionPath } from './src/app/routing/paths';
+import { readSectionIndex } from './src/domains/curriculum/features/section-links/adapters/read-section-index';
+import { remarkSectionLinks } from './src/domains/curriculum/features/section-links/functions/remark-section-links';
 import { readConceptFiles } from './src/domains/glossary/features/term-markup/adapters/read-concept-files';
 import { remarkConceptLinks } from './src/domains/glossary/features/term-markup/functions/remark-concept-links';
 
@@ -14,10 +16,11 @@ const site = process.env['SITE_URL'];
 // 端到端测试会在子路径下另建一份产物，避免覆盖默认的 dist/
 const outDir = process.env['OUT_DIR'] ?? './dist';
 
-// 概念卡在构建开始时读一次：正文里的 [[id]] 必须指向存在的概念，否则构建失败。
+// 概念卡与小节索引在构建开始时各读一次：正文里的 [[id]] 必须存在，已成稿的“第 X.Y 节”自动转为站内跳转。
 const concepts = new Map(
   readConceptFiles(new URL('./src/content/concepts/', import.meta.url)).map((c) => [c.id, c]),
 );
+const sections = readSectionIndex(new URL('./src/content/', import.meta.url));
 
 export default defineConfig({
   ...(site === undefined ? {} : { site }),
@@ -33,6 +36,13 @@ export default defineConfig({
       remarkPlugins: [
         remarkMath,
         [remarkConceptLinks, { concepts, hrefFor: (id: string) => conceptPath(base, id) }],
+        [
+          remarkSectionLinks,
+          {
+            sections,
+            hrefFor: (chapterId: string, slug: string) => sectionPath(base, chapterId, slug),
+          },
+        ],
       ],
       rehypePlugins: [rehypeKatex],
       // 中文正文直接使用全角引号，不需要把英文直引号自动改成弯引号。

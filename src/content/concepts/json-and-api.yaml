@@ -1,0 +1,11 @@
+name: JSON 与 API 接口
+en: JSON & API
+aliases: [JSON, JSON Schema, API, 接口]
+summary: JSON 是一种像通讯录卡片一样规整的文本数据格式（字段名配数值）；API 则是软件或模型对外开放的程序调用窗口，让别的程序按约定格式发请求并取回结果。
+body: |
+  平时我们在网页聊天框里用自然语言和模型对话，但在企业软件、手机 App 或自动评测系统里，程序之间沟通需要高度规整的格式。JSON 用花括号把信息整理成“标签：内容”的清单，例如 {"城市": "北京", "温度": 26}，计算机不用猜语义就能直接取出“26”；规定允许填哪些标签和格式要求的说明书则叫 JSON Schema。
+
+  API（应用程序编程接口）就像餐厅的取餐窗口：外部软件把用户消息打包成 JSON 发进窗口，大模型服务器按消耗的[[token|词元]]数计费并返回结果。在[[tool-calling|工具调用]]里，模型正是通过输出规定格式的 JSON 参数，把任务精准交给天气查询、计算器等外部程序执行。
+prerequisites: [token]
+related: [chat-template, tool-calling, tokenizer-fertility]
+introducedIn: 07-sft/chat-templates-and-masking
