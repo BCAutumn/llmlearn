@@ -1,4 +1,4 @@
-number: 10
+number: 11
 title: 生成、校准与幻觉
 question: 模型输出的是概率，最终的文字是怎样挑出来的？它“有多确定”可信吗？
 part: using
