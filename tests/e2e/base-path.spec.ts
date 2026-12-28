@@ -24,5 +24,12 @@ test('子路径部署：从首页进入小节，样式生效，概念链接带�
 
   await page.getByRole('link', { name: /下一节/ }).click();
   await expect(page).toHaveURL(/\/llmlearn\/learn\/02-attention\/math-warmup\/$/);
+
+  // 跨节引用自动链接与左侧概念快捷入口也要正确带上子路径
+  await page.goto('/llmlearn/learn/05-pretraining/training-memory-wall/');
+  const secRef = page.locator('.prose a.section-ref').first();
+  expect(await secRef.getAttribute('href')).toMatch(/^\/llmlearn\/learn\//);
+  const railConcept = page.locator('.rail-concept').first();
+  expect(await railConcept.getAttribute('href')).toMatch(/^\/llmlearn\/concepts\//);
   expect(notFound).toEqual([]);
 });

@@ -1158,6 +1158,12 @@ test.describe('第 5 章：预训练', () => {
     const tabs = page.getByRole('group', { name: '切换混合精度实验视图' });
     await tabs.getByRole('button', { name: '2. 权重微调“吞噬”实验', exact: true }).click();
     await expect(page.locator('.lab-fpl__kpis')).toContainText('停滞');
+    await tabs.getByRole('button', { name: '3. FP16 损失缩放安全窗口', exact: true }).click();
+    await expect(page.locator('.lab-fpl__readout')).toContainText('命中 FP16 安全窗口');
+    await page
+      .getByRole('button', { name: '倍率过大 S = 32,768×（大梯度爆表）', exact: true })
+      .click();
+    await expect(page.locator('.lab-fpl__readout')).toContainText('65,504');
 
     const cfsPresets = page.getByRole('group', { name: '选择集群规模与运维预设' });
     const cfsKpis = page.locator('.lab-cfs__kpis');
@@ -1186,6 +1192,11 @@ test.describe('第 5 章：预训练', () => {
     await expect(page.locator('.lab-lrc__kpis')).toContainText('偏转 0.0°');
     await page.getByRole('button', { name: '偏斜尖峰 [1, 4]', exact: true }).click();
     await expect(page.locator('.lab-lrc__kpis')).toContainText('31.0°');
+    await optTabs
+      .getByRole('button', { name: '3. Adam+L2 vs. AdamW 衰减对比', exact: true })
+      .click();
+    await expect(page.locator('.lab-lrc__kpis')).toContainText('0.9900');
+    await expect(page.locator('.lab-lrc__kpis')).toContainText('0.9990');
 
     const bntStages = page.getByRole('group', { name: '选择训练阶段（动态临界批次）' });
     const bntKpis = page.locator('.lab-bnt__kpis');
@@ -1255,6 +1266,15 @@ test.describe('第 6 章：混合专家（MoE）', () => {
       .getByRole('button', { name: '全专家 Softmax 不重归一（Switch/OLMoE）', exact: true })
       .click();
     await expect(status).toContainText('路由梯度：畅通');
+
+    // 验证陷阱二：对称相同专家在 Top-2 重归一模式下触发对称死锁
+    await topKGroup.getByRole('button', { name: 'Top-2（Mixtral）', exact: true }).click();
+    await modeGroup
+      .getByRole('button', { name: 'Top-K 内重归一 Softmax（Mixtral/Qwen3）', exact: true })
+      .click();
+    await page.getByRole('button', { name: '对称相同专家（全输出 [2, 3]）', exact: true }).click();
+    await expect(status).toContainText('路由梯度：归零断裂');
+    await expect(status).toContainText('对称死锁');
   });
 
   test('6.3 一批词元如何经过 MoE 层：验证 [6,5,3,2] 分桶、容量=4 丢 3 份与两卡 EP 跨卡 7 份', async ({
@@ -1466,11 +1486,29 @@ test.describe('第 7 章：指令微调', () => {
 
     const tabs = page.getByRole('group', { name: '切换 QLoRA 实验视图' });
     await (
-      await hydrated(
-        tabs.getByRole('button', { name: '2. NF4 正态分位 vs 均匀 INT4 误差对比', exact: true }),
-      )
+      await hydrated(tabs.getByRole('button', { name: '2. NF4 正态分位 vs INT4', exact: true }))
     ).click();
     await expect(page.locator('.lab-qml__kpis')).toContainText('−28.1%');
+
+    await tabs.getByRole('button', { name: '3. 为何分块？离群首富挤压', exact: true }).click();
+    await expect(page.locator('.lab-qml__outlier-table')).toContainText('归零');
+  });
+
+  test('侧边栏本节概念快捷入口与正文跨节自动跳转', async ({ page }) => {
+    // 宽屏（≥1380px）展示左侧固定目录与“本节概念（点开侧栏）”
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/learn/05-pretraining/training-memory-wall/');
+    // 正文里的“第 3.6 节”等引用应自动生成可点击的站内跳转链接
+    const secLink = page.locator('.prose a.section-ref').first();
+    await expect(secLink).toBeVisible();
+    expect(await secLink.getAttribute('href')).toMatch(/^\/learn\//);
+
+    // 左侧固定导航栏的本节概念标签点击后应打开右侧概念卡抽屉
+    await conceptPanelReady(page);
+    const railConcept = page.locator('.rail-col .rail-concept').first();
+    await expect(railConcept).toBeVisible();
+    await railConcept.click();
+    await expect(page.getByRole('dialog', { name: '概念卡' })).toBeVisible();
   });
 
   test('7.6 副作用与能力边界：验证拟合遗忘曲线与新知识注入优先推荐 RAG', async ({ page }) => {
