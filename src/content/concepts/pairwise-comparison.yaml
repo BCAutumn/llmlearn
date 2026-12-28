@@ -1,0 +1,15 @@
+name: 两两比较
+en: Pairwise Comparison
+aliases: [成对比较, 偏好对, Preference Pair]
+summary: 给定同一提问，把两个候选回答并排摆在一起，只需标注员判断“哪一个更好”，记录为胜出回答与落败回答组成的偏好对。
+body: |
+  如果让不同标注员直接给一篇回答打 1 到 10 分，严苛的标注员常给 5 分、宽松的标注员常给 8 分，分数尺度极难统一；哪怕同一位标注员，上午和下午的打分松紧也会漂移。改成两两比较后，只需要做相对判断，记作 $(x, y_w, y_l)$，其中 $x$ 是提示词，$y_w$ 是胜出（chosen/winning）回答，$y_l$ 是落败（rejected/losing）回答。
+
+  若一次展示 $K$ 个候选回答并排序，最多可拆出 $K(K-1)/2$ 组偏好对（如 InstructGPT 每次排 4 到 9 个回答）；Llama 2 则采用纯二元比较并附 4 档优势强弱标注，共采集超 100 万条人类偏好对。
+prerequisites: [probability-distribution]
+related: [preference-alignment, bradley-terry-model, reward-model, hhh-criteria]
+introducedIn: 08-alignment/preference-data-and-hhh
+sources:
+  - title: 'Llama 2: Open Foundation and Fine-Tuned Chat Models（Touvron 等，2023）'
+    url: https://arxiv.org/abs/2307.09288
+    locator: §3.2.1 逾 100 万条二元人类偏好比较与 4 档强弱标注

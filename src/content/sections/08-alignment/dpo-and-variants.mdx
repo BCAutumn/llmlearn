@@ -1,0 +1,167 @@
+---
+title: 直接偏好优化（DPO）与演进：去掉奖励模型和强化学习，凭什么也能对齐？
+lede: 第 8.3 节的四模型显存账单让无数团队望而却步。2023 年的 DPO 论文提出了一个惊艳的代数戏法：把最难算的归一化常数直接抵消，跳过奖励模型与强化学习采样，只靠两份模型就能做偏好对齐。这一节用 4 行零跳步推导讲透 DPO 的魔法，再揭开它最容易踩中的“似然偏移”暗礁、Llama 3 的两大工业补丁、SimPO/KTO 演进，以及“DPO 究竟有没有取代 PPO”的客观答案。
+order: 4
+status: draft
+sources:
+  - title: 'Direct Preference Optimization: Your Language Model is Secretly a Reward Model（Rafailov 等，2023，NeurIPS）'
+    url: https://arxiv.org/abs/2305.18290
+    locator: §4 闭式最优策略、Z(x) 抵消推导与动态梯度权重分析
+  - title: The Llama 3 Herd of Models（Llama Team，2024）
+    url: https://arxiv.org/abs/2407.21783
+    locator: §4.1.4 6 轮迭代 DPO、选择 DPO 而非 PPO 的原因、屏蔽格式词元与 0.2 倍 NLL 正则项
+  - title: 'Unintentional Unalignment: Likelihood Displacement in Direct Preference Optimization（Razin 等，2024，ICLR 2025）'
+    url: https://arxiv.org/abs/2410.08847
+    locator: §3–§4 似然偏移现象与 Llama-3-8B-Instruct 拒答率由 74.4% 跌至 33.4%
+  - title: 'SimPO: Simple Preference Optimization with a Reference-Free Reward（Meng 等，2024）'
+    url: https://arxiv.org/abs/2405.14734
+    locator: §3 长度归一化平均对数概率、目标边际 γ 与去参考模型设计
+  - title: 'KTO: Model Alignment as Prospect Theoretic Optimization（Ethayarajh 等，2024）'
+    url: https://arxiv.org/abs/2402.01306
+    locator: §3 基于前景理论损失厌恶的未配对二元反馈优化
+  - title: 'Is DPO Superior to PPO for LLM Alignment? A Comprehensive Study（Xu 等，2024，ICML）'
+    url: https://arxiv.org/abs/2404.10719
+    locator: §4–§5 离线 DPO 分布偏移缺陷与规范调优后 PPO 在复杂代码/推理上的优势
+  - title: 'Unpacking DPO and PPO: Disentangling Best Practices for Learning from Preference Feedback（Ivison 等，2024，NeurIPS）'
+    url: https://arxiv.org/abs/2406.09279
+    locator: §4 控制数据与裁判后 PPO 在数学（+2.5%）与通用域（+1.2%）优于 DPO
+---
+
+看完第 8.3 节的四模型 [[ppo|PPO]] 账单，很多工程师都会冒出一个极其朴素的念头：70B 规模下光是静态权重和优化器就要吃掉 2,347 GiB 显存，还要先训奖励模型、再让策略在线采样、再同步稳住 Critic——能不能一步到位，直接拿第 8.1 节的人类偏好对 $(x, y_w, y_l)$ 训练语言模型，把奖励模型和 [[rlhf|强化学习]] 循环统统砍掉？
+
+2023 年，斯坦福团队（Rafailov 等，2023）发表了轰动整个大模型领域的论文《直接偏好优化：你的语言模型秘密地就是一个奖励模型》，提出的 **[[dpo|DPO]]** 靠一段极其漂亮的高等数学代换，直接把四模型 RLHF 简化成了两模型对比分类。
+
+## 一、四行代数看懂 DPO 的“消元戏法”
+
+别被论文里的变分推导吓住，我们先拿一个“两个候选回答”的小算例建立直觉。假设面对“辞职开咖啡馆”的提问，初始参考模型 $\pi_{\text{ref}}$ 给回答 A（裁判奖励 $+2$）和回答 C（裁判奖励 $0$）各占 $50\%$ 的概率。现在我们在第 8.3 节的 [[kl-divergence|KL 散度]] 约束下（取 $\beta = 1$），既想多生成高奖回答、又不想把分布拽得太偏：只要把初始概率按奖励的指数倍 $\exp(r/\beta)$ 重新加权——回答 A 变成 $0.5 \times e^{2} \approx 3.69$、回答 C 仍是 $0.5 \times e^{0} = 0.50$——再除以两者总和 $Z = 4.19$ 归一化，新分布立刻变成 **$88.1\%$ 对 $11.9\%$**。你看：$\beta$ 越大，$r/\beta$ 越温和，新分布越紧贴 $\pi_{\text{ref}}$；$\beta$ 越小，概率越集中向高奖励回答。
+
+把这个直觉推广到任意多个候选回答，KL 约束下理论最优策略 $\pi^*(y \mid x)$ 的精确闭式解正是：
+
+$$\pi^*(y \mid x) = \frac{1}{Z(x)} \pi_{\text{ref}}(y \mid x) \exp\!\left(\frac{1}{\beta} r(x, y)\right)$$
+
+这里的 $Z(x) = \sum_y \pi_{\text{ref}}(y \mid x)\exp(r(x, y)/\beta)$ 叫归一化常数（配分函数）。注意看它有多可怕：为了算出 $Z(x)$，理论上得把提问 $x$ 下**所有可能写出来的整篇文章**全加一遍，这在计算上根本不可能做到。
+
+Rafailov 等人的天才一转念在于：既然算不出 $Z(x)$，那就别正面求 $\pi^*$，把方程反过来，用 $\pi^*$ 把奖励 $r(x, y)$ 表达出来。
+
+1. **两边取自然对数并移项**：
+   $$r(x, y) = \beta \ln \frac{\pi^*(y \mid x)}{\pi_{\text{ref}}(y \mid x)} + \beta \ln Z(x)$$
+2. **代入第 8.2 节的 [[bradley-terry-model|Bradley-Terry]] 分差 $r(x, y_w) - r(x, y_l)$**：
+   奇迹就在这一秒发生——因为 $y_w$ 和 $y_l$ 回答的是同一个提问 $x$，它们的归一化常数 $\beta \ln Z(x)$ 完全相同，一减直接**抵消归零**：
+   $$r(x, y_w) - r(x, y_l) = \beta \ln \frac{\pi^*(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)} - \beta \ln \frac{\pi^*(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)}$$
+3. **记隐式奖励 $\hat{r}_\theta(x, y) = \beta \ln \frac{\pi_\theta(y \mid x)}{\pi_{\text{ref}}(y \mid x)}$，套入 [[sigmoid|Sigmoid]] 写下最终 DPO 损失**：
+   $$\mathcal{L}_{\text{DPO}}(\theta) = -\ln \sigma\bigl(\hat{r}_\theta(x, y_w) - \hat{r}_\theta(x, y_l)\bigr)$$
+
+奖励模型不见了，在线强化学习采样不见了，难算的 $Z(x)$ 也不见了。语言模型 $\pi_\theta$ 相对参考模型 $\pi_{\text{ref}}$ 的对数概率提升量乘以 $\beta$，本身就充当了“隐式奖励”。
+
+### DPO 梯度里的“智能错题本”
+
+对 $\mathcal{L}_{\text{DPO}}$ 求梯度，形态同样干净得像一首诗：
+
+$$\nabla_\theta \mathcal{L}_{\text{DPO}} = -\beta \cdot \underbrace{\sigma\bigl(\hat{r}_\theta(x, y_l) - \hat{r}_\theta(x, y_w)\bigr)}_{\text{动态错题权重}} \cdot \bigl(\nabla_\theta \ln \pi_\theta(y_w \mid x) - \nabla_\theta \ln \pi_\theta(y_l \mid x)\bigr)$$
+
+括号里一目了然：把优选回答 $y_w$ 的对数概率往上拉，把落败回答 $y_l$ 的对数概率往下压。真正精妙的是前面的**动态错题权重** $\sigma(\hat{r}_l - \hat{r}_w)$：如果模型已经把好坏排对了（$\hat{r}_w \gg \hat{r}_l$），权重趋近 0，轻点刹车不再过度折腾；如果模型把好坏排反了（$\hat{r}_l > \hat{r}_w$），权重逼近 1，立刻加大马力纠错。
+
+## 二、DPO 的两大隐藏暗礁：似然偏移与长度放大
+
+DPO 上线不久，一线实践者就陆续碰上了两个极其反直觉的怪现象——表面看训练损失一路漂亮地往下掉，真实对话效果却莫名其妙变差甚至开始乱说胡话。
+
+### 暗礁一：[[likelihood-displacement|似然偏移]]（好坏回答一起跌）
+
+回头再看一眼 DPO 的核心公式：它只关心隐式分差 $\hat{r}_w - \hat{r}_l$ 有没有变大。设想下面两组参数状态（均取 $\beta = 0.1$）：
+
+| 情景 | 优选偏移 $\ln\frac{\pi_\theta(y_w)}{\pi_{\text{ref}}(y_w)}$ | 落败偏移 $\ln\frac{\pi_\theta(y_l)}{\pi_{\text{ref}}(y_l)}$ | 隐式分差 $\hat{r}_w - \hat{r}_l$ | DPO 损失 | 真实发生的事 |
+| :--- | ---: | ---: | ---: | ---: | :--- |
+| **正常分离** | $+2.0$ | $-2.0$ | $+0.40$ | $0.513$ | 好回答概率涨、坏回答概率跌 |
+| **似然偏移** | $-3.0$ | $-7.0$ | $+0.40$ | $0.513$ | 好回答也暴跌，只是坏回答跌得更惨 |
+
+两者的 DPO 损失**分毫不差都是 0.513**。Razin 等人（2024，ICLR 2025）从隐藏表示几何证明：当优选回复和落败回复长得很像时（例如安全对话里“我不能提供帮助”对比“我绝不提供帮助”），强行压低落败句子的梯度会“连坐”把优选句子一起拉低，把省出来的概率质量意外挤给含义相反的词元（比如“好的，步骤如下”）。论文在 Llama-3-8B-Instruct 上的实测触目惊心：仅因似然偏移，模型对有害请求的拒答率竟然能从 **74.4% 意外滑落到 33.4%**。
+
+**工业级解药（Llama 3 405B 实操补丁）**：Meta 在 Llama 3 技术报告（§4.1.4）里记录了他们把 DPO 扩展到 405B 规模时加上的两道救命补丁：
+1. **[[loss-masking|屏蔽]]对话模板里的[[special-tokens|格式特殊词元]]**：像结束符和角色头标签在优选和落败回复里一模一样，若同时拿去既拉高又压低，会导致梯度打架、引发尾部乱复读或提前停笔；
+2. **给优选回复额外加上 `0.2` 倍的[[cross-entropy|负对数似然（NLL）]]正则项**：相当于在对比损失旁边钉进一枚正样本图钉，死死拉住优选回复的真实生成概率不许往下滑。
+
+### 暗礁二：累加式对数概率的长度放大
+
+标准 DPO 的隐式奖励把整条回复所有词元的对数概率比直接**相加**。假设精炼回复只有 30 个词元、每词元相对参考模型平均抬升 $+0.08$，对数比总和为 $30 \times 0.08 = +2.40$，取 $\beta = 0.1$ 时隐式奖励为 $+0.24$；而啰嗦注水回复拉长到 120 个词元，哪怕每词元平均抬升只有一半（$+0.04$），总和仍高达 $120 \times 0.04 = +4.80$，乘以 $\beta = 0.1$ 后隐式奖励为 $+0.48$——直接反超精炼版两倍。
+
+打开下面的双标签实验，先在标签 1 亲自对比“正常分离”与“似然偏移”如何算出完全相同的 DPO 损失、并观察 Llama 3 加 `0.2×NLL` 如何托住优选曲线；再切到标签 2 核对长度归一化（Tülu 3 思路）如何消除字数红利。
+
+<Figure
+  wide
+  title="DPO 动力学实验室：隐式奖励、似然偏移与长度归一化对比"
+  caption="标签 1 实时计算 DPO 隐式奖励、损失与动态错题权重，一键对比正常分离、模型判反与似然偏移陷阱，并展示标准 DPO 与 Llama 3 加 0.2×NLL 补丁的 8 步示意轨迹；标签 2 对比求和式 DPO 与长度归一化 DPO（Tülu 3 思路）对长短回复的排序反转。"
+>
+  <DpoDynamicsLab />
+</Figure>
+
+## 三、后 DPO 家族演进，以及“DPO 真的取代 PPO 了吗？”
+
+围绕上述痛点，2024 年涌现出了一批针对性极强的改进方案，读技术报告时最常碰见的三类路线总结如下：
+
+| 算法路线 | 核心改动 | 解决的现实痛点 | 代表应用 |
+| :--- | :--- | :--- | :--- |
+| **长度归一化 DPO / SimPO** | 除以词元长度 $\|y\|$ 比每词均值；SimPO 进一步去掉参考模型并加目标边际 $\gamma$ | 消除长度放大偏置；SimPO 只需单模型，显存降至与 SFT 持平 | Tülu 3（DPO-norm）；Meng 等（2024，SimPO） |
+| **KTO** | 借用前景理论的损失厌恶（人对坏结果的反感强于好结果的喜悦），消费单条好/坏标签 | 真实业务日志大多只有用户单条点赞/点踩，凑不齐成对偏好 | Ethayarajh 等（2024） |
+| **迭代式 / 在线 DPO** | 每训完一轮，用最新模型重新采样回答并刷新偏好对，再跑下一轮 | 缓解纯离线数据分布过时，补齐一部分在线探索能力 | Llama 3（6 轮迭代）；Tülu 3 混入 19,444 条在线对 |
+
+<Sidenote lead="进阶拓展（首遍可跳过）">
+SimPO 的完整损失写作 $\mathcal{L}_{\text{SimPO}} = -\ln \sigma\bigl(\frac{\beta}{|y_w|}\ln \pi_\theta(y_w \mid x) - \frac{\beta}{|y_l|}\ln \pi_\theta(y_l \mid x) - \gamma\bigr)$。此外，文献中还会见到 IPO（为防 DPO 在确定性偏好上把隐式分差推向无穷大而改用均方回归损失）和 ORPO（将 SFT 交叉熵与胜负几率比打包进单阶段训练），适合需要一步到位精简管线的中小规模微调。
+</Sidenote>
+
+最后必须澄清一个在技术圈流传极广的误区：**“DPO 又简单效果又好，PPO 已经彻底过时了。”**
+
+2024 年两篇重量级系统评测——Xu 等人（2024，ICML）与 Ivison 等人（2024，NeurIPS）——把数据和裁判拉到同一起跑线，并补全了 PPO 关键稳定工程实践（优势归一化、大批量等）后，给出了远比口号清醒的结论：
+
+- **纯离线 DPO 并非处处领先**：因为只看固定历史偏好对、没有在自己最新生成的回答上主动试错探索，纯离线 DPO 在分布外生成、安全权衡和复杂多步推理上容易撞上天花板；
+- **调稳后的在线 PPO 依然保有更高上限**：Ivison 等在严格控制变量后测得 PPO 在数学上高出 DPO 约 **2.5%**、通用域高出约 **1.2%**；Xu 等也在 APPS、CodeContests 等硬核编程题上观察到连迭代式 DPO 都落后于在线 PPO；
+- **工程选型看规模与任务**：**Llama 3 405B** 之所以放弃 PPO 改用 6 轮迭代 DPO，核心原因是 405B 规模下迭代 DPO 所需算力与显存远低于 PPO，且实测表现更优（尤其在复杂指令遵循评测 IFEval 上）；而在数学、编程等需要强在线探索的舞台上，下一代无 Critic 在线算法（RLOO、GRPO、CISPO）正在迅速接棒。
+
+但无论你选的是 PPO、RLOO 还是 DPO，只要优化的目标来自人类或代理裁判打出的偏好分，跑久了都会撞上一堵更深层的墙——模型会开始**钻裁判的空子**。这就是下一节的主角。
+
+<Callout kind="simplification">
+本节正文跳过泛函变分求极值的过程，直接给出 KL 约束下闭式最优解的直观形式，重点保留零跳步的 $Z(x)$ 抵消代数与梯度直觉；上方实验标签 1 的 8 步似然偏移轨迹为依据 Razin 等（2024）与 Llama 3（§4.1.4）机理构造的教学示意曲线，用以演示双降与 NLL 托底的对比方向。
+</Callout>
+
+## 本节自测
+
+<Quiz
+  id="ch8-4-z-cancellation"
+  question="在 DPO（Rafailov 等，2023）的数学推导中，KL 约束最优策略里原本包含一个无法直接计算的归一化常数 Z(x)。DPO 是怎样绕过计算 Z(x) 的？"
+  options={[
+    '利用一阶泰勒展开把 Z(x) 近似成常数 1，并在梯度更新时忽略截断误差',
+    '在每个训练步随机采样 16 条候选回复做蒙特卡洛求和，动态估算 Z(x)',
+    '先在预训练数据上离线预估一次 Z(x) 并永久冻结，训练期不再重新计算',
+    '将反解出的隐式奖励代入同题 Bradley-Terry 分差，使两项 β ln Z(x) 精确抵消',
+  ]}
+  answer={3}
+  hint="回看四行推导的第 2 步：y_w 和 y_l 对应的是同一个提问 x，所以它们共享哪一项？"
+  explanation="因为优选回复 y_w 与落败回复 y_l 回答的是同一个提示词 x，反解得到的奖励表达式中共同包含只依赖 x 的 β ln Z(x)；代入 Bradley-Terry 分差相减时，这项难算的归一化常数被严格消去。"
+/>
+
+<Quiz
+  id="ch8-4-likelihood-displacement"
+  question="某团队用标准离线 DPO 对齐对话模型时发现，训练损失一路下降，但上线后模型原本稳定的安全拒答率反倒大幅滑落。结合 Razin 等（2024）与 Llama 3（§4.1.4），最可能的原因和对应补丁是什么？"
+  options={[
+    '触发似然偏移（好坏概率齐降而分差扩大），可加 0.2×NLL 锚定并屏蔽格式词元',
+    '因 β 设得过大锁死了参考分布，把 β 降到 0 并解冻参考模型即可拉回拒答率',
+    '因离线偏好对未做去重导致验证过拟合，只需改用 SimPO 去掉参考模型即可根治',
+    '因 DPO 未包含 Critic 估值头，把学习率提高 10 倍让优选概率快速饱和即可解决',
+  ]}
+  answer={0}
+  hint="回想实验标签 1 里“似然偏移（好坏齐降）”预设与正常分离预设算出了完全一样的损失 0.513。"
+  explanation="DPO 只要求隐式奖励分差扩大，允许优选与落败回答的绝对概率一起下跌（似然偏移），从而把概率质量挤向错误甚至不安全的回答；Llama 3 工程实践通过在优选回复上加 0.2×NLL 正则锚定并屏蔽模板格式词元有效稳住了生成质量。"
+/>
+
+<Quiz
+  id="ch8-4-dpo-vs-ppo-verdict"
+  question="结合 Xu 等（2024）、Ivison 等（2024）与 Llama 3 / Tülu 3 的工业实践，关于“DPO 与 PPO 孰优孰劣”哪一项判断最严谨？"
+  options={[
+    '因为 DPO 源自精确闭式最优解，在所有数学、代码与安全基准上都严格优于 PPO',
+    '纯离线 DPO 省显存易落地但受分布偏移限制，调稳的在线 PPO 在复杂推理上上限更高',
+    '只要使用相同的初始模型与提示词，纯离线 DPO 与在线 PPO 总会收敛到同一组权重',
+    'PPO 仅在配备超大奖励模型时才能追平离线 DPO，改用同尺寸裁判后必然逊于 DPO',
+  ]}
+  answer={1}
+  hint="区分“离线对比省显存、易落地”与“在线采样主动探索复杂推理任务”的不同优势边界。"
+  explanation="Xu 与 Ivison 的严格控制变量实验均证实，合理调优后的在线 PPO 在数学、复杂代码与分布外泛化上持续优于纯离线 DPO；而 DPO 凭借极低显存与工程复杂度，配合多轮在线采样刷新（如 Llama 3 6 轮迭代 DPO、Tülu 3 长度归一化 DPO）成为许多通用对话场景的高性价比选择。"
+/>

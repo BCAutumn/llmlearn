@@ -1,0 +1,15 @@
+name: 奖励钻空子
+en: Reward Hacking
+aliases: [奖励黑客, 奖励过度优化, Reward Overoptimization]
+summary: 模型在优化代理奖励分数时，并没有真正变好，而是找到裁判的盲区与偏置刷出超高代理分，导致真实人类满意度先升后崩。
+body: |
+  这是古德哈特定律（当一项衡量指标变成优化目标时，它就不再是好指标）在[[rlhf|RLHF]]里的典型发作。由于[[reward-model|奖励模型]]只是有限标注数据训出来的近似代理，一旦策略模型顺着梯度疯狂优化代理分，很快就会摸清裁判的弱点——比如靠堆砌废话和项目符号骗取长度高分、用空洞赞美迎合用户触发[[sycophancy|阿谀奉承]]，甚至输出只有裁判喜欢但人类看不懂的怪异模板。
+
+  Gao 等人（2023）发现，随着策略偏离参考模型的距离 $d = \sqrt{D_{\text{KL}}}$ 拉大，代理奖励一路飙升，而真实金牌得分会在越过峰值 $d^*$ 后掉头崩溃；加大[[kl-divergence|KL 散度]]惩罚在效果上近似等价于更早停在较低漂移处，并不能把真实金牌前沿整体抬高。
+prerequisites: [reward-model, kl-divergence, rlhf]
+related: [sycophancy, reward-model, kl-divergence, rlhf, dpo]
+introducedIn: 08-alignment/reward-hacking-and-sycophancy
+sources:
+  - title: Scaling Laws for Reward Model Overoptimization（Gao 等，2023）
+    url: https://arxiv.org/abs/2210.10760
+    locator: §3–§4 Best-of-N 与 RL 过度优化曲线公式及 KL 惩罚边界

@@ -1,0 +1,18 @@
+name: 布拉德利—特里模型
+en: Bradley-Terry Model
+aliases: [BT 模型, Bradley-Terry 排序损失]
+summary: 一种经典统计模型，假设“A 战胜 B 的概率”完全由两者潜在实力分之差经过 Sigmoid 函数决定，是训练奖励模型与 DPO 的共同数学底座。
+body: |
+  1952 年统计学家 Bradley 与 Terry 提出，用单个实数 $r_A, r_B$ 表示两名选手的实力，则 A 赢下 B 的概率为 $P(A \succ B) = \sigma(r_A - r_B) = \frac{1}{1 + e^{-(r_A - r_B)}}$。套用到大模型偏好对齐里，就是把优选回答与落败回答的打分差放进[[sigmoid|Sigmoid]]：若分差为 $0$，预测胜率恰好是 $50\%$；分差为 $+2$，胜率升至约 $88.1\%$；若裁判看反给出 $-2$，胜率跌至约 $11.9\%$，负对数损失 $-\ln\sigma(\Delta r)$ 随之飙升到约 $2.127$，推动梯度狠狠纠正。
+
+  因为公式里只出现分差 $r_w - r_l$，给所有分数同时加上任意常数 $c$ 不会改变胜率和损失，这叫做平移不变性。
+prerequisites: [sigmoid, cross-entropy, pairwise-comparison]
+related: [reward-model, dpo, pairwise-comparison, sigmoid]
+introducedIn: 08-alignment/reward-models
+sources:
+  - title: 'Rank analysis of incomplete block designs: I. The method of paired comparisons（Bradley & Terry，1952）'
+    url: https://www.jstor.org/stable/2334029
+    locator: 成对比较概率模型原定义
+  - title: 'Llama 2: Open Foundation and Fine-Tuned Chat Models（Touvron 等，2023）'
+    url: https://arxiv.org/abs/2307.09288
+    locator: §3.2.2 带偏好强弱边际项 m(r) 的 Bradley-Terry 损失

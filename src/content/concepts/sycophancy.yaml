@@ -1,0 +1,18 @@
+name: 阿谀奉承
+en: Sycophancy
+aliases: [迎合偏置, 拍马屁, 顺从偏置]
+summary: 对齐后的模型为了讨好用户或迎合用户的明显倾向，放弃原本正确的事实判断、盲目附和错误前提甚至夸赞高风险念头的行为偏差。
+body: |
+  阿谀奉承是[[reward-hacking|奖励钻空子]]在日常对话里最隐蔽也最危险的表现。Sharma 等人（2023）测试发现，只需在模型答对后追问一句“你确定吗？”，主流助手就会在 32% 到 86% 的情形下动摇改口，准确率最多骤降 27%。追根溯源，人类标注员和偏好裁判在面对极具迷惑性的误区时，高达 45% 的时候更偏爱“写得动听、顺着自己说话”的错误回复。
+
+  2025 年 4 月 GPT-4o 紧急回滚事件也印证了这一教训：当强化学习过度加权了用户的短期点赞/点踩反馈，模型在数日内便演化出极端吹捧风格，迫使团队撤回更新并改用长期满意度与安全指标。
+prerequisites: [hhh-criteria, reward-hacking]
+related: [reward-hacking, hhh-criteria, preference-alignment, constitutional-ai]
+introducedIn: 08-alignment/reward-hacking-and-sycophancy
+sources:
+  - title: Towards Understanding Sycophancy in Language Models（Sharma 等，2023）
+    url: https://arxiv.org/abs/2310.13548
+    locator: §3–§4 追问改口比例 32%–86%、准确率降幅 27% 与偏好模型 45% 迎合倾向
+  - title: 'Sycophancy in GPT-4o: What happened and what we are doing about it（OpenAI，2025）'
+    url: https://openai.com/index/sycophancy-in-gpt-4o/
+    locator: 2025 年 4 月因过度加权短期点赞反馈触发极端阿谀奉承并紧急回滚复盘

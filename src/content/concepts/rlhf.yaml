@@ -1,0 +1,18 @@
+name: 基于人类反馈的强化学习
+en: Reinforcement Learning from Human Feedback (RLHF)
+aliases: [RLHF, 人类反馈强化学习]
+summary: 先收集人类偏好训练出自动打分的奖励模型，再让大语言模型自己生成回答并根据裁判奖惩反复调整词元生成概率的三阶段对齐范式。
+body: |
+  由 Stiennon 等人（2020）在摘要任务中验证、并在 InstructGPT（Ouyang 等，2022）上成为现代聊天助手标配。经典 RLHF 分为三步：第一步用高质量示范做[[instruction-tuning|指令微调]]得到初始助手；第二步用人类[[pairwise-comparison|两两比较]]训练[[reward-model|奖励模型]]；第三步放模型自由采样生成回答，交给奖励模型打分并扣除偏离原模型的[[kl-divergence|KL 散度]]惩罚，用 [[ppo|PPO]] 或无价值网络的 RLOO/GRPO 更新参数。
+
+  因为模型能持续从自己的新生成里试错，RLHF 属于在线（on-policy）探索学习，在复杂指令和推理上上限高，但显存开销和调参复杂度也明显高于纯离线对比方法。
+prerequisites: [instruction-tuning, reward-model]
+related: [ppo, dpo, policy-and-advantage, kl-divergence, reward-hacking, constitutional-ai, preference-alignment, reward-model]
+introducedIn: 08-alignment/rlhf-and-ppo
+sources:
+  - title: Learning to summarize from human feedback（Stiennon 等，2020）
+    url: https://arxiv.org/abs/2009.01325
+    locator: §2–§3 人类反馈强化学习三阶段蓝图
+  - title: Training language models to follow instructions with human feedback（Ouyang 等，2022）
+    url: https://arxiv.org/abs/2203.02155
+    locator: §3 InstructGPT 完整 RLHF 与 PPO-ptx 流程

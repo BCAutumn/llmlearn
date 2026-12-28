@@ -1,0 +1,15 @@
+name: 策略与优势函数
+en: Policy & Advantage Function
+aliases: [策略, 优势函数, 基线优势, Policy, Advantage]
+summary: 在大模型强化学习里，“策略”就是正在训练的语言模型本身，“优势”则是某条回答得分高出“正常预期基线”的净差值，决定该回答的概率该被拉高还是压低。
+body: |
+  不必被强化学习黑话吓住：给定提示词 $x$，大模型按条件概率分布 $\pi_\theta(y_t \mid x, y_{<t})$ 逐个吐出词元，这个带参数的概率分布就叫策略（Policy）。模型生成完一条回答拿到总奖励 $R$ 后，策略梯度法的直觉极其朴素——如果这条回答写得好，就顺着梯度提高它的对数概率 $\ln \pi_\theta(y \mid x)$；写得差，就反着压低。
+
+  关键陷阱在于不能直接拿原始分数 $R$ 当权重：若三条回答分别得 $+9, +6, +3$ 分，全是正数，直接乘 $R$ 会连最差的 $+3$ 分回答也一起往上推。减去一个合理预期基线 $V$（比如均分 $6$）后得到优势 $A = R - V$，三条回答的优势变成 $+3, 0, -3$，于是好的明确上拉、平庸的不动、差的明确下压，同时大幅降低梯度波动。
+prerequisites: [probability-distribution, gradient-descent, variance]
+related: [rlhf, ppo, reward-model, kl-divergence]
+introducedIn: 08-alignment/rlhf-and-ppo
+sources:
+  - title: 'Back to Basics: Revisiting REINFORCE-Style Optimization for Learning from Human Feedback in LLMs（Ahmadian 等，2024）'
+    url: https://arxiv.org/abs/2402.14740
+    locator: §2–§3 留一法基线 RLOO 与无偏降方差分析

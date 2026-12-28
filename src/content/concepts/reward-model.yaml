@@ -1,0 +1,18 @@
+name: 奖励模型
+en: Reward Model (RM)
+aliases: [标量奖励模型, 偏好裁判模型, RM]
+summary: 把预训练或微调后的语言模型改造成自动打分裁判：输入“提示词 + 完整回答”，输出一个实数分数，分数越高代表越符合人类偏好。
+body: |
+  在工程结构上，标量奖励模型通常直接从指令微调模型改造而来：拆掉原本把隐藏向量映射成整张词表概率的 $d \times V$ 输出矩阵，换成一根只有 $d \times 1$ 参数的线性打分头。模型读完提示词和整段回答后，把最后一个词元（通常是结束符）位置的隐藏向量与这根打分向量做一次[[dot-product|点积]]，得到单个实数 $r_\phi(x, y)$。
+
+  训练时以人类[[pairwise-comparison|两两比较]]数据喂入，通过[[bradley-terry-model|布拉德利—特里模型]]拉大好回答与坏回答的分差。奖励模型的单个绝对分数本身没有跨题标尺意义，只有同一提示词下不同回答之间的分差才有实际含义。
+prerequisites: [dot-product, instruction-tuning, pairwise-comparison]
+related: [bradley-terry-model, generative-reward-model, rlhf, reward-hacking, preference-alignment]
+introducedIn: 08-alignment/reward-models
+sources:
+  - title: Training language models to follow instructions with human feedback（Ouyang 等，2022）
+    url: https://arxiv.org/abs/2203.02155
+    locator: §3.5 6B 奖励模型结构与成对排序损失
+  - title: 'RewardBench: Evaluating Reward Models for Language Modeling（Lambert 等，2024）'
+    url: https://arxiv.org/abs/2403.13787
+    locator: §2–§3 2,985 条四维奖励模型评测基准

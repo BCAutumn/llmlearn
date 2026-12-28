@@ -1,0 +1,15 @@
+name: KL 散度
+en: Kullback-Leibler Divergence (KL Divergence)
+aliases: [KL 惩罚, 相对熵, KL]
+summary: 衡量两个概率分布有多不一样的非负标尺；在偏好对齐里，它像一根拴在参考模型上的弹性牵引绳，防止新模型为了刷高奖励分而跑偏说胡话。
+body: |
+  对于同一套可能结果上的两个概率分布 $P$ 和 $Q$，KL 散度定义为 $D_{\text{KL}}(P \parallel Q) = \sum_i p_i \ln \frac{p_i}{q_i}$。把它拆开就是 $H(P, Q) - H(P)$——也就是用第 5.1 节学过的[[cross-entropy|交叉熵]]减去[[shannon-entropy|信息熵]]：如果真实按 $P$ 分布说话，却错用 $Q$ 的编码表，平均每句话要多花多少额外信息量。两个分布完全一致时 KL 散度为 $0$，差异越大它就越大，且永远不小于 $0$（注意它不对称，一般 $D_{\text{KL}}(P \parallel Q) \ne D_{\text{KL}}(Q \parallel P)$）。
+
+  在[[rlhf|RLHF]]中，整批采样的期望优化目标常写作 $\mathbb{E}_{y\sim\pi_\theta}[r_\phi(x, y)] - \beta D_{\text{KL}}(\pi_\theta \parallel \pi_{\text{ref}})$（如 InstructGPT 默认 $\beta = 0.02$），单条回复则在每个词元位置扣除逐词对数概率比 $\beta \ln(\pi_\theta/\pi_{\text{ref}})$，每当新模型偏离参考模型太远便按比例扣分。
+prerequisites: [cross-entropy, shannon-entropy, probability-distribution]
+related: [rlhf, ppo, policy-and-advantage, cross-entropy, shannon-entropy]
+introducedIn: 08-alignment/rlhf-and-ppo
+sources:
+  - title: Training language models to follow instructions with human feedback（Ouyang 等，2022）
+    url: https://arxiv.org/abs/2203.02155
+    locator: §3.5 逐词元 KL 惩罚系数 β = 0.02 与目标函数

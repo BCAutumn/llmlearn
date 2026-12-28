@@ -1532,3 +1532,108 @@ test.describe('第 7 章：指令微调', () => {
     await expect(page.locator('.lab-stl__readout')).toContainText('偏好/可验证 RL');
   });
 });
+
+test.describe('第 8 章：偏好对齐', () => {
+  test('8.1 偏好数据与 HHH：切换两两比较与长度注水偏置显微镜', async ({ page }) => {
+    await page.goto('/learn/08-alignment/preference-data-and-hhh/');
+    const modes = page.getByRole('group', { name: '切换打分方式' });
+    await (
+      await hydrated(modes.getByRole('button', { name: '两两比较（胜 / 负）', exact: true }))
+    ).click();
+    await expect(page.locator('.lab-pref__note')).toContainText('A ≻ B ≻ C ≻ D');
+
+    const tabs = page.getByRole('group', { name: '切换偏好数据实验视图' });
+    await tabs.getByRole('button', { name: '长度注水偏置与真实数据集', exact: true }).click();
+    await expect(page.locator('.lab-pref__bars')).toContainText('注水版反超');
+    await expect(page.locator('.lab-pref__datasets')).toContainText('Tülu 3');
+  });
+
+  test('8.2 奖励模型：验证 Bradley-Terry 边际项与矛盾标注损失下限', async ({ page }) => {
+    await page.goto('/learn/08-alignment/reward-models/');
+    const margins = page.getByRole('group', { name: '选择 Llama 2 边际项 m' });
+    await (
+      await hydrated(margins.getByRole('button', { name: '明显更好（m = 1.0）', exact: true }))
+    ).click();
+    await expect(page.locator('.lab-rm__kpis')).toContainText('1.00');
+
+    const tabs = page.getByRole('group', { name: '切换奖励模型实验视图' });
+    await tabs.getByRole('button', { name: '迷你裁判步进与生成式 RM', exact: true }).click();
+    await page.getByRole('button', { name: '连跑 5 步', exact: true }).click();
+    await expect(page.locator('.lab-rm__note')).toContainText('0.693');
+  });
+
+  test('8.3 RLHF 与 PPO：验证全正分基线反转、PPO 裁切平顶与四模型显存账单', async ({ page }) => {
+    await page.goto('/learn/08-alignment/rlhf-and-ppo/');
+    const baseModes = page.getByRole('group', { name: '选择基线计算方式' });
+    await (
+      await hydrated(
+        baseModes.getByRole('button', { name: 'RLOO 留一基线（去 Critic）', exact: true }),
+      )
+    ).click();
+    await expect(page.locator('.lab-ppo__rows')).toContainText('↓ 压低概率');
+    await expect(page.locator('.lab-ppo__kpis')).toContainText('已进平顶区');
+
+    const tabs = page.getByRole('group', { name: '切换 RLHF 与 PPO 实验视图' });
+    await tabs.getByRole('button', { name: '四模型显存账单与去 Critic 演进', exact: true }).click();
+    const scales = page.getByRole('group', { name: '切换模型参数规模' });
+    await scales.getByRole('button', { name: '70B 规模模型', exact: true }).click();
+    await expect(page.locator('.lab-ppo__bills')).toContainText('2346.9 GiB');
+    const rmModes = page.getByRole('group', { name: '切换奖励模型尺寸配置' });
+    await rmModes
+      .getByRole('button', { name: 'InstructGPT 式 6B RM + 6B Critic', exact: true })
+      .click();
+    await expect(page.locator('.lab-ppo__bills')).toContainText('1274.0 GiB');
+  });
+
+  test('8.4 DPO 与演进：验证似然偏移、Llama 3 补丁轨迹与长度归一化对比', async ({ page }) => {
+    await page.goto('/learn/08-alignment/dpo-and-variants/');
+    await expect(page.locator('.lab-dpo__note')).toContainText('似然偏移');
+    const trajModes = page.getByRole('group', { name: '切换轨迹模拟策略' });
+    await (
+      await hydrated(
+        trajModes.getByRole('button', { name: 'Llama 3 补丁（+0.2×NLL）', exact: true }),
+      )
+    ).click();
+    await expect(page.locator('.lab-dpo__traj-meta')).toContainText('稳步托高');
+
+    const tabs = page.getByRole('group', { name: '切换 DPO 实验视图' });
+    await tabs
+      .getByRole('button', { name: '求和 DPO vs. 长度归一化（Tülu 3 思路）', exact: true })
+      .click();
+    await expect(page.locator('.lab-dpo__cmp')).toContainText('啰嗦版凭长度反超');
+    await expect(page.locator('.lab-dpo__cmp')).toContainText('精炼高质量版胜出');
+  });
+
+  test('8.5 奖励钻空子：验证 Goodhart KL 刹车与短期点赞迎合劫持榜首', async ({ page }) => {
+    await page.goto('/learn/08-alignment/reward-hacking-and-sycophancy/');
+    await (
+      await hydrated(
+        page.getByRole('button', { name: '叠加加倍 KL 刹车（观察停点左移）', exact: true }),
+      )
+    ).click();
+    await expect(page.locator('.lab-hack__kpis')).toContainText('近似更早停在同一前沿左侧');
+
+    const tabs = page.getByRole('group', { name: '切换奖励钻空子实验视图' });
+    await tabs.getByRole('button', { name: '长度注水与阿谀奉承诊断沙盘', exact: true }).click();
+    await expect(page.locator('.lab-hack__note')).toContainText('顺耳拍马屁错话');
+  });
+
+  test('8.6 安全对齐与现代配方：验证 Arditi 拒答正交抹除、反向注入与场景推荐', async ({ page }) => {
+    await page.goto('/learn/08-alignment/safety-alignment-and-recipes/');
+    await (
+      await hydrated(
+        page.getByRole('button', { name: '完全正交抹除 h − (h·r̂)r̂（λ = 1）', exact: true }),
+      )
+    ).click();
+    await expect(page.locator('.lab-safe__kpis')).toContainText('3 / 3 条');
+
+    await page.getByRole('button', { name: '强行注入 +1.2 r̂（过度拒答）', exact: true }).click();
+    await expect(page.locator('.lab-safe__note')).toContainText('过度拒答发作');
+
+    const tabs = page.getByRole('group', { name: '切换安全对齐实验视图' });
+    await tabs.getByRole('button', { name: '安全—有用权衡与对齐路线诊断台', exact: true }).click();
+    const scenarios = page.getByRole('group', { name: '选择团队业务场景与资源条件' });
+    await scenarios.getByRole('button', { name: '只有点赞/点踩日志', exact: true }).click();
+    await expect(page.locator('.lab-safe__recipe')).toContainText('KTO');
+  });
+});

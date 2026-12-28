@@ -1,0 +1,18 @@
+name: 近端策略优化
+en: Proximal Policy Optimization (PPO)
+aliases: [PPO, PPO 裁切]
+summary: 一种给策略更新装上“步幅限速器”的强化学习算法：一旦新旧模型对同一动作的概率比值跨出安全区间 [1−ε, 1+ε]，立刻削平斜率停止继续推高，防止单批样本把模型一步改崩。
+body: |
+  在[[rlhf|RLHF]]中，模型先用旧参数 $\pi_{\text{old}}$ 采样出一批回答，再用同一批回答连着做几步梯度更新。如果没有限制，遇到一条碰巧得了高分的回答，梯度可能会把它的生成概率一口气拉到极端，顺带毁掉模型的正常语言能力。Schulman 等人（2017）提出的 PPO 用新旧概率比 $r_t(\theta) = \pi_\theta / \pi_{\text{old}}$ 搭配悲观下界 $\min(r_t A_t, \text{clip}(r_t, 1-\epsilon, 1+\epsilon) A_t)$（常见 $\epsilon = 0.2$）：当正优势回答的概率已被拉高超过 $1.2$ 倍，或负优势回答已被压低超过 $0.8$ 倍时，目标函数进入平顶、梯度归零。
+
+  经典 PPO 需要同时在显存里维护策略、价值网络（Critic）、冻结参考模型和奖励模型共 4 个大模型；近年来 RLOO、GRPO 等方法通过组内采样基线去掉了庞大的 Critic，大幅减轻显存压力。
+prerequisites: [policy-and-advantage, gradient-descent]
+related: [rlhf, dpo, policy-and-advantage, kl-divergence, reward-hacking, vram-and-bandwidth]
+introducedIn: 08-alignment/rlhf-and-ppo
+sources:
+  - title: Proximal Policy Optimization Algorithms（Schulman 等，2017）
+    url: https://arxiv.org/abs/1707.06347
+    locator: §3 裁切代理目标 L^CLIP 定义
+  - title: Is DPO Superior to PPO for LLM Alignment? A Comprehensive Study（Xu 等，2024）
+    url: https://arxiv.org/abs/2404.10719
+    locator: §4–§5 合理调优下 PPO 在复杂推理任务中的优势

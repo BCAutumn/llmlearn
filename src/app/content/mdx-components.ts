@@ -82,6 +82,12 @@ import SftDataRecipeLab from '../../domains/lab/features/sft-data-recipe-lab/Sft
 import LoraRankLab from '../../domains/lab/features/lora-rank-lab/LoraRankLab.astro';
 import QloraMemoryLab from '../../domains/lab/features/qlora-memory-lab/QloraMemoryLab.astro';
 import SftTradeoffLab from '../../domains/lab/features/sft-tradeoff-lab/SftTradeoffLab.astro';
+import PreferenceAnnotationLab from '../../domains/lab/features/preference-annotation-lab/PreferenceAnnotationLab.astro';
+import RewardModelLab from '../../domains/lab/features/reward-model-lab/RewardModelLab.astro';
+import PpoPolicyLab from '../../domains/lab/features/ppo-policy-lab/PpoPolicyLab.astro';
+import DpoDynamicsLab from '../../domains/lab/features/dpo-dynamics-lab/DpoDynamicsLab.astro';
+import RewardHackingLab from '../../domains/lab/features/reward-hacking-lab/RewardHackingLab.astro';
+import SafetyAlignmentLab from '../../domains/lab/features/safety-alignment-lab/SafetyAlignmentLab.astro';
 import QkvScores from '../../domains/lab/features/qkv-scores/QkvScores.astro';
 import ReluFolds from '../../domains/lab/features/relu-folds/ReluFolds.astro';
 import RnnVsTransformer from '../../domains/lab/features/rnn-vs-transformer/RnnVsTransformer.astro';
@@ -185,4 +191,10 @@ export const mdxComponents = {
   LoraRankLab,
   QloraMemoryLab,
   SftTradeoffLab,
+  PreferenceAnnotationLab,
+  RewardModelLab,
+  PpoPolicyLab,
+  DpoDynamicsLab,
+  RewardHackingLab,
+  SafetyAlignmentLab,
 };

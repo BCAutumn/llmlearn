@@ -1,0 +1,15 @@
+name: 宪法 AI
+en: Constitutional AI (CAI)
+aliases: [原则对齐, RLAIF, AI 反馈强化学习]
+summary: 先把安全与伦理准则写成一份明确可读的“宪法条文”，让模型先按条文自我批评修改，再用 AI 按条文评判偏好替代大规模人工安全标注的对齐范式。
+body: |
+  由 Anthropic（Bai 等，2022）提出，旨在解决纯人工安全标注成本高、标准不透明且让标注员反复接触有害内容的难题。宪法 AI 分两阶段运行：第一阶段监督学习（SL-CAI），让模型先生成草稿，再随机抽取一条书面原则要求它自我挑错并重写，用修订后的安全回复做微调；第二阶段强化学习（RL-CAI / RLAIF），让 AI 评判员对照条文比较两条回复谁更合规，产出大规模偏好对训练奖励模型。
+
+  这一思路把隐蔽在标注员脑海里的直觉变成了可审计、可迭代的显式文本规则，并进一步演化出 Claude 3 的性格训练以及 OpenAI 的审慎对齐（先推理政策条文再回答）。
+prerequisites: [hhh-criteria, preference-alignment, rlhf]
+related: [over-refusal, hhh-criteria, sycophancy, preference-alignment]
+introducedIn: 08-alignment/safety-alignment-and-recipes
+sources:
+  - title: 'Constitutional AI: Harmlessness from AI Feedback（Bai 等，2022）'
+    url: https://arxiv.org/abs/2212.08073
+    locator: §2–§4 SL-CAI 自我批评修改与 RL-CAI（RLAIF）完整流程

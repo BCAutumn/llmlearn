@@ -1,0 +1,18 @@
+name: 过度拒答
+en: Over-Refusal
+aliases: [误拒, 虚假拒答, False Refusal]
+summary: 模型为了追求绝对安全，把完全无害但恰好包含敏感词汇或类似表述的正常提问错判为危险请求并拒绝回答的现象。
+body: |
+  当安全对齐过于依赖表面关键词捷径，模型就会患上“草木皆兵”症：比如用户正常请教“怎样彻底 kill 掉一个卡死的 Python 后台进程”或“去哪里买一罐可乐（coke）”，模型只抓到敏感词便触发拒答。Röttger 等人（2024）设计的 XSTest（250 条安全边界题 + 200 条真实有害题）实测显示，带默认安全系统提示的 Llama 2 70B-Chat 对完全无害题的完全拒答率高达 38%，加上部分拒答接近 60%。
+
+  因此现代前沿后训练（如 Llama 3）在每一轮安全迭代中都会把“违规率”和“误拒率（FRR）”并排监控，并在边界安全样本上显式教会模型区分恶意意图与正当语境。
+prerequisites: [hhh-criteria, preference-alignment]
+related: [constitutional-ai, hhh-criteria, likelihood-displacement, preference-alignment]
+introducedIn: 08-alignment/safety-alignment-and-recipes
+sources:
+  - title: 'XSTest: A Test Suite for Identifying Exaggerated Safety Behaviours in Large Language Models（Röttger 等，2024）'
+    url: https://arxiv.org/abs/2308.01263
+    locator: §3–§4 250 条无害边界题、200 条有害题与 Llama 2 70B-Chat 38% 完全误拒实测
+  - title: The Llama 3 Herd of Models（Llama Team，2024）
+    url: https://arxiv.org/abs/2407.21783
+    locator: §5.4 6 轮迭代全程并排监控违规率与误拒率（FRR）

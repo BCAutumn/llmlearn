@@ -1,0 +1,18 @@
+name: 直接偏好优化
+en: Direct Preference Optimization (DPO)
+aliases: [DPO, 直接偏好对齐]
+summary: 利用 KL 约束下最优策略与奖励函数之间的解析关系，直接把偏好对变成类似分类交叉熵的对比损失，无需单独训练奖励模型或运行强化学习采样循环。
+body: |
+  Rafailov 等人（2023）发现，在标准带[[kl-divergence|KL 散度]]约束的强化学习目标下，理论最优策略与奖励函数之间存在精确闭式对应：$r(x, y) = \beta \ln \frac{\pi^*(y \mid x)}{\pi_{\text{ref}}(y \mid x)} + \beta \ln Z(x)$。把这个式子代入[[bradley-terry-model|布拉德利—特里模型]]的分差 $r(x, y_w) - r(x, y_l)$ 时，最难计算的归一化常数 $\beta \ln Z(x)$ 一加一减正好精确抵消。
+
+  于是语言模型自己直接充当隐式奖励打分器，只需在显存里放策略模型和冻结参考模型共 2 个模型就能训练。DPO 工程极简、在 Llama 3 405B 等超大规模后训练中大放异彩，但纯离线 DPO 容易触发[[likelihood-displacement|似然偏移]]与分布外退化，常需配合 NLL 锚定、长度归一化（如 SimPO、Tülu 3）或多轮迭代刷新。
+prerequisites: [bradley-terry-model, kl-divergence, pairwise-comparison]
+related: [rlhf, ppo, likelihood-displacement, bradley-terry-model, kl-divergence, preference-alignment]
+introducedIn: 08-alignment/dpo-and-variants
+sources:
+  - title: 'Direct Preference Optimization: Your Language Model is Secretly a Reward Model（Rafailov 等，2023）'
+    url: https://arxiv.org/abs/2305.18290
+    locator: §4 闭式最优解反解、Z(x) 抵消与 DPO 梯度分析
+  - title: The Llama 3 Herd of Models（Llama Team，2024）
+    url: https://arxiv.org/abs/2407.21783
+    locator: §4.1.4 6 轮迭代 DPO、屏蔽格式词元与 0.2 倍 NLL 正则项

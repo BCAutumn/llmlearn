@@ -1,0 +1,15 @@
+name: 似然偏移
+en: Likelihood Displacement
+aliases: [概率双降, 挤压效应, Likelihood Displacement]
+summary: 在 DPO 等对比偏好优化中，虽然优选回答相对落败回答的概率差在拉大，但优选回答自身的绝对生成概率却跟着一起往下掉的反直觉现象。
+body: |
+  [[dpo|DPO]] 损失只看隐式奖励差 $\hat{r}_w - \hat{r}_l$。只要落败回答的对数概率掉得比优选回答更快，这个差值照样会变大、损失照样会下降——哪怕两条回答的真实生成概率都在同时缩水。当优选回答与落败回答在隐藏表示空间里长得非常像（例如“不能”和“绝不”只差语气）时，压低落败回答的梯度会连坐拉低优选回答，把省出来的概率质量意外挤到含义相反的其他词上。
+
+  Razin 等人（2024）证实，这一现象甚至能让安全对齐模型的有害拒答率从 74.4% 意外暴跌至 33.4%。工程上最常用的防线之一，是像 Llama 3 那样在 DPO 损失里给优选回答额外叠加一小份正样本交叉熵（0.2 倍 NLL）拉住概率不往下滑。
+prerequisites: [dpo, cross-entropy]
+related: [dpo, over-refusal, reward-hacking, preference-alignment]
+introducedIn: 08-alignment/dpo-and-variants
+sources:
+  - title: 'Unintentional Unalignment: Likelihood Displacement in Direct Preference Optimization（Razin 等，2024）'
+    url: https://arxiv.org/abs/2410.08847
+    locator: §3–§4 似然偏移机理与 Llama-3-8B-Instruct 拒答率 74.4% 降至 33.4% 实证

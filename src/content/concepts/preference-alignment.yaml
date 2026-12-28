@@ -1,0 +1,15 @@
+name: 偏好对齐
+en: Preference Alignment
+aliases: [人类偏好对齐, 对齐训练, Alignment]
+summary: 在指令微调之后，通过比较“哪个回答更好、哪个更差”的偏好信号，引导大模型在开放场景下更符合人类对有用、诚实与安全的期待。
+body: |
+  [[instruction-tuning|指令微调]]只给模型看唯一一份“参考答案”，很难教清开放问题里微妙的高下取舍——例如同样语法流畅的两段回复，一段直指风险但语气平实，另一段迎合用户却藏着误导。偏好对齐把监督信号从“模仿单个标准答案”升级为“在成对或多份候选回复里拉大好回答与坏回答的概率差距”。
+
+  主流技术路线包括先训[[reward-model|奖励模型]]再做[[rlhf|基于人类反馈的强化学习]]（如 [[ppo|PPO]]、RLOO、GRPO），以及跳过显式奖励模型的离线/迭代对比优化（如 [[dpo|DPO]]、SimPO、KTO）。
+prerequisites: [instruction-tuning, loss-function]
+related: [hhh-criteria, pairwise-comparison, reward-model, rlhf, dpo, reward-hacking, constitutional-ai, instruction-tuning]
+introducedIn: 08-alignment/preference-data-and-hhh
+sources:
+  - title: Training language models to follow instructions with human feedback（Ouyang 等，2022）
+    url: https://arxiv.org/abs/2203.02155
+    locator: §1–§3 InstructGPT 三阶段对齐蓝图

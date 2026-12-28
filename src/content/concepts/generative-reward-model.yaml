@@ -1,0 +1,21 @@
+name: 生成式奖励模型
+en: Generative Reward Model (GenRM)
+aliases: [生成式裁判, GRM, 点评式裁判, LLM-as-a-Judge]
+summary: 不再只吐一个黑盒数字，而是让大模型先按评判细则写出一段自然语言分析与点评，最后再给出偏好判断或分数的裁判范式。
+body: |
+  传统标量[[reward-model|奖励模型]]把一整段回答压缩成单个数字，既说不清扣分理由，也很难在面对棘手问题时多花算力仔细思考。生成式奖励模型把“评判回答好坏”直接重新表述为文本生成任务：模型先针对当前提问拟定检查要点、逐条挑错或比较两份回答，最后输出裁决。
+
+  代表性工作包括 GenRM（Mahan 等，2024）、DeepSeek-GRM（Liu 等，2025，结合并行采样与 MetaRM 在推理期投入更多算力提升裁判准度），以及 Kimi K2 的自评判细则奖励（Self-Critique Rubric Reward）。
+prerequisites: [reward-model, instruction-tuning]
+related: [reward-model, bradley-terry-model, rlhf]
+introducedIn: 08-alignment/reward-models
+sources:
+  - title: Generative Reward Models（Mahan 等，2024）
+    url: https://arxiv.org/abs/2410.12832
+    locator: §2–§3 基于思维链生成与推理期投票的偏好裁判
+  - title: Inference-Time Scaling for Generalist Reward Modeling（Liu 等，2025）
+    url: https://arxiv.org/abs/2504.02495
+    locator: §2–§4 DeepSeek-GRM 自定原则评判微调（SPCT）与 MetaRM 推理期扩展
+  - title: 'Kimi K2: Open Agentic Intelligence（Moonshot AI，2025）'
+    url: https://arxiv.org/abs/2507.20534
+    locator: 后训练自评判细则奖励（Self-Critique Rubric Reward）与可验证任务校准

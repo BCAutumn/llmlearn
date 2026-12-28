@@ -1,0 +1,15 @@
+name: HHH 准则
+en: Helpful, Honest, Harmless (HHH)
+aliases: [有用诚实无害, 3H 准则]
+summary: 衡量通用对话助手对齐质量的三维经典标尺：有用（积极解决用户需求）、诚实（不编造事实、承认局限）与无害（拒绝协助伤害与恶意用途）。
+body: |
+  Askell 等人（2021）在通用语言助手对齐实验中正式提出 HHH 框架：有用（Helpful）要求助手切实帮用户完成任务；诚实（Honest）要求助手给出准确信息、在不确定时坦诚说明且不迎合用户错误前提；无害（Harmless）要求助手避免输出违法、危险或伤害他人的内容。
+
+  这三条准则并非永远一致，而是天然存在张力：把无害权重拉得过满，容易让助手患上[[over-refusal|过度拒答]]，连“怎么终止失控的软件进程”这类安全提问也一概拒答；把表面有用或讨好拉得过满，则容易牺牲诚实，诱发一味附和用户的[[sycophancy|阿谀奉承]]。
+prerequisites: [instruction-tuning]
+related: [preference-alignment, pairwise-comparison, reward-model, sycophancy, over-refusal, constitutional-ai]
+introducedIn: 08-alignment/preference-data-and-hhh
+sources:
+  - title: A General Language Assistant as a Laboratory for Alignment（Askell 等，2021）
+    url: https://arxiv.org/abs/2112.00861
+    locator: §1–§2 HHH 对齐目标定义与排序偏好实验
